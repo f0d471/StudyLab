@@ -8,7 +8,7 @@
 
 ---
 
-**读前须知**：先读完 [tutorials/E/04-仿真与验证/01](../tutorials/E/04-仿真与验证/01-Verilator把电路变成程序.md) 的第 1 至 4 节。本篇默认读者已经知道这几件事：`verilator --cc --exe --build` 做了哪四步；端口是模型类里的引用，绑定在根对象 `TOP` 的同名成员上；`eval` 在运行库里按区循环；ico 区靠"和上次记下的值比较"决定要不要重算。本篇从这些结论往下挖一层，回答下面八个问题。
+**读前须知**：先读完 [tutorials/E/04-仿真与验证/01](../../tutorials/E/04-仿真与验证/01-Verilator把电路变成程序.md) 的第 1 至 4 节。本篇默认读者已经知道这几件事：`verilator --cc --exe --build` 做了哪四步；端口是模型类里的引用，绑定在根对象 `TOP` 的同名成员上；`eval` 在运行库里按区循环；ico 区靠"和上次记下的值比较"决定要不要重算。本篇从这些结论往下挖一层，回答下面八个问题。
 
 1. testbench 写 `new Vtop{contextp}` 时，构造出来的是哪几个对象，它们怎样连在一起（第 1 节）
 2. 端口的 C++ 类型怎样随位宽变化，超过 64 位怎么存（第 2 节）
@@ -1328,7 +1328,7 @@ VlCoroutine Vdly___024root___eval_initial__TOP__Vtiming__0(Vdly___024root* vlSel
 | 节 | 说法 | 依据 |
 | --- | --- | --- |
 | 1.1 | 只做 `--cc` 产出 13 个文件 | `ls build/cc` |
-| 1.1 | 各生成文件的用途 | 指南 15.2 节 Files Read/Written（抽取文本 `E:\Workspace\Temp\ysyx-e4\src\verilator-guide.txt` 第 6489 至 6535 行）；`build/tr/Vtop___024root__0.cpp`、`__0__Slow.cpp` 的函数分布 |
+| 1.1 | 各生成文件的用途 | 指南 15.2 节 Files Read/Written（归档 `docs/sources/verilator/verilator-guide.pdf`）；`build/tr/Vtop___024root__0.cpp`、`__0__Slow.cpp` 的函数分布 |
 | 1.1 | public 时多出模块类与 `__Dpi` 文件；`--binary` 多出 `__main.cpp`；构建后的产物 | `build/cp`、`build/cf`、`build/d` 的文件清单 |
 | 1.2 | 构造函数、端口绑定、`rootp`、收敛上限 | `build/cc/Vtop.cpp` 第 9 至 20 行 |
 | 1.2 | `TOP` 是 `Vtop__Syms` 的成员对象 | `build/cc/Vtop__Syms.h` 第 20 至 28 行 |
@@ -1378,7 +1378,7 @@ VlCoroutine Vdly___024root___eval_initial__TOP__Vtiming__0(Vdly___024root* vlSel
 | 7.3 | `eval_ico`、`eval_stl` 无条件返回假 | `build/sq/Vseq___024root__0.cpp` 第 46 行；`build/sq/Vseq___024root__0__Slow.cpp` 第 40 行 |
 | 7.3 | act 并入 NBA 触发位；NBA 执行后返回真 | `build/sq/Vseq___024root__0.cpp` 第 71、72、93 至 106 行 |
 | 7.3 | NBA 循环包住 act、inact 循环 | `verilated.cpp` 第 4107 至 4122 行 |
-| 7.4 | 同一时刻活动事件的顺序不确定；竞争 | IEEE 1800-2017 第 4.7、4.8 节（抽取文本 `E:\Workspace\Temp\ysyx-e4\src\1800-clause4.txt` 第 378 至 395 行） |
+| 7.4 | 同一时刻活动事件的顺序不确定；竞争 | IEEE 1800-2017 第 4.7、4.8 节（归档 `docs/sources/systemverilog/sv-1800-2017.pdf`；登记见 `docs/registry/sv1800-source.json`） |
 | 8.1 | NEEDTIMINGOPT 与 STMTDLY 的输出 | `build/d1.log`、`build/d2.log` |
 | 8.1 | STMTDLY 只在 `--no-timing` 时报，不靠 `-Wall`；警告默认致命 | 指南 14.3 节 STMTDLY（第 6136 行）；指南 13.1 节 `-Wno-fatal`（第 4495 至 4498 行）；实测（不加 `-Wall` 也失败） |
 | 8.1 | `--no-timing -Wno-STMTDLY` 的结果 | `build/d3.txt`；`build/d3/Vdly_classes.mk` 第 11 行 |

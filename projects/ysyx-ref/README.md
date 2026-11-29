@@ -1,12 +1,12 @@
 # ysyx-ref：讲义任务线的参考工程
 
-本目录是沙箱项目 ysyx-ref，存放讲义任务线使用的参考工程 ysyx-workbench-ref。参考工程由 AI 按讲义要求直接搭建。它和 `projects/ysyx` 里的正式工程是两份独立的仓库：正式工程由用户亲手实现，本项目不向它写入任何内容。约定与任务清单见[学习与项目路线](../ysyx/docs/topics/Engineering/Todo/学习与项目路线.md) 的「讲义任务线」一节。
+本目录是沙箱项目 ysyx-ref，存放讲义任务线使用的参考工程 ysyx-workbench-ref。参考工程由 AI 按讲义要求直接搭建。它和 `projects/ysyx` 里的正式工程是两份独立的仓库：正式工程由用户亲手实现，本项目不向它写入任何内容。约定见[学习与项目路线](../ysyx/docs/topics/Engineering/Todo/学习与项目路线.md) 的「讲义任务线」一节；E4 任务清单见 [E4-仿真与验证](../ysyx/docs/topics/Engineering/Todo/E4-仿真与验证.md) 的「讲义任务清单」节。
 
 ## 项目文件
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | 环境已建并通过验证，讲义任务未开工 |
+| 状态 | E4 T1–T9 工程任务已实现。T5–T9 与 Logisim 原型见提交 e1a1f11、d336f79。五个数电实验及 sCPU 已取得 NVBoard 窗口证据。 |
 | 建立 | 2026-11-24 |
 | 来源 | 正式工程 ysyx-workbench 的 master 分支，提交 0e7bd5b |
 | 入口 | Tools/wsl-sandbox/sandbox.ps1 -Action Shell -Project ysyx-ref |
@@ -44,13 +44,20 @@
 | 追踪机制 | 参考工程的 tracer-ysyx 分支新增 4 条记录：compile NEMU 两条，run NEMU 一条，sim RTL 一条 | studylab-ysyx-ref-20261124T154918-248dd708 及此前两条 |
 | 参考工程起点 | master 仍为 0e7bd5b，工作区干净，没有 remote；4 条追踪记录的内容树与 master 相同 | Windows 侧 git status 与 git log |
 
-正式工程在操作前后的对照值相同：master 为 0e7bd5b，tracer-ysyx 为 a02ec5a，未提交改动 5 行。参考工程整体占 136 MiB，其中 Capstone 约 123 MiB。
+2026-11-24 建立参考工程时，正式工程在操作前后的对照值相同：master 为 0e7bd5b，tracer-ysyx 为 a02ec5a，未提交改动 5 行。参考工程整体占 136 MiB，其中 Capstone 约 123 MiB。
+
+## E4 运行入口
+
+在参考项目沙箱中，从 `ysyx-workbench-ref` 执行 `make -C npc e4-check`。此目标构建 Chisel RTL 和板卡程序，运行五项数电验收、Logisim 求和模型、sEMU 和逐指令差分，并核对预期失败。
+
+- 首次配环境时，用 `-Network` 进入参考沙箱并运行 `make -C npc e4-tools` 和 `make -C npc e4-rtl`。工具放在参考项目缓存内，版本为 sbt 1.11.7、Chisel 7.16.0、Logisim Evolution 3.8.0。
+- 在 `-Gui` 会话执行 `make -C npc e4-sim TOP=E4Cpu` 查看求和结果。其他顶层为 `E4Encoder`、`E4Alu`、`E4Shift`、`E4Keyboard`、`E4Vga`，可以加 `ARGS=--preview` 显示样例。
 
 ## 未完成与已知限制
 
-1. 讲义任务未开工。npc 仍是官方的空模块与 Hello 示例。
-2. 图形界面未验证。NVBoard 与 GTKWave 需要加 -Gui 另行确认。
-3. Chisel 工具链未安装。沙箱有 OpenJDK 17，没有 mill、coursier、scala，要到联网模式下安装。
+1. E4（T1–T9）已收官；后续从 D2（PA1 NEMU）起继续先行实现 NEMU / AM / NPC 核心模块，并在 `Engineering/Designs/` 产出参考工程初稿。
+2. NVBoard、GTKWave 已在 Linux GUI 会话取证。Windows 端显示和学员现场操作属于后续现场复验。
+3. Chisel 使用 sbt 构建，工具和依赖由参考沙箱管理。
 4. nemu/src/isa/riscv64 在本工程是普通文件，内容为 riscv32。正式工程里它是指向 riscv32 的符号链接，创建符号链接需要管理员权限，本轮没有做。默认构建用 riscv32，不受影响；启用 RV64 之前要恢复链接。
 5. tools/first-run.py 的 Verilator 部分写死了 ysyx 项目的工具链路径 /workspace/tools/verilator-5.052，在本项目只能用 --component nemu。Verilator 官方示例本轮用同等命令手动跑通。
 6. 复制 Capstone 时，tests/libcapstone.so 原本是符号链接，在本工程是普通文件副本。NEMU 链接的是 repo/libcapstone.so.5，不受影响。

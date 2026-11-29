@@ -796,7 +796,7 @@ int main(int argc, char** argv) {
 
 和讲义伪代码相比有三处改动：`while (???)` 补全成固定次数的 `for`，循环跑完 `n` 次就自己结束，退出码可以交给机器判断；循环次数可以从命令行读入；加了 `seen` 数组，统计四种输入组合各出现几次。把条件补全成手册示例的 `!contextp->gotFinish()` 的版本放在第 7 节。
 
-这段代码按讲义给出的伪代码补全，属于讲义允许直接给出示例的环境搭建部分。学员在 ysyx-workbench 的 npc 目录里仍要自己写一遍，不要复制本实验目录里的文件。
+这段代码按讲义给出的伪代码补全，属于讲义允许直接给出示例的环境搭建部分。本仓正式工程按路径 B 跳过双控开关练习（参考工程 `ysyx-ref` 已独立实现），正式仿真入口在后续 NPC 阶段统一搭建。
 
 ### 5.2 [做 L1] 跑 10 次：逐行核对，数出 seen
 
@@ -1289,7 +1289,7 @@ Aborting...
 
 | 节 | 说法 | 依据 |
 | --- | --- | --- |
-| 1.1 | Verilator 把 Verilog/SystemVerilog 转换成可编译执行的 C++/SystemC 模型，定位为编译器；典型用法五步，第 5 步（波形与覆盖率）要另外打开 | Verilator 指南 5.054 第 1 章 Overview（抽取文本 `E:\Workspace\Temp\ysyx-e4\src\verilator-guide.txt` 第 99 至 116 行） |
+| 1.1 | Verilator 把 Verilog/SystemVerilog 转换成可编译执行的 C++/SystemC 模型，定位为编译器；典型用法五步，第 5 步（波形与覆盖率）要另外打开 | Verilator 指南 5.054 第 1 章 Overview（归档 `docs/sources/verilator/verilator-guide.pdf`；登记见 `docs/registry/verilator-guide-source.json`） |
 | 1.1 | 沙箱里是 5.052，路径 `/toolchains/verilator-5052/bin/verilator` | `command -v verilator`；第 1 节 |
 | 1.1 | 在线指南是 5.054 | 指南抽取文本第 3、4 行（Release 5.054） |
 | 2.1、2.2 | `--cc`、`--exe`、`--build`、`-j`、`-Wall`、`--Mdir` 的含义 | man 页 `tools/verilator-5.052/share/man/man1/verilator.1` 第 113、161、110、193、316、213 行；指南 2.2 节（抽取文本第 204 至 213 行） |
@@ -1315,7 +1315,7 @@ Aborting...
 | 4.2 | act 到 react 五个区的循环层层嵌套 | `verilated.cpp` 第 4095 至 4126 行 |
 | 4.2 | 第一次 `eval`：`eval_static` 记下此刻的输入，Settle 区先算出 `f`，ico 区第一次调用强制置 1 | `build/switch/Vtop___024root__0__Slow.cpp` 第 7 至 14 行、第 27 至 56 行；`build/switch/Vtop___024root__0.cpp` 第 38 至 42 行 |
 | 4.2 | 没有 ico 逻辑的设计里 `eval_ico` 直接返回假 | fundamentals/03 第 7.3 节及其依据表 |
-| 4.2 | Active、Inactive、NBA、Observed、Reactive、Postponed 等调度区 | IEEE 1800-2017 第 4.4.1、4.4.2 节（抽取文本 `E:\Workspace\Temp\ysyx-e4\src\1800-clause4.txt` 第 129 至 182 行；该文本把这两节的标题误印为 3.4.1、3.4.2，见第 129、140 行） |
+| 4.2 | Active、Inactive、NBA、Observed、Reactive、Postponed 等调度区 | IEEE 1800-2017 第 4.4.1、4.4.2 节（归档 `docs/sources/systemverilog/sv-1800-2017.pdf`；登记见 `docs/registry/sv1800-source.json`） |
 | 4.3 | 仿真时间由 `timeInc` 推进 | `verilated.h` 第 746 行；`build/eval.txt` 的 P4 |
 | 4.4 | Verilator 基本上是二值仿真器 | 指南 10.3.8 节 Unknown States（抽取文本第 2141 至 2143 行） |
 | 4.4 | 初值由 `VL_SCOPED_RAND_RESET_I` 按 `randReset` 决定，默认 0 | `build/switch/Vtop___024root__0__Slow.cpp` 第 167 至 169 行；`verilated.cpp` 第 577 至 587 行；指南 13.5 节 `+verilator+rand+reset`（第 4894 至 4896 行）；man 页第 354 行 |
@@ -1351,19 +1351,19 @@ Aborting...
 
 本章覆盖的两小节里，讲义有四个黄色任务框、两个绿色提示框和一个红色提醒框，其余是正文。
 
-| 讲义内容 | 本章落点 | 学员在 ysyx-workbench 里做什么 |
+| 讲义内容 | 本章落点 | 本仓落地与学习要求 |
 | --- | --- | --- |
 | 正文：`bash init.sh npc`，设置 NPC_HOME | 本章不覆盖，E4 环境检查已完成（[00-环境四查](../../../labs/E/04-仿真与验证/00-环境四查.md)） | 无 |
 | 提醒框"竟然连仿真框架都没有"：解释为什么环境要自己搭 | 背景说明，无任务 | 无 |
 | 提示框"如果你想使用Chisel"：建议先搭好 Verilog 工作流，再考虑切换 | 本章用 Verilog，不覆盖 Chisel | 无 |
 | 任务框"认识Verilator"：STFW 找到官网，阅读介绍 | 1.1 | 自己打开官网读概述 |
 | 任务框"安装Verilator"：从 git 安装 stable 版，`verilator --version` | 1.1（沙箱已装 5.052，不重装） | 运行 `verilator --version` |
-| 任务框"运行示例"：在手册里找到 C++ 示例并照做 | 2.1 至 2.3 | 在 npc 外的临时目录照手册做一遍 |
-| 正文：双控开关模块与 while 循环的伪代码（随机驱动、`eval`、打印、`assert`） | 3.1、4、5.1 | 在 `npc/vsrc/` 和 `npc/csrc/` 里自己写模块和 testbench |
-| 任务框"对双控开关模块进行仿真"：顶层模块名不同，C++ 文件要相应修改 | 2.1、5.1、6.3 | 让类名、头文件名与自己的文件名一致 |
+| 任务框"运行示例"：在手册里找到 C++ 示例并照做 | 2.1 至 2.3 | 在 `labs/` 或临时目录照手册做一遍 |
+| 正文：双控开关模块与 while 循环的伪代码（随机驱动、`eval`、打印、`assert`） | 3.1、4、5.1 | 正式工程跳过双控开关（参考工程 `ysyx-ref` 已完成），机制在 `labs/` 掌握，正式仿真入口延至 NPC 阶段搭建 |
+| 任务框"对双控开关模块进行仿真"：顶层模块名不同，C++ 文件要相应修改 | 2.1、5.1、6.3 | 掌握类名、头文件名与顶层模块名的一致规则 |
 | 同一任务框：没有结束语句，键入 Ctrl+C 退出 | 7.1、7.2 | 亲手按一次 Ctrl+C，`echo $?` 看到 130 |
 | 提示框"上述代码是什么意思?"：不知道怎样修改就回去复习 C | 5.1 的逐行讲解 | 合上本章，自己讲一遍 |
-| E4 spec 判据：能解释为什么不需要时钟 | 4.3 | 闭卷讲解时讲清 |
+| E4 学习判据：能解释为什么不需要时钟 | 4.3 | 闭卷讲解时讲清 |
 
 ### 勘误
 

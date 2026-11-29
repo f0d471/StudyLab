@@ -27,12 +27,7 @@ labs/fundamentals/02-Verilator/03-Verilator模型与eval/
 & .\Tools\wsl-sandbox\sandbox.ps1 -Action Run -Project ysyx -Command @('bash', '-lc', "bash '/workspace/docs/topics/Knowledge/labs/E/04-仿真与验证/01-Verilator把电路变成程序/check.sh' > /workspace/cache/e4-scratch/last.log 2>&1")
 ```
 
-沙箱 Run 任务里 `/workspace` 就是 `projects/ysyx`。完整输出在 `projects/ysyx/cache/e4-scratch/last.log`。跑 mutate.sh 把命令里的 `check.sh` 换成 `mutate.sh`。
-
-| 实验目录 | check.sh 基线 | mutate.sh 基线 | 本机耗时 |
-| --- | --- | --- | --- |
-| E/04-仿真与验证/01-Verilator把电路变成程序 | 82 PASS / 0 FAIL / 0 SKIP | 25 OK / 0 BAD | check.sh 约 32 秒，mutate.sh 约 15 分钟 |
-| fundamentals/02-Verilator/03-Verilator模型与eval | 91 PASS / 0 FAIL / 0 SKIP | 16 OK / 0 BAD | check.sh 约 65 秒，mutate.sh 约 9 分钟 |
+沙箱 Run 任务里 `/workspace` 就是 `projects/ysyx`。完整输出在 `projects/ysyx/cache/e4-scratch/last.log`。跑 mutate.sh 把命令里的 `check.sh` 换成 `mutate.sh`。各篇定稿状态与实验基线统一登记在 [tutorials README](../tutorials/README.md)、[fundamentals README](../fundamentals/README.md) 与[项目 README](../../../../README.md) 当前进度节，本页不重复维护第二份基线表。
 
 ## 规则
 
@@ -40,4 +35,4 @@ labs/fundamentals/02-Verilator/03-Verilator模型与eval/
 2. 讲义判据含糊的地方（如"观察输出"）落成机器可查的具体条件，转化过程写在 check.sh 的注释或记录开头。
 3. 失败与否定结论照记，不删除，它们是回归网的一部分。
 4. 原始日志在 StudyLab/logs/ysyx/ 或项目 cache/，记录里引用位置，不整段粘贴。
-5. 各 check.sh 与 mutate.sh 的基线（`N PASS`、`N OK`）登记在上表和[项目 README](../../../../README.md) 的当前进度节；判据有变化的提交同步更新两处。
+5. 判据有变化的提交，同步更新[项目 README](../../../../README.md) 当前进度节及对应目录 README 的状态栏。

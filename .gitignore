@@ -16,6 +16,7 @@
 !/projects/ysyx/docs/topics/**/
 !/projects/ysyx/docs/topics/**/*.md
 !/projects/ysyx/docs/topics/**/fig/*.svg
+!/projects/ysyx/docs/topics/**/fig/*.json
 !/projects/ysyx/docs/topics/Knowledge/labs/**/*.v
 !/projects/ysyx/docs/topics/Knowledge/labs/**/*.sv
 !/projects/ysyx/docs/topics/Knowledge/labs/**/*.c

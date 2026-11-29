@@ -24,7 +24,7 @@
 docs/
 ├── README.md                 本页：手工维护的阅读入口和管理规则
 ├── topics/                   学习记录区：两棵树，入口见其 README
-│   ├── Engineering/          对工程的改造文档：Todo / Bugs / TechReports
+│   ├── Engineering/          工程架构与研发文档：Architecture / Todo / Designs / Bugs
 │   └── Knowledge/            知识库：tutorials / fundamentals / labs
 ├── sources/                  外部规格手册等下载资料；本地保留，不入 Git
 │   ├── riscv/                RISC-V 官方手册（riscv-spec.pdf）
@@ -117,12 +117,12 @@ manifest 是“登记清单”，verification 是“核对结果”。progress �
 
 | 新增内容 | 放置位置 | 约束 |
 | --- | --- | --- |
-| 主线教程篇目 | topics/Knowledge/tutorials/<阶段>/<NN-部分>/ | 讲义一个部分一个目录，一章一个文件；体例与流程见 [Knowledge README](topics/Knowledge/README.md) |
-| 前置知识与罗列型手册 | topics/Knowledge/fundamentals/ | 用到才加；没被任何教程引用的篇不开 |
+| 主线教程篇目 | topics/Knowledge/tutorials/<阶段>/<NN-部分>/ | 讲义一个部分一个目录，一章一个文件；保持流畅主线叙事，体例见 [Knowledge README](topics/Knowledge/README.md) |
+| 基础与完备知识库 | topics/Knowledge/fundamentals/ | 汲取原版手册/标准的前置底层原理与同抽象层完备知识集合（如全指令表、工具完整选项与扩展），与主线教程构成自足体系 |
 | 演示实验源码与判据脚本 | topics/Knowledge/labs/ 下与章节同名的目录 | 源码与 check.sh 放这里，不进主工程；build/ 被忽略 |
 | 学员在主工程做的实验记录 | topics/Knowledge/labs/<阶段>/<NN-部分>/ 下的 .md | 实验代码在主工程，这里放跑法、判据与实测 |
-| 工程改造文档 | topics/Engineering/ 的 Todo / Bugs / TechReports | 流转与提交同步规则见其 README |
-| 学习记录配图 | 截图放所在文档目录内的 assets/<主题>/；Knowledge 的 SVG 示意图放所在目录的 fig/ | 图片名称说明内容；在正文引用，不单独堆无说明截图 |
+| 工程架构与技术研发文档 | topics/Engineering/ 的 Architecture / Todo / Designs / Bugs | 规范与双文件体例见 [Engineering README](topics/Engineering/README.md) 与 [Designs README](topics/Engineering/Designs/README.md) |
+| 学习与工程配图 | 截图放所在文档目录内的 assets/<主题>/；SVG 矢量图与 WaveDrom 时序源码(.json)放所在目录的 fig/ | 图片名称说明内容；在正文引用，不单独堆无说明截图 |
 | 官方讲义及站内资源 | 镜像工具管理的 site/、originals/ | 保留原路径和来源；更新工具，不手工拼接另一套镜像 |
 | 外部规格手册等下载资料 | sources/<来源>/，本地保留不入 Git | 在 registry/<名称>-source.json 登记来源、版本、摘要与用途 |
 | 新依赖的来源与固定版本 | 优先使用该依赖已有的来源登记 | 外置项目依赖可采用 registry/<依赖名>-source.json，说明 URL、分支/版本、提交、用途与范围 |
@@ -182,7 +182,7 @@ manifest 是“登记清单”，verification 是“核对结果”。progress �
 
 - 本 README；
 - topics/ 下的 Markdown（Engineering 与 Knowledge 的全部篇目与 README）；
-- topics/ 下 fig/ 目录里的 SVG 配图；
+- topics/ 下 fig/ 目录里的 SVG 配图与 WaveDrom JSON 源码；
 - Knowledge/labs/ 下的实验源码与判据脚本（`.v` `.sv` `.c` `.cpp` `.h` `.sh` `Makefile`），其中的 build/ 不收录；
 - registry/ 下的四个来源登记（rt-thread、riscv-spec、verilator-guide、sv1800）。
 

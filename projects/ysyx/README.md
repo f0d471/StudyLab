@@ -16,19 +16,22 @@ RT-Thread 来源与版本集中登记在 [rt-thread-source.json](docs/registry/r
 
 ## 当前进度
 
-更新：2026-11-24。
+更新：2026-11-28。
 
-- 主工程仍是课程初始工程；NEMU 已实现的指令为 auipc、lbu、sb、ebreak，NPC 仍为空模块和 Hello 示例。
+- 正式工程在 2026-11-25 已有 T1/T2 的本地提交 27af8f3、9c9505a。T1 实测 7/0，T2 已有 FST 和 sim RTL 追踪 f18f2d4。NEMU 已有 auipc、lbu、sb、ebreak；本轮参考工程工作未写入正式工程。
+- E4 学习线历史记录（2026-11-28）：主工程的 T3 双控开关已构建，绑定为 SW2、SW3、LD2，追踪为 ee49c2c。学员确认 NVBoard GUI 表现符合预期。
+- 主工程整理与范围定案（2026-11-28）：定下正式工程只做持续积累内容（`nemu`、`npc`、`abstract-machine` 等核心组件），不再手工做双控开关、流水灯、数电实验、sCPU/sEMU 等讲义一次性练习；提交 `a6a400e` 已将正式工程 `npc/` 恢复到 E4 前的 `eea14bd` 初始骨架，此前未提交练习归档于 Git stash `58bd862`。主工程推进起点定为 D2（PA1：NEMU 简易调试器），沿 D2 → D3 → D5 → D7 建成 NEMU 与 AM/klib 真源后再回 `npc/` 由 E5 下半节直通 D8 `RV32E`；讲义 E4 全量练习继续由讲义任务线在参考工程 `ysyx-ref` 完成。
 - 改名后通过平台 Doctor；Windows PowerShell 5.1 入口完成 NEMU 四指令 GOOD TRAP 和 Verilator 官方示例检查，PowerShell 7 入口完成 NVBoard 5 秒图形启动。证据集中登记在 logs/workbench-rename.json。
 - RT-Thread 已完成克隆、Git 连通性与干净状态核对；本轮未新增依赖（环境已有 scons）；未执行 make init、未编译或运行。context.c 中课程要求填写的断言占位保留。
-- 2026-10-19：建立二周目学习记录结构——docs/topics/ 下 Engineering（Todo / Bugs / TechReports）与 Knowledge（tutorials / fundamentals / labs），总路线在 Engineering/Todo/学习与项目路线.md；RISC-V 官方手册（合并版 riscv-spec.pdf）已下载到 docs/sources/riscv/ 并登记来源。主线尚未开课。
-- E4（仿真与验证）：批 0 环境四查完成（2026-11-12，记录在 docs/topics/Knowledge/labs/E/04-仿真与验证/00-环境四查.md）。批 1 资产定稿（2026-11-13）：教程第 01 章「Verilator 把电路变成程序」check.sh 82 PASS / 0 FAIL / 0 SKIP、mutate.sh 25 OK / 0 BAD；fundamentals 03「Verilator 模型与 eval」check.sh 91 PASS / 0 FAIL / 0 SKIP、mutate.sh 16 OK / 0 BAD。批 1 的学习检验未做，npc 里的双控开关与 testbench 未写。
+- 2026-10-19（2026-11-29 升级架构）：建立并定型二周目文档体系——`docs/topics/` 下分 `Engineering`（`Architecture.md` 全局活架构 / `Todo` 跨线立项 / `Designs` 双文件技术与研发专题 / `Bugs` 未决缺陷）与 `Knowledge`（`tutorials` 主线教程 / `fundamentals` 基础与完备手册库 / `labs` 实验），总路线在 `Engineering/Todo/学习与项目路线.md`；RISC-V 官方手册（合并版 `riscv-spec.pdf`）已存 `docs/sources/riscv/` 并登记来源。
+- E4（仿真与验证）：批 0 环境四查完成（2026-11-12，记录在 docs/topics/Knowledge/labs/E/04-仿真与验证/00-环境四查.md）。批 1 资产定稿（2026-11-13）：教程第 01 章「Verilator 把电路变成程序」check.sh 82 PASS / 0 FAIL / 0 SKIP、mutate.sh 25 OK / 0 BAD；fundamentals 03「Verilator 模型与 eval」check.sh 91 PASS / 0 FAIL / 0 SKIP、mutate.sh 16 OK / 0 BAD。批 1 的整章学习检验待收尾。
 - E4 资产线 2026-11-14 批量推进：教程第 02 章（波形一键仿真与另一种仿真器，check 13 / 0、mutate 10 OK）、第 03 章（接入NVBoard流水灯与静态检查，check 20 / 0、mutate 11 OK）、第 04 章（描述电路的纪律与两个模板，check 6 / 0、mutate 7 OK）；fundamentals 01（11 / 0、7 OK）、04（17 / 0、6 OK）、02（6 / 0、5 OK）、05（12 / 0、9 OK）、06（地图型引用核对制，21 / 0、6 OK）。旧整篇教程与全部素材稿已删除，RTL 仿真段资产齐备。
 - E4 资产线 2026-11-16 收官：七篇新资产全部走完独立审稿并修复（每篇由未参与写作的审稿子代理交问题单，共 89 项发现全部逐条处理；修复涉及的判据改动已复跑，t04 的 LATCH 无 -Wall 判据改为真实无 -Wall 实跑、fundamentals 06 的 Accellera 判据补"未能核对"条件，复跑后基线不变），七篇在 tutorials/fundamentals README 改标"定稿 2026-11-16"。同日完成章内 apparatus 清除（验证装置只在 labs，章内零判据清单与注错说明；labs 判据与基线未动）与结构重排（教程四章尾节裁撤；fundamentals 分主题目录重编号 01~06，labs 同步迁移）。全部八篇 check.sh 复跑全绿、数字与登记一致。
 - E4 学习线 2026-11-16 开课推进：教程第 01 章按渐退制逐段对话带做，C++ 零基础第一课（类与对象、new、指针）自测全过；2.1 收货全对，2.2 示范段对账完成，接续点为 touch our.v 对照实验收货后进 2.3。三类检验与 npc 内独立复现未开始。详见 E4 spec 第九节日志。
 - E4 学习线 2026-11-16～17 补充实测：学员亲手运行第 01 章 §4 的普通版与调试版 eval 探针，已正确解释“改 b 后立即读 f 仍为旧值，eval 后按新输入计算”；调试版的一位端口越界输入被拦截，无 P5、退出码 1。检查触发位置的口答待收货，整章学习检验与 npc 内独立实现继续待做；过程见 E4 spec 第九节。
 - E4 学习线 2026-11-17 接续：用户已确认理解构建时添加 `--runtime-debug` 与运行时执行检查的区别。采用学习驱动的专题安排，下一小课题从 P4 仿真时间为 0 开始，依次分清求值、时间推进与时钟边沿，再进入检查与故意改坏实验。已有 §2.2 构建对照待收货项保留；整章检验、专题迁移与 npc 内独立实现继续待做。
-- 讲义任务线 2026-11-24 建立（方案二，双工程）：AI 按讲义顺序直接实现讲义要求的工程任务，放在独立的参考工程里。参考工程环境已建并通过验证：沙箱项目 ysyx-ref，起点为正式工程 master 的 0e7bd5b，零改动。讲义任务尚未开工，正式工程未改动。约定与任务清单见 [学习与项目路线](docs/topics/Engineering/Todo/学习与项目路线.md) 的「讲义任务线」一节。
+- 讲义任务线 2026-11-24 建立（方案二，双工程）：AI 按讲义顺序直接实现讲义要求的工程任务，放在独立的参考工程里。参考工程环境已建并通过验证：沙箱项目 ysyx-ref，起点为正式工程 master 的 0e7bd5b，零改动。T1、T2 已完成（2026-11-24~25，参考工程 db1f524、daa37cc：双控开关与 testbench、FST 波形与 make sim 一键仿真，判据分别 6/0 与 12/0，均含改坏必红；正式工程未动）。约定见 [学习与项目路线](docs/topics/Engineering/Todo/学习与项目路线.md) 的「讲义任务线」一节，E4 任务清单见 [E4-仿真与验证](docs/topics/Engineering/Todo/E4-仿真与验证.md) 的「讲义任务清单」节。
+- 讲义任务线 2026-11-25～28：参考工程已完成 E4 全部工程任务 T1–T9（T3/T4 为 `a90e244`、`2288ecc`，T5–T9 数电五连、Chisel 桥接、Logisim 原型、sCPU/sEMU 及逐指令 DiffTest 为 `e1a1f11`、`d336f79`，`make -C npc e4-check` 自动验收通过并留存 Linux GUI 窗口证据；Windows 侧显示留待现场按需复验）。后续从 D2（PA1 NEMU）起继续先行实现。
 - 完整 CPU、NPC 差分链路、操作系统和后续课程单元尚未完成；旧工程的验收不能计入本工程进度。
 
 ## 学习方式
@@ -37,7 +40,7 @@ RT-Thread 来源与版本集中登记在 [rt-thread-source.json](docs/registry/r
 
 ## 讲义任务线
 
-2026-11-24 定案：新增讲义任务线，采用双工程。正式工程 ysyx-workbench 仍由用户亲手实现；AI 按讲义要求搭建的内容放在沙箱项目 ysyx-ref 的参考工程里，两边互不写入。工程完成、资产定稿与学员掌握分别登记。约定与任务清单见[学习与项目路线](docs/topics/Engineering/Todo/学习与项目路线.md) 的「讲义任务线」一节。
+2026-11-24 定案：新增讲义任务线，采用双工程。正式工程 ysyx-workbench 仍由用户亲手实现；AI 按讲义要求搭建的内容放在沙箱项目 ysyx-ref 的参考工程里，两边互不写入。工程完成、资产定稿与学员掌握分别登记。约定见[学习与项目路线](docs/topics/Engineering/Todo/学习与项目路线.md) 的「讲义任务线」一节；E4 任务清单见 [E4-仿真与验证](docs/topics/Engineering/Todo/E4-仿真与验证.md) 的「讲义任务清单」节。
 
 ## 日常入口
 

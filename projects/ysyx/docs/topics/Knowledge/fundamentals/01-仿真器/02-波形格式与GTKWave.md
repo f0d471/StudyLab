@@ -113,5 +113,5 @@ labs 脚本每次开头先删 /tmp 里的旧波形，旧文件冒充新结果是
 | 一万拍 10001 个时间戳、相邻差 10 个刻度、首对差 1 | lab 实测计数（cnt.vcd 时间戳序列）与 tb_cnt.cpp 的时间参数（t 从 1 起步、每次加 10） |
 | 10 次 dump 只有 8 个时间戳（无变化不写） | lab 实测：top.vcd 时间戳数 8 对 tb_vcd.cpp 的 10 次 dump |
 | FST 首字节 0x00 非 $、体积 429272 对 40613 | lab 实测 2026-11-14（首字节与体积 2026-11-16 复跑一致；体积对比另见教程第 02 章第 2 节） |
-| FST 由 GTKWave 定义、Verilator 提供基本支持 | Verilator 指南 FAQ "How do I generate FST waveforms"（Temp 抽取文本 1885-1887 行）；内部压缩结构本库未拆解 |
+| FST 由 GTKWave 定义、Verilator 提供基本支持 | Verilator 指南 FAQ "How do I generate FST waveforms"（归档 `docs/sources/verilator/verilator-guide.pdf`）；内部压缩结构本库未拆解 |
 | 波形写 /tmp 的纪律 | tracer 宏解剖（教程第 02 章第 4.2 节，根 Makefile 原文）；长时间录制吃满磁盘的提醒见讲义「不要长时间生成波形」提醒框 |
