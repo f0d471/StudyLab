@@ -1,6 +1,6 @@
-# 02 波形格式与 GTKWave
+# 01 波形格式与 GTKWave
 
-    实验目录    labs/fundamentals/01-仿真器/02-波形格式与GTKWave/
+    实验目录    labs/fundamentals/01-仿真器/01-波形格式与GTKWave/
     环境        沙箱 Ubuntu 26.04 LTS；Verilator 5.052 2026-09-05 rev 5.052-983a06a
                 本篇的数字与文件均为 2026-11-14 在沙箱里实跑，2026-11-16 复跑判据全绿
     依据        本篇 lab 实测；Verilator 指南 tracing 相关章；VCD 的完整语法定义属

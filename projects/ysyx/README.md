@@ -16,7 +16,7 @@ RT-Thread 来源与版本集中登记在 [rt-thread-source.json](docs/registry/r
 
 ## 当前进度
 
-更新：2026-11-28。
+更新：2026-11-30。
 
 - 正式工程在 2026-11-25 已有 T1/T2 的本地提交 27af8f3、9c9505a。T1 实测 7/0，T2 已有 FST 和 sim RTL 追踪 f18f2d4。NEMU 已有 auipc、lbu、sb、ebreak；本轮参考工程工作未写入正式工程。
 - E4 学习线历史记录（2026-11-28）：主工程的 T3 双控开关已构建，绑定为 SW2、SW3、LD2，追踪为 ee49c2c。学员确认 NVBoard GUI 表现符合预期。
@@ -24,9 +24,9 @@ RT-Thread 来源与版本集中登记在 [rt-thread-source.json](docs/registry/r
 - 改名后通过平台 Doctor；Windows PowerShell 5.1 入口完成 NEMU 四指令 GOOD TRAP 和 Verilator 官方示例检查，PowerShell 7 入口完成 NVBoard 5 秒图形启动。证据集中登记在 logs/workbench-rename.json。
 - RT-Thread 已完成克隆、Git 连通性与干净状态核对；本轮未新增依赖（环境已有 scons）；未执行 make init、未编译或运行。context.c 中课程要求填写的断言占位保留。
 - 2026-10-19（2026-11-29 升级架构）：建立并定型二周目文档体系——`docs/topics/` 下分 `Engineering`（`Architecture.md` 全局活架构 / `Todo` 跨线立项 / `Designs` 双文件技术与研发专题 / `Bugs` 未决缺陷）与 `Knowledge`（`tutorials` 主线教程 / `fundamentals` 基础与完备手册库 / `labs` 实验），总路线在 `Engineering/Todo/学习与项目路线.md`；RISC-V 官方手册（合并版 `riscv-spec.pdf`）已存 `docs/sources/riscv/` 并登记来源。
-- E4（仿真与验证）：批 0 环境四查完成（2026-11-12，记录在 docs/topics/Knowledge/labs/E/04-仿真与验证/00-环境四查.md）。批 1 资产定稿（2026-11-13）：教程第 01 章「Verilator 把电路变成程序」check.sh 82 PASS / 0 FAIL / 0 SKIP、mutate.sh 25 OK / 0 BAD；fundamentals 03「Verilator 模型与 eval」check.sh 91 PASS / 0 FAIL / 0 SKIP、mutate.sh 16 OK / 0 BAD。批 1 的整章学习检验待收尾。
-- E4 资产线 2026-11-14 批量推进：教程第 02 章（波形一键仿真与另一种仿真器，check 13 / 0、mutate 10 OK）、第 03 章（接入NVBoard流水灯与静态检查，check 20 / 0、mutate 11 OK）、第 04 章（描述电路的纪律与两个模板，check 6 / 0、mutate 7 OK）；fundamentals 01（11 / 0、7 OK）、04（17 / 0、6 OK）、02（6 / 0、5 OK）、05（12 / 0、9 OK）、06（地图型引用核对制，21 / 0、6 OK）。旧整篇教程与全部素材稿已删除，RTL 仿真段资产齐备。
-- E4 资产线 2026-11-16 收官：七篇新资产全部走完独立审稿并修复（每篇由未参与写作的审稿子代理交问题单，共 89 项发现全部逐条处理；修复涉及的判据改动已复跑，t04 的 LATCH 无 -Wall 判据改为真实无 -Wall 实跑、fundamentals 06 的 Accellera 判据补"未能核对"条件，复跑后基线不变），七篇在 tutorials/fundamentals README 改标"定稿 2026-11-16"。同日完成章内 apparatus 清除（验证装置只在 labs，章内零判据清单与注错说明；labs 判据与基线未动）与结构重排（教程四章尾节裁撤；fundamentals 分主题目录重编号 01~06，labs 同步迁移）。全部八篇 check.sh 复跑全绿、数字与登记一致。
+- E4（仿真与验证）：环境四查完成（2026-11-12，记录在 docs/topics/Knowledge/labs/E/04-仿真与验证/00-环境四查.md）。首轮核心资产定稿（2026-11-13）：教程第 01 章「Verilator 把电路变成程序」check.sh 82 PASS / 0 FAIL / 0 SKIP、mutate.sh 25 OK / 0 BAD；`fundamentals/02-Verilator/00`「Verilator 模型与 eval」check.sh 91 PASS / 0 FAIL / 0 SKIP、mutate.sh 16 OK / 0 BAD。第 01 章整章学习检验待收尾。
+- E4 资产线 2026-11-14 批量推进：教程第 02 章（波形一键仿真与另一种仿真器，check 13 / 0、mutate 10 OK）、第 03 章（接入NVBoard流水灯与静态检查，check 20 / 0、mutate 11 OK）、第 04 章（描述电路的纪律与两个模板，check 6 / 0、mutate 7 OK）；`fundamentals` 新增五篇：`01-仿真器/00`（11 / 0、7 OK）、`01-仿真器/01`（6 / 0、5 OK）、`02-Verilator/01`（17 / 0、6 OK）、`03-描述电路/00`（12 / 0、9 OK）、`04-验证方法学/00`（地图型引用核对制，21 / 0、6 OK）。旧整篇教程与全部素材稿已删除，RTL 仿真段资产齐备。
+- E4 资产线 2026-11-16 收官（2026-11-30 调整章内编号从 `00` 起算）：七篇新资产全部走完独立审稿并修复（每篇由未参与写作的审稿子代理交问题单，共 89 项发现全部逐条处理；修复涉及的判据改动已复跑，t04 的 LATCH 无 -Wall 判据改为真实无 -Wall 实跑、`04-验证方法学/00` 的 Accellera 判据补"未能核对"条件，复跑后基线不变），七篇在 tutorials/fundamentals README 改标"定稿 2026-11-16"。同日完成章内 apparatus 清除（验证装置只在 labs，章内零判据清单与注错说明；labs 判据与基线未动）与教程尾节裁撤；2026-11-30 将 `fundamentals` 各章内部编号统一调整为每章从 `00` 开始递增，`labs/fundamentals/` 镜像迁移并复跑全部 check.sh 全绿。
 - E4 学习线 2026-11-16 开课推进：教程第 01 章按渐退制逐段对话带做，C++ 零基础第一课（类与对象、new、指针）自测全过；2.1 收货全对，2.2 示范段对账完成，接续点为 touch our.v 对照实验收货后进 2.3。三类检验与 npc 内独立复现未开始。详见 E4 spec 第九节日志。
 - E4 学习线 2026-11-16～17 补充实测：学员亲手运行第 01 章 §4 的普通版与调试版 eval 探针，已正确解释“改 b 后立即读 f 仍为旧值，eval 后按新输入计算”；调试版的一位端口越界输入被拦截，无 P5、退出码 1。检查触发位置的口答待收货，整章学习检验与 npc 内独立实现继续待做；过程见 E4 spec 第九节。
 - E4 学习线 2026-11-17 接续：用户已确认理解构建时添加 `--runtime-debug` 与运行时执行检查的区别。采用学习驱动的专题安排，下一小课题从 P4 仿真时间为 0 开始，依次分清求值、时间推进与时钟边沿，再进入检查与故意改坏实验。已有 §2.2 构建对照待收货项保留；整章检验、专题迁移与 npc 内独立实现继续待做。

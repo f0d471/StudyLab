@@ -6,8 +6,8 @@
 tutorials/E/04-仿真与验证/01-Verilator把电路变成程序.md
 labs/E/04-仿真与验证/01-Verilator把电路变成程序/
 
-fundamentals/02-Verilator/03-Verilator模型与eval.md
-labs/fundamentals/02-Verilator/03-Verilator模型与eval/
+fundamentals/02-Verilator/00-Verilator模型与eval.md
+labs/fundamentals/02-Verilator/00-Verilator模型与eval/
 ```
 
 ## 实验目录里有什么
@@ -24,10 +24,10 @@ labs/fundamentals/02-Verilator/03-Verilator模型与eval/
 从 Workspace 根目录执行，以第 01 章为例：
 
 ```powershell
-& .\Tools\wsl-sandbox\sandbox.ps1 -Action Run -Project ysyx -Command @('bash', '-lc', "bash '/workspace/docs/topics/Knowledge/labs/E/04-仿真与验证/01-Verilator把电路变成程序/check.sh' > /workspace/cache/e4-scratch/last.log 2>&1")
+& .\Tools\wsl-sandbox\sandbox.ps1 -Action Run -Project ysyx -Command @('bash', '-lc', "bash '/workspace/docs/topics/Knowledge/labs/E/04-仿真与验证/01-Verilator把电路变成程序/check.sh'")
 ```
 
-沙箱 Run 任务里 `/workspace` 就是 `projects/ysyx`。完整输出在 `projects/ysyx/cache/e4-scratch/last.log`。跑 mutate.sh 把命令里的 `check.sh` 换成 `mutate.sh`。各篇定稿状态与实验基线统一登记在 [tutorials README](../tutorials/README.md)、[fundamentals README](../fundamentals/README.md) 与[项目 README](../../../../README.md) 当前进度节，本页不重复维护第二份基线表。
+沙箱 Run 任务里 `/workspace` 就是 `projects/ysyx`，每次运行的完整标准输出与错误日志会自动写入 `StudyLab/logs/ysyx/*.stdout.log`。跑 mutate.sh 把命令里的 `check.sh` 换成 `mutate.sh`。各篇定稿状态与实验基线统一登记在 [tutorials README](../tutorials/README.md)、[fundamentals README](../fundamentals/README.md) 与[项目 README](../../../../README.md) 当前进度节，本页不重复维护第二份基线表。
 
 ## 规则
 
