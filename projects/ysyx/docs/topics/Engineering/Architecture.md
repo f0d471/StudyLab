@@ -63,3 +63,4 @@ flowchart TB
 | 日期 | 里程碑 | 架构形态（NEMU / NPC） | 验证覆盖 | IPC / 基准表现 | 综合频率 / 面积（PPA） | 关联专题 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-28 | 初始基线 | `NEMU` 内置 4 指令（`auipc/sb/lbu/ebreak`）；`NPC` 初始空骨架 | `HIT GOOD TRAP` 环境冒烟通过 | — | — | 路径 B 起点：待入 D2（PA1） |
+| 2026-11-30 | D2 / PA1（参考工程初稿 `fc97f94`） | `NEMU` SDB 交互调试器、完整 BNF + 单目消歧表达式引擎、32 槽静态池监视点与 `CONFIG_WATCHPOINT` | `check-pa1.sh` 29/29 通过；`gen-expr` 10,000 随机表达式 0 误差；`mutate-pa1.sh` 6/6 变异拦截 | 万级随机生成+求值对账 `~20.0 s` | — | [01-nemu-sdb-and-watchpoint](Designs/01-sim-infra/01-nemu-sdb-and-watchpoint/design.md) |

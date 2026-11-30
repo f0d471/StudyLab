@@ -6,7 +6,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | E4 T1–T9 工程任务已实现。T5–T9 与 Logisim 原型见提交 e1a1f11、d336f79。五个数电实验及 sCPU 已取得 NVBoard 窗口证据。 |
+| 状态 | E4 T1–T9（`e1a1f11`、`d336f79`）与 D2 / PA1 NEMU 简易调试器 T1–T7（`fc97f94`，29 PASS / 0 FAIL、10,000 随机表达式 0 误差、6 OK 变异拦截）均已完成。 |
 | 建立 | 2026-11-24 |
 | 来源 | 正式工程 ysyx-workbench 的 master 分支，提交 0e7bd5b |
 | 入口 | Tools/wsl-sandbox/sandbox.ps1 -Action Shell -Project ysyx-ref |
@@ -53,9 +53,17 @@
 - 首次配环境时，用 `-Network` 进入参考沙箱并运行 `make -C npc e4-tools` 和 `make -C npc e4-rtl`。工具放在参考项目缓存内，版本为 sbt 1.11.7、Chisel 7.16.0、Logisim Evolution 3.8.0。
 - 在 `-Gui` 会话执行 `make -C npc e4-sim TOP=E4Cpu` 查看求和结果。其他顶层为 `E4Encoder`、`E4Alu`、`E4Shift`、`E4Keyboard`、`E4Vga`，可以加 `ARGS=--preview` 显示样例。
 
+## PA1（D2 NEMU 简易调试器）运行入口
+
+在参考项目沙箱中，从 `ysyx-workbench-ref` 执行：
+
+- 正向全量验收（含 10,000 条随机无符号表达式差分）：`make -C nemu pa1-check`
+- 负向变异与 Kconfig 启闭自检：`bash nemu/tests/pa1/mutate-pa1.sh`
+- 代码行数增量统计：`make -C nemu count`
+
 ## 未完成与已知限制
 
-1. E4（T1–T9）已收官；后续从 D2（PA1 NEMU）起继续先行实现 NEMU / AM / NPC 核心模块，并在 `Engineering/Designs/` 产出参考工程初稿。
+1. E4（T1–T9）与 D2（PA1 NEMU 简易调试器 T1–T7，`fc97f94`）已收官；后续从 D3（PA2.1 指令集实现与 AM 运行时）起继续先行实现核心模块，并在 `Engineering/Designs/` 产出参考工程初稿。
 2. NVBoard、GTKWave 已在 Linux GUI 会话取证。Windows 端显示和学员现场操作属于后续现场复验。
 3. Chisel 使用 sbt 构建，工具和依赖由参考沙箱管理。
 4. nemu/src/isa/riscv64 在本工程是普通文件，内容为 riscv32。正式工程里它是指向 riscv32 的符号链接，创建符号链接需要管理员权限，本轮没有做。默认构建用 riscv32，不受影响；启用 RV64 之前要恢复链接。

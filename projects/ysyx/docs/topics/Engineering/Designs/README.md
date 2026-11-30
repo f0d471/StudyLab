@@ -69,3 +69,9 @@ YSYX 采用参考工程（`ysyx-ref`，讲义任务线先行）与正式工程�
 2. **阶段二：正式工程定稿**（标 `状态：正式工程定稿`）
    用户在正式工程 `ysyx-workbench` 独立完成同一核心模块并验收后，将 `design.md` 中的代码路径、核心片段、接口细节与量化指标同步替换为正式工程真源，并将用户在正式工程开发中有病理价值的排障过程补充合入 `devlog.md`，同时更新 [../Architecture.md](../Architecture.md)。
 
+## 5. 已建专题索引
+
+| 子系统域 | 专题 | 设计篇 | 研发纪实 | 当前状态 |
+| --- | --- | --- | --- | --- |
+| `01-sim-infra` | NEMU 简易调试器（SDB）、算符求值引擎与静态池监视点 | [design.md](01-sim-infra/01-nemu-sdb-and-watchpoint/design.md) | [devlog.md](01-sim-infra/01-nemu-sdb-and-watchpoint/devlog.md) | 参考工程初稿（2026-11-30） |
+

@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" width="920" height="520" font-family="Consolas, 'Microsoft YaHei', sans-serif">
+  <rect width="920" height="520" fill="#ffffff"/>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-Stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="arrow-Read" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0369a1"/>
+    </marker>
+  </defs>
+
+  <!-- Title & Legend -->
+  <text x="24" y="30" font-size="16" font-weight="bold" fill="#0f172a">NEMU Monitor / SDB 调试基础设施与状态机闭环架构 (RV32)</text>
+  <rect x="530" y="12" width="366" height="28" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="542" y1="26" x2="572" y2="26" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="578" y="30" font-size="11" fill="#334155">控制/调用流</text>
+  <line x1="655" y1="26" x2="685" y2="26" stroke="#0369a1" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrow-Read)"/>
+  <text x="691" y="30" font-size="11" fill="#0369a1">状态只读观测</text>
+  <line x1="778" y1="26" x2="808" y2="26" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#arrow-Stop)"/>
+  <text x="814" y="30" font-size="11" fill="#b91c1c">暂停/状态跳变</text>
+
+  <!-- Left Box: Host SDB Interactive Layer -->
+  <rect x="24" y="56" width="270" height="270" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="38" y="80" font-size="13" font-weight="bold" fill="#0f172a">1. 宿主交互层 (sdb.c)</text>
+
+  <rect x="40" y="94" width="238" height="44" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+  <text x="52" y="113" font-size="12" font-weight="bold" fill="#1e293b">sdb_mainloop() / readline</text>
+  <text x="52" y="130" font-size="11" fill="#475569">批处理 (-b) 直调 cmd_c | 交互式分发</text>
+
+  <rect x="40" y="152" width="112" height="52" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+  <text x="50" y="172" font-size="12" font-weight="bold" fill="#1e293b">执行控制</text>
+  <text x="50" y="191" font-size="11" fill="#475569">c / si [N] / q</text>
+
+  <rect x="166" y="152" width="112" height="52" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+  <text x="176" y="172" font-size="12" font-weight="bold" fill="#1e293b">状态检视</text>
+  <text x="176" y="191" font-size="11" fill="#475569">info r/w | x | p</text>
+
+  <rect x="40" y="218" width="238" height="44" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+  <text x="52" y="237" font-size="12" font-weight="bold" fill="#1e293b">监视点管理命令</text>
+  <text x="52" y="254" font-size="11" fill="#475569">w EXPR (创建) | d N (按序号归还)</text>
+
+  <text x="40" y="286" font-size="11" fill="#b91c1c">cmd_q(): nemu_state.state = NEMU_QUIT</text>
+  <text x="40" y="304" font-size="11" fill="#475569">确保交互直接退出时返回码为 0</text>
+
+  <!-- Center Box: Expression & Watchpoint Subsystem -->
+  <rect x="330" y="56" width="276" height="270" rx="4" fill="#f0f9ff" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="344" y="80" font-size="13" font-weight="bold" fill="#0c4a6e">2. 求值与监视点引擎</text>
+
+  <rect x="346" y="94" width="244" height="92" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.2"/>
+  <text x="358" y="114" font-size="12" font-weight="bold" fill="#0f172a">expr(e, &amp;success) (expr.c)</text>
+  <text x="358" y="133" font-size="11" fill="#334155">1. POSIX regex 词法切分 make_token</text>
+  <text x="358" y="150" font-size="11" fill="#334155">2. 前驱上下文消歧: TK_NEG / TK_DEREF</text>
+  <text x="358" y="167" font-size="11" fill="#334155">3. 递归求值 eval (+ 短路 &amp;&amp; + 越界防护)</text>
+
+  <rect x="346" y="202" width="244" height="106" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.2"/>
+  <text x="358" y="222" font-size="12" font-weight="bold" fill="#0f172a">静态池双链表 (watchpoint.c)</text>
+  <text x="358" y="242" font-size="11" fill="#334155">wp_pool[32]: 零 malloc 确定性内存</text>
+  <text x="358" y="260" font-size="11" fill="#0369a1">head 链: 活跃监视点 (NO, expr, last_val)</text>
+  <text x="358" y="278" font-size="11" fill="#64748b">free_ 链: 空闲槽位 O(1) 分配与回收</text>
+  <text x="358" y="296" font-size="11" fill="#b91c1c">wp_difftest_check(): 新旧值不等即触发</text>
+
+  <!-- Right Box: CPU Execution Engine -->
+  <rect x="642" y="56" width="254" height="270" rx="4" fill="#fefce8" stroke="#a16207" stroke-width="1.5"/>
+  <text x="656" y="80" font-size="13" font-weight="bold" fill="#713f12">3. 解释执行主循环 (cpu-exec.c)</text>
+
+  <rect x="658" y="94" width="222" height="50" rx="3" fill="#ffffff" stroke="#ca8a04" stroke-width="1.2"/>
+  <text x="670" y="114" font-size="12" font-weight="bold" fill="#1e293b">cpu_exec(uint64_t n)</text>
+  <text x="670" y="132" font-size="11" fill="#475569">c 传 -1 (UINT64_MAX) | si 传 N</text>
+
+  <rect x="658" y="158" width="222" height="52" rx="3" fill="#ffffff" stroke="#ca8a04" stroke-width="1.2"/>
+  <text x="670" y="178" font-size="12" font-weight="bold" fill="#1e293b">execute(n) -&gt; exec_once()</text>
+  <text x="670" y="196" font-size="11" fill="#475569">取指译码执行，更新 cpu.pc = dnpc</text>
+
+  <rect x="658" y="224" width="222" height="84" rx="3" fill="#ffffff" stroke="#b91c1c" stroke-width="1.3"/>
+  <text x="670" y="244" font-size="12" font-weight="bold" fill="#991b1b">trace_and_difftest()</text>
+  <text x="670" y="263" font-size="11" fill="#334155">- CONFIG_ITRACE (n &lt; 10 打印指令)</text>
+  <text x="670" y="280" font-size="11" fill="#334155">- CONFIG_DIFFTEST (后续 D7 锁步)</text>
+  <text x="670" y="297" font-size="11" fill="#b91c1c">- CONFIG_WATCHPOINT -&gt; NEMU_STOP</text>
+
+  <!-- Bottom Box: Guest Architectural State Machine -->
+  <rect x="24" y="362" width="872" height="136" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="38" y="386" font-size="13" font-weight="bold" fill="#0f172a">4. 客户机架构状态 S = (PC, R, M) 与模拟器生命周期状态 (NEMUState)</text>
+
+  <rect x="40" y="400" width="250" height="82" rx="3" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+  <text x="52" y="420" font-size="12" font-weight="bold" fill="#0f172a">RV32 CPU_state (reg.c)</text>
+  <text x="52" y="440" font-size="11" fill="#334155">gpr[0..31] ($0 恒 0, ra..t6) + pc</text>
+  <text x="52" y="458" font-size="11" fill="#0369a1">isa_reg_display() / isa_reg_str2val()</text>
+  <text x="52" y="474" font-size="10" fill="#64748b">统一兼容 "$0" / "0" / "ra" / "$pc" 命名差异</text>
+
+  <rect x="312" y="400" width="286" height="82" rx="3" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+  <text x="324" y="420" font-size="12" font-weight="bold" fill="#0f172a">物理内存 pmem (paddr.c)</text>
+  <text x="324" y="440" font-size="11" fill="#334155">[0x80000000, 0x87ffffff] (128 MiB)</text>
+  <text x="324" y="458" font-size="11" fill="#0369a1">guest_to_host(paddr) = pmem + paddr - MBASE</text>
+  <text x="324" y="474" font-size="10" fill="#64748b">SDB 侧调用前先经 in_pmem(addr..addr+3) 拦截越界</text>
+
+  <rect x="620" y="400" width="260" height="82" rx="3" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+  <text x="632" y="420" font-size="12" font-weight="bold" fill="#0f172a">nemu_state 状态机 (state.c)</text>
+  <text x="632" y="440" font-size="11" fill="#334155">STOP &lt;-&gt; RUNNING -&gt; END (ebreak)</text>
+  <text x="632" y="458" font-size="11" fill="#334155">STOP -&gt; QUIT (cmd_q) | ABORT (异常)</text>
+  <text x="632" y="474" font-size="10" fill="#15803d">good = (END &amp;&amp; halt_ret==0) || QUIT</text>
+
+  <!-- Connectors -->
+  <line x1="159" y1="138" x2="96" y2="152" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <line x1="159" y1="138" x2="222" y2="152" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <line x1="278" y1="178" x2="346" y2="140" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="278" y1="240" x2="346" y2="245" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 96 152 L 96 46 L 769 46 L 769 94" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="769" y1="144" x2="769" y2="158" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="769" y1="210" x2="769" y2="224" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="658" y1="272" x2="590" y2="272" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#arrow-Stop)"/>
+  <line x1="468" y1="202" x2="468" y2="186" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- State read/write connectors -->
+  <line x1="390" y1="186" x2="200" y2="400" stroke="#0369a1" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#arrow-Read)"/>
+  <line x1="450" y1="186" x2="450" y2="400" stroke="#0369a1" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#arrow-Read)"/>
+  <line x1="769" y1="308" x2="769" y2="400" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#arrow-Stop)"/>
+</svg>

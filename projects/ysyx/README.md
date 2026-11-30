@@ -31,7 +31,8 @@ RT-Thread 来源与版本集中登记在 [rt-thread-source.json](docs/registry/r
 - E4 学习线 2026-11-16～17 补充实测：学员亲手运行第 01 章 §4 的普通版与调试版 eval 探针，已正确解释“改 b 后立即读 f 仍为旧值，eval 后按新输入计算”；调试版的一位端口越界输入被拦截，无 P5、退出码 1。检查触发位置的口答待收货，整章学习检验与 npc 内独立实现继续待做；过程见 E4 spec 第九节。
 - E4 学习线 2026-11-17 接续：用户已确认理解构建时添加 `--runtime-debug` 与运行时执行检查的区别。采用学习驱动的专题安排，下一小课题从 P4 仿真时间为 0 开始，依次分清求值、时间推进与时钟边沿，再进入检查与故意改坏实验。已有 §2.2 构建对照待收货项保留；整章检验、专题迁移与 npc 内独立实现继续待做。
 - 讲义任务线 2026-11-24 建立（方案二，双工程）：AI 按讲义顺序直接实现讲义要求的工程任务，放在独立的参考工程里。参考工程环境已建并通过验证：沙箱项目 ysyx-ref，起点为正式工程 master 的 0e7bd5b，零改动。T1、T2 已完成（2026-11-24~25，参考工程 db1f524、daa37cc：双控开关与 testbench、FST 波形与 make sim 一键仿真，判据分别 6/0 与 12/0，均含改坏必红；正式工程未动）。约定见 [学习与项目路线](docs/topics/Engineering/Todo/学习与项目路线.md) 的「讲义任务线」一节，E4 任务清单见 [E4-仿真与验证](docs/topics/Engineering/Todo/E4-仿真与验证.md) 的「讲义任务清单」节。
-- 讲义任务线 2026-11-25～28：参考工程已完成 E4 全部工程任务 T1–T9（T3/T4 为 `a90e244`、`2288ecc`，T5–T9 数电五连、Chisel 桥接、Logisim 原型、sCPU/sEMU 及逐指令 DiffTest 为 `e1a1f11`、`d336f79`，`make -C npc e4-check` 自动验收通过并留存 Linux GUI 窗口证据；Windows 侧显示留待现场按需复验）。后续从 D2（PA1 NEMU）起继续先行实现。
+- 讲义任务线 2026-11-25～28：参考工程已完成 E4 全部工程任务 T1–T9（T3/T4 为 `a90e244`、`2288ecc`，T5–T9 数电五连、Chisel 桥接、Logisim 原型、sCPU/sEMU 及逐指令 DiffTest 为 `e1a1f11`、`d336f79`，`make -C npc e4-check` 自动验收通过并留存 Linux GUI 窗口证据；Windows 侧显示留待现场按需复验）。
+- D1-D2 立项与讲义任务线 PA1 收官（2026-11-30）：完成阶段立项单 [D1-D2-编译链与NEMU调试器](docs/topics/Engineering/Todo/D1-D2-编译链与NEMU调试器.md)；参考工程 `ysyx-workbench-ref/nemu` 完成 PA1 全部工程任务 T1–T7（提交 `fc97f94`，`make -C nemu pa1-check` 29 PASS / 0 FAIL 含 10,000 条随机无符号表达式差分 0 误差，`mutate-pa1.sh` 6 OK / 0 BAD），并在 [01-nemu-sdb-and-watchpoint](docs/topics/Engineering/Designs/01-sim-infra/01-nemu-sdb-and-watchpoint/design.md) 产出首套技术设计与研发纪实参考初稿。正式工程 `ysyx-workbench` 保持 `a6a400e` 零改动，进入正式工程分轮带做。
 - 完整 CPU、NPC 差分链路、操作系统和后续课程单元尚未完成；旧工程的验收不能计入本工程进度。
 
 ## 学习方式
