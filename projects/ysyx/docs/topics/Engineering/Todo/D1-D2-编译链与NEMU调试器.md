@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | 讲义任务线已完成（参考工程 `fc97f94`，29/29 正向 + 6/6 变异全绿，`Designs` 初稿就位）；正式工程带做推进中 |
+| 状态 | **PA1 工程实现与专题文档均已定稿收口**（参考工程 `fc97f94`，29/29 正向 + 6/6 变异全绿；正式工程 `ysyx-workbench` PA1-T1~T7 已分 6 轮独立完成并提交 `e502583`，`Designs/01-sim-infra/01-nemu-sdb-and-watchpoint/` 已升格为「正式工程定稿」；`Knowledge` 资产线 D1/D2 篇目与学习线 L1/L2 理论课题待按需补齐） |
 | 建立 | 2026-11-30（精读 2607 讲义 `D1`、`D2` 及中文 `ics-pa/1.1~1.7` 全文，勘察 `nemu/` 初始骨架后定稿） |
 | 总路线 | [学习与项目路线.md](学习与项目路线.md) |
 | 目标 ISA | `riscv32`（`CONFIG_ISA="riscv32"`，`CONFIG_MBASE=0x80000000`） |
@@ -84,4 +84,4 @@
 1. **系统设计与研发纪实专题**：`Engineering/Designs/01-sim-infra/01-nemu-sdb-and-watchpoint/`
    - `design.md`：阐述指令集模拟器状态机架构、Kconfig 编译期配置解耦、SDB REPL 与表达式递归下降求值器（含单双目上下文消歧与随机差分 Fuzzing 验证法）、静态池监视点机制，以及与 GDB 原生调试器（`ptrace` + 软硬件断点）和后续 NPC DiffTest 基建的架构映射，配 SVG 状态/数据流图。
    - `devlog.md`：记录需求边界、方案比选（Token 存储边界、除零过滤策略、客户非法地址安全兜底）、完整实现与踩坑复盘、开启/关闭 `CONFIG_WATCHPOINT` 的模拟频率量化对比。
-2. **全局架构台账同步**：任务线初稿及正式工程定稿时，同步更新 [Architecture.md](../Architecture.md) 中 `nemu/` 模块状态与模拟性能基线。
+2. **全局架构台账同步**：任务线初稿（`fc97f94`）与正式工程定稿（`e502583`）均已同步写入 [Architecture.md](../Architecture.md) 的里程碑量化演进总账与 [项目 README](../../../../README.md)。

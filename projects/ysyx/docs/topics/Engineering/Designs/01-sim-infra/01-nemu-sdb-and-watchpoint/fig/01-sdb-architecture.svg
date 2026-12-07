@@ -59,9 +59,9 @@
   <rect x="346" y="202" width="244" height="106" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.2"/>
   <text x="358" y="222" font-size="12" font-weight="bold" fill="#0f172a">静态池双链表 (watchpoint.c)</text>
   <text x="358" y="242" font-size="11" fill="#334155">wp_pool[32]: 零 malloc 确定性内存</text>
-  <text x="358" y="260" font-size="11" fill="#0369a1">head 链: 活跃监视点 (NO, expr, last_val)</text>
+  <text x="358" y="260" font-size="11" fill="#0369a1">head 链: 活跃监视点 (NO, expr, val)</text>
   <text x="358" y="278" font-size="11" fill="#64748b">free_ 链: 空闲槽位 O(1) 分配与回收</text>
-  <text x="358" y="296" font-size="11" fill="#b91c1c">wp_difftest_check(): 新旧值不等即触发</text>
+  <text x="358" y="296" font-size="11" fill="#b91c1c">wp_check(): 遍历求值，新旧值不等即触发</text>
 
   <!-- Right Box: CPU Execution Engine -->
   <rect x="642" y="56" width="254" height="270" rx="4" fill="#fefce8" stroke="#a16207" stroke-width="1.5"/>

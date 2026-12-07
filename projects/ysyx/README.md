@@ -16,7 +16,9 @@ RT-Thread 来源与版本集中登记在 [rt-thread-source.json](docs/registry/r
 
 ## 当前进度
 
-更新：2026-11-30。
+更新：2026-12-06。
+
+- **正式工程 D2 / PA1（NEMU 简易调试器）完工与定稿（2026-12-06）**：正式工程 `ysyx-workbench/nemu` 分 6 轮完成 PA1-T1~T7 全部代码并提交 `e502583`（9 个受控文件净增 `+636 / -44`）：修复 `cmd_q` 退出码；实现 `si`/`info r`/`x N EXPR`；建成 `tokens[65536]` POSIX 正则词法与递归下降求值器（`0x`、`$`/`$0`/`$pc`、`==`/`!=`/`&&` 短路、单目 `-` 与物理内存解引用 `*`）；实现双缓冲无符号随机生成器 `tools/gen-expr/gen-expr.c`；建成 32 槽静态池双链表监视点（`w`/`info w`/`d`）与 `CONFIG_WATCHPOINT` 开关及 `Makefile count`（实测 `src+include` `5,397` 总行 / `4,655` 非空行）。WSL 沙盒 `-Project ysyx` 终验：`gen-expr` `100/100 PASS (0 mismatches)`（`studylab-ysyx-20261205T224427-f2314577`）、`CONFIG_WATCHPOINT=y/n` 双态零警告编译与 `w $pc` 跨 `ebreak` 保持 `NEMU_END`（`224318-4f5580b6`）、`w *0x80000010` 精准捕获 `sb` 字节改写 `0xdeadbeef -> 0xdeadbe00`（`224022-44699dea`）。同日升级 [Designs 规范](docs/topics/Engineering/Designs/README.md) 并将专题 [01-nemu-sdb-and-watchpoint](docs/topics/Engineering/Designs/01-sim-infra/01-nemu-sdb-and-watchpoint/design.md) 及其研发纪实 [devlog.md](docs/topics/Engineering/Designs/01-sim-infra/01-nemu-sdb-and-watchpoint/devlog.md) 升格为「正式工程定稿」，同步更新 [Architecture.md](docs/topics/Engineering/Architecture.md) 与 [D1-D2 立项单](docs/topics/Engineering/Todo/D1-D2-编译链与NEMU调试器.md)。下一步正式工程进入 **路径 B 第二站 D3 / PA2.1（RV32I 指令集与 `cpu-tests`）**。
 
 - 正式工程在 2026-11-25 已有 T1/T2 的本地提交 27af8f3、9c9505a。T1 实测 7/0，T2 已有 FST 和 sim RTL 追踪 f18f2d4。NEMU 已有 auipc、lbu、sb、ebreak；本轮参考工程工作未写入正式工程。
 - E4 学习线历史记录（2026-11-28）：主工程的 T3 双控开关已构建，绑定为 SW2、SW3、LD2，追踪为 ee49c2c。学员确认 NVBoard GUI 表现符合预期。
