@@ -16,7 +16,9 @@ RT-Thread 来源与版本集中登记在 [rt-thread-source.json](docs/registry/r
 
 ## 当前进度
 
-更新：2026-12-09。
+更新：2026-12-10。
+
+- **D2 第一篇教程定稿（2026-12-10）**：[01-状态机视角与模拟器骨架](docs/topics/Knowledge/tutorials/D/02-简易调试器/01-状态机视角与模拟器骨架.md) 完成写作、两轮独立审稿与修复（问题单 9 错 15 缺 1 风格全量修复并复核通过），覆盖 TRM 最小部件、`(PC, R, M)` 状态机视角、Kconfig 配置链与 `IFDEF`/`MUXDEF` 四跳探针宏（含单跳反面教材）、客户机内存映射与越界保护、宿主/客户两套停机机制、`cpu_exec(-1)` 的 C99 裁定；配图两张（一次求和循环的状态转移、探针宏的四跳展开）。实验 `labs/D/02-简易调试器/01-状态机视角与模拟器骨架/` 实测 `check.sh` `52 PASS / 0 FAIL / 0 SKIP`、`mutate.sh` `14 OK / 0 BAD`。
 
 - **D1 第三篇教程定稿（2026-12-09）**：[03-C标准四类不确定行为与ABI](docs/topics/Knowledge/tutorials/D/01-从C到二进制/03-C标准四类不确定行为与ABI.md) 完成写作、两轮独立审稿与修复，覆盖四类行为分类（未指定、实现定义、区域特定、未定义）、副作用与序列点、C11 前序于关系、可观测行为契约、`f(i++, i++)` 与越界读和有符号溢出的实测表现、编译警告与 UBSan/ASan 的能力边界、RISC-V psABI 的数据模型、浮点 ABI 与 `e_flags` 合并规则；新增两张配图（[07-标准约束从强到弱](docs/topics/Knowledge/tutorials/D/01-从C到二进制/fig/07-标准约束从强到弱.svg)、[08-两次读i的去向](docs/topics/Knowledge/tutorials/D/01-从C到二进制/fig/08-两次读i的去向.svg)）。实验 `labs/D/01-从C到二进制/03-C标准四类不确定行为与ABI/` 实测 `check.sh` `160 PASS / 0 FAIL / 0 SKIP`、`mutate.sh` `17 OK / 0 BAD`。D1 主线三篇至此齐备，D2 主线与 `fundamentals/05~06` 待按立项清单接续推进。
 - **D1 第二篇教程定稿（2026-12-09）**：[02-汇编链接与程序真起点](docs/topics/Knowledge/tutorials/D/01-从C到二进制/02-汇编链接与程序真起点.md) 完成写作、独立审稿与复审修复，覆盖汇编编码与重定位项、符号解析与链接器松弛、crt 文件、静态与动态链接（PLT/GOT）、`execve` 到 `_start` 的内核与动态链接器路径、`main` 返回后的 `exit` 清理与 `exit_group`；新增三张配图（04 重定位填空与调用松弛、05 启动与退出调用链、06 进程初始栈布局）。实验 `labs/D/01-从C到二进制/02-汇编链接与程序真起点/` 实测 `check.sh` `226 PASS / 0 FAIL`、`mutate.sh` `17 OK / 0 BAD`。新登记 glibc 2.43 与 Linux v6.6 源码节选（[glibc-source.json](docs/registry/glibc-source.json)、[linux-source.json](docs/registry/linux-source.json)）。

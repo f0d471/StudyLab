@@ -59,3 +59,6 @@ __pycache__/
 
 $RECYCLE.BIN/
 System Volume Information/
+
+# lab 开发期探针目录
+probe*/
