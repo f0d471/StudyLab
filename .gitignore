@@ -46,6 +46,9 @@ __pycache__/
 !/projects/ysyx/docs/registry/riscv-spec-source.json
 !/projects/ysyx/docs/registry/verilator-guide-source.json
 !/projects/ysyx/docs/registry/sv1800-source.json
+!/projects/ysyx/docs/registry/c-standard-source.json
+!/projects/ysyx/docs/registry/riscv-psabi-source.json
+!/projects/ysyx/docs/registry/gdb-manual-source.json
 
 !/projects/ysyx-ref/
 /projects/ysyx-ref/*

@@ -1,0 +1,31 @@
+{
+  "registeredUtc": "2026-12-09T02:10:00Z",
+  "name": "c-standard",
+  "description": "ISO/IEC 9899 C 语言标准的三份公开委员会草案：C99（含 TC3）、C11、C23 等价工作草案；程序执行语义、四类不确定行为、整数转换规则的裁定来源",
+  "files": [
+    {
+      "file": "sources/c-standard/n1256.pdf",
+      "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1256.pdf",
+      "document": "WG14/N1256, Committee Draft, 2007-09-07 (ISO/IEC 9899:1999 + TC1 + TC2 + TC3)",
+      "pages": 552,
+      "sha256": "6b08dff0fab150aa86fc36cdef2bede7a73881f291ee096a16b7ab84cf7f91a1"
+    },
+    {
+      "file": "sources/c-standard/n1570.pdf",
+      "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+      "document": "WG14/N1570, Committee Draft, 2011-04-12 (ISO/IEC 9899:2011 最终草案)",
+      "pages": 701,
+      "sha256": "208969fec021e4f4ce87a1873765298c73e7bbb5209b1c5868967c7adfc8492e"
+    },
+    {
+      "file": "sources/c-standard/n3220.pdf",
+      "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf",
+      "document": "WG14/N3220, working draft, 2024-02-22 (ISO/IEC 9899:2024 发布后的首份工作草案，正文与 C23 一致)",
+      "pages": 759,
+      "sha256": "bccd974cd9d0227c282c9557e12e29c90df115b403ea4269f58d69661acfc113"
+    }
+  ],
+  "license": "WG14 公开文档；正式标准文本版权归 ISO/IEC，本地仅作学习引用，不再分发",
+  "usage": "讲义 D1 以 C99 为准，引用条款时写 N1256 的节号；C11 起序列点改为 sequenced-before 表述、C23 规定补码表示等版本差异用 N1570 与 N3220 核对",
+  "notes": "条款号与页码以 PDF 页面为准（pdftotext 抽取可能错印，见生产指南坑 12）。git 状态：本地保留，不入库"
+}

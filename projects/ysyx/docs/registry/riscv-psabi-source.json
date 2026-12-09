@@ -1,0 +1,15 @@
+{
+  "registeredUtc": "2026-12-09T02:10:00Z",
+  "name": "riscv-psabi",
+  "description": "RISC-V ELF psABI 规范（调用约定、数据模型 ILP32/LP64、ELF 重定位与 DWARF 约定）",
+  "url": "https://github.com/riscv-non-isa/riscv-elf-psabi-doc/releases/download/v1.0/riscv-abi.pdf",
+  "repo": "https://github.com/riscv-non-isa/riscv-elf-psabi-doc",
+  "tag": "v1.0",
+  "publishedUtc": "2022-11-08",
+  "file": "sources/riscv/riscv-abi.pdf",
+  "pages": 56,
+  "sha256": "a8d06bdcaa82a6a4567a1904dc27ef1ca1043ebaa1f523558c927a9d72bc23d9",
+  "license": "CC-BY-4.0",
+  "usage": "Knowledge/fundamentals/06-RISC-V规范 调用约定与 psABI 篇、D1 链接与重定位实验的裁定来源",
+  "notes": "v1.0 为最新 Ratified 版本（GitHub latest release）。git 状态：本地保留，不入库"
+}

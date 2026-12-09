@@ -1,0 +1,24 @@
+{
+  "registeredUtc": "2026-12-09T02:10:00Z",
+  "name": "gdb-manual",
+  "description": "GDB 官方用户手册 Debugging with GDB 与快速参考卡",
+  "files": [
+    {
+      "file": "sources/gdb/gdb.pdf",
+      "url": "https://sourceware.org/gdb/download/onlinedocs/gdb.pdf",
+      "document": "Debugging with GDB, Tenth Edition, for GDB version 18.1",
+      "pages": 1002,
+      "sha256": "019a415faed002092f8d5081cf617f304ced1745de6bca3f22d047999b744e36"
+    },
+    {
+      "file": "sources/gdb/refcard.pdf",
+      "url": "https://sourceware.org/gdb/download/onlinedocs/refcard.pdf",
+      "document": "GDB Quick Reference",
+      "pages": 2,
+      "sha256": "11795af321544bff42160240ca16067c889c596b909af36b66a1fb05772b1308"
+    }
+  ],
+  "license": "GNU Free Documentation License",
+  "usage": "Knowledge/fundamentals/07-调试工具 GDB 全景篇与 D2 调试器机制篇的命令依据",
+  "notes": "官网 last release 文档为 18.1，沙箱安装的是 GDB 17.1；版本敏感的命令与输出以沙箱 gdb 17.1 的 help 文本与实测为准（生产指南坑 4）。git 状态：本地保留，不入库"
+}
