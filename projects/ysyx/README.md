@@ -18,6 +18,7 @@ RT-Thread 来源与版本集中登记在 [rt-thread-source.json](docs/registry/r
 
 更新：2026-12-10。
 
+- **D2 第二篇教程定稿（2026-12-10）**：[02-词法正则与递归下降求值原理](docs/topics/Knowledge/tutorials/D/02-简易调试器/02-词法正则与递归下降求值原理.md) 完成写作、独立审稿与两轮复核签收（问题单 6 错 11 缺 4 风格全量修复），用独立的位运算小语法演示 POSIX 正则词法、括号三态判别、主运算符递归下降、减号单双目消歧与随机差分三方对照（两栈求值器 vs 宿主 gcc vs 递归下降，5000 例 0 失配、100 例 gcc 逐值一致）；配图一张（主运算符递归分裂）。实验 `labs/D/02-简易调试器/02-词法正则与递归下降求值原理/` 实测 `check.sh` `43 PASS / 0 FAIL / 0 SKIP`、`mutate.sh` `12 OK / 0 BAD`。
 - **D2 第一篇教程定稿（2026-12-10）**：[01-状态机视角与模拟器骨架](docs/topics/Knowledge/tutorials/D/02-简易调试器/01-状态机视角与模拟器骨架.md) 完成写作、两轮独立审稿与修复（问题单 9 错 15 缺 1 风格全量修复并复核通过），覆盖 TRM 最小部件、`(PC, R, M)` 状态机视角、Kconfig 配置链与 `IFDEF`/`MUXDEF` 四跳探针宏（含单跳反面教材）、客户机内存映射与越界保护、宿主/客户两套停机机制、`cpu_exec(-1)` 的 C99 裁定；配图两张（一次求和循环的状态转移、探针宏的四跳展开）。实验 `labs/D/02-简易调试器/01-状态机视角与模拟器骨架/` 实测 `check.sh` `52 PASS / 0 FAIL / 0 SKIP`、`mutate.sh` `14 OK / 0 BAD`。
 
 - **D1 第三篇教程定稿（2026-12-09）**：[03-C标准四类不确定行为与ABI](docs/topics/Knowledge/tutorials/D/01-从C到二进制/03-C标准四类不确定行为与ABI.md) 完成写作、两轮独立审稿与修复，覆盖四类行为分类（未指定、实现定义、区域特定、未定义）、副作用与序列点、C11 前序于关系、可观测行为契约、`f(i++, i++)` 与越界读和有符号溢出的实测表现、编译警告与 UBSan/ASan 的能力边界、RISC-V psABI 的数据模型、浮点 ABI 与 `e_flags` 合并规则；新增两张配图（[07-标准约束从强到弱](docs/topics/Knowledge/tutorials/D/01-从C到二进制/fig/07-标准约束从强到弱.svg)、[08-两次读i的去向](docs/topics/Knowledge/tutorials/D/01-从C到二进制/fig/08-两次读i的去向.svg)）。实验 `labs/D/01-从C到二进制/03-C标准四类不确定行为与ABI/` 实测 `check.sh` `160 PASS / 0 FAIL / 0 SKIP`、`mutate.sh` `17 OK / 0 BAD`。D1 主线三篇至此齐备，D2 主线与 `fundamentals/05~06` 待按立项清单接续推进。
