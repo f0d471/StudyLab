@@ -35,12 +35,15 @@
 
 ### 2.2 基础与全景知识库（`fundamentals/` 新增主题章）
 
-在现有 `01~04` 章之后，按「汲取原版手册与标准全文精华」定位规划新增两章（随本阶段及后续 D3/C1 持续扩充）：
+在现有 `01~04` 章之后，按「汲取原版手册与标准全文精华」定位规划新增三章（随本阶段及后续 D3/C1 持续扩充）：
 
 | 主题章目录 | 本阶段拟开篇目 | 汲取的原版权威资料 |
 | --- | --- | --- |
-| `05-C语言与编译工具链/` | `00-C标准不确定行为与整数转换规则.md`（消化 C99/C11 §3/§6 与 Annex J：整数提升、无符号模运算 vs 有符号溢出 UB、序列点、指针解引用约束）<br>`01-GCC与Binutils常用编译调试与Sanitizer全景.md`（编译四阶段选项、警告分级、`-g`/`-fsanitize=address,undefined`、`objdump`/`nm`/`readelf` 核心用法表） | ISO/IEC 9899 (C99/C11) 标准、GCC Manual、GNU Binutils Manual |
-| `06-RISC-V规范/` | `00-RV32基础编程模型与六种指令格式.md`（消化 RISC-V Unprivileged Spec：32 个通用寄存器 + PC 编程模型、R/I/S/B/U/J 六种编码格式与立即数拼接规则、基础特权视角 `mstatus` 初识，支撑 PA1.7 必答题并为 D3 铺路）<br>`01-RISC-V调用约定与psABI基础.md`（寄存器角色 caller/callee-saved、栈对齐与传参返回值契约） | `docs/sources/riscv/riscv-spec.pdf`（RISC-V 非特权与特权规范）、RISC-V ELF psABI 规范 |
+| `05-C语言与编译工具链/` | `00-整数类型、转换规则与不确定行为全目录.md`（消化 C99/C11/C23 §5.1.2.3、§6.2.5、§6.3、§6.5 与附录 J：整数提升、通常算术转换、无符号模运算与有符号溢出 UB、序列点与 sequenced-before、四类行为分类全表）<br>`01-GCC与Binutils选项及Sanitizer全景.md`（编译四阶段选项、警告分级、`-g`/`-fsanitize=address,undefined`、`objdump`/`nm`/`readelf` 核心用法表）<br>`02-C库函数解析.md`（2026-12-09 增补：`strtok`、`strtol`、`sscanf`、`printf` 格式串、GNU `readline`、`getopt_long` 的契约、出错约定与边界，支撑 SDB 命令解析与 NEMU 启动参数） | ISO/IEC 9899 草案 N1256 / N1570 / N3220、GCC Manual、GNU Binutils Manual、glibc 与 readline 手册、Linux man-pages |
+| `06-RISC-V规范/` | `00-RV32编程模型与指令编码.md`（消化 RISC-V Unprivileged Spec：32 个通用寄存器 + PC 编程模型、R/I/S/B/U/J 六种编码格式与立即数拼接规则、RV32I 与 M 扩展全指令表，支撑 PA1.7 必答题并为 D3 铺路）<br>`01-调用约定与psABI.md`（寄存器角色 caller/callee-saved、栈对齐与传参返回值契约、ILP32 数据模型、ELF 重定位类型） | `docs/sources/riscv/riscv-spec.pdf`（RISC-V 非特权与特权规范）、`docs/sources/riscv/riscv-abi.pdf`（RISC-V ELF psABI v1.0） |
+| `07-调试工具/` | `00-GDB全景.md`（2026-12-09 增补：断点、监视点、单步、栈帧、表达式、`x` 内存检查、`starti`、TUI、远程调试与 `gdb-multiarch` 的完整命令体系，与 SDB 命令一一对照） | `docs/sources/gdb/gdb.pdf`（Debugging with GDB, GDB 18.1）与 `refcard.pdf`，以沙箱 GDB 17.1 实测为准 |
+
+暂缓登记：GNU Make 与 Kconfig 全景（2026-12-09 用户定为推迟，待 D3 起 NEMU/AM 构建体系展开时再开篇）；E4 旧配图重画不在本阶段范围。
 
 ---
 
