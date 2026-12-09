@@ -14,6 +14,7 @@
 | 查看 RISC-V 官方手册的来源与版本 | [riscv-spec-source.json](registry/riscv-spec-source.json) |
 | 查看 Verilator 文档与 IEEE 1800 标准的来源与版本 | [verilator-guide-source.json](registry/verilator-guide-source.json)、[sv1800-source.json](registry/sv1800-source.json) |
 | 查看 C 语言标准草案、RISC-V psABI 与 GDB 手册的来源与版本 | [c-standard-source.json](registry/c-standard-source.json)、[riscv-psabi-source.json](registry/riscv-psabi-source.json)、[gdb-manual-source.json](registry/gdb-manual-source.json) |
+| 查看 glibc 启动与退出路径、Linux ELF 装载器源码节选的来源与版本 | [glibc-source.json](registry/glibc-source.json)、[linux-source.json](registry/linux-source.json) |
 | 查看下载范围、统计和缺失项 | [离线镜像记录](offline-report.md) |
 | 查看环境和日常命令 | [平台开发环境](../../../docs/通用学习平台.md)、[主工程环境与日常使用](../ysyx-workbench/docs/开发环境.md) |
 
@@ -31,6 +32,8 @@ docs/
 │   ├── riscv/                RISC-V 官方手册（riscv-spec.pdf）与 psABI 规范（riscv-abi.pdf）
 │   ├── c-standard/           ISO/IEC 9899 C 标准草案（N1256 / N1570 / N3220）
 │   ├── gdb/                  GDB 用户手册与快速参考卡
+│   ├── glibc-2.43/           glibc 2.43 启动、初始化与退出路径源码节选
+│   ├── linux-6.6/            Linux v6.6 ELF 装载器源码（fs/binfmt_elf.c）
 │   ├── verilator/            Verilator 用户指南 PDF
 │   ├── systemverilog/        IEEE 1800-2017 标准全文
 │   └── testbenches/          testbench 方法学参考书
@@ -55,7 +58,9 @@ docs/
 │   ├── sv1800-source.json        IEEE 1800-2017 标准的来源、版本、校验和与用途登记
 │   ├── c-standard-source.json    C 标准草案 N1256 / N1570 / N3220 的来源、版本与用途登记
 │   ├── riscv-psabi-source.json   RISC-V psABI 规范的来源、版本与用途登记
-│   └── gdb-manual-source.json    GDB 用户手册与快速参考卡的来源、版本与用途登记
+│   ├── gdb-manual-source.json    GDB 用户手册与快速参考卡的来源、版本与用途登记
+│   ├── glibc-source.json         glibc 2.43 源码节选的来源、标签、校验和与用途登记
+│   └── linux-source.json         Linux v6.6 ELF 装载器源码的来源、标签、校验和与用途登记
 └── mirror/                   镜像工具的工作文件；本地保留，不入 Git
     ├── manifest.json         下载文件与来源的登记清单
     ├── progress.json         抓取工具的运行进度
@@ -103,7 +108,7 @@ site 的路径保留来源网站结构，便于从官方链接定位本地页面
 | topics/ | 人工 | 学习记录区（Knowledge 与 Engineering）；收录与体例规则见 [topics README](topics/README.md) |
 | registry/riscv-spec-source.json | 手册登记过程 | 手册版本变化后重新下载、更新登记并复核摘要；同一来源不另建重复登记 |
 | registry/rt-thread-source.json | 依赖登记过程 | 依赖版本改变后核对并更新；同一来源不另建重复登记 |
-| registry/verilator-guide-source.json、registry/sv1800-source.json、registry/c-standard-source.json、registry/riscv-psabi-source.json、registry/gdb-manual-source.json | 手册登记过程 | 手册或标准换版本后更新登记；sources/ 下的文件变化时重算 sha256 |
+| registry/verilator-guide-source.json、registry/sv1800-source.json、registry/c-standard-source.json、registry/riscv-psabi-source.json、registry/gdb-manual-source.json、registry/glibc-source.json、registry/linux-source.json | 手册登记过程 | 手册、标准或源码标签换版本后更新登记；sources/ 下的文件变化时重算 sha256 |
 | site/、originals/ | mirror_docs.py | 通过工具抓取、重生成，不在镜像正文内插入个人笔记 |
 | mirror/manifest.json | mirror_docs.py | 保存来源、状态、路径和下载登记；不手改成功/失败状态 |
 | mirror/progress.json | mirror_docs.py | 记录抓取队列与本次处理进度；它不是课程进度 |
@@ -190,7 +195,7 @@ manifest 是“登记清单”，verification 是“核对结果”。progress �
 - topics/ 下的 Markdown（Engineering 与 Knowledge 的全部篇目与 README）；
 - topics/ 下 fig/ 目录里的 SVG 配图与 WaveDrom JSON 源码；
 - Knowledge/labs/ 下的实验源码与判据脚本（`.v` `.sv` `.c` `.cpp` `.h` `.sh` `Makefile`），其中的 build/ 不收录；
-- registry/ 下的七个来源登记（rt-thread、riscv-spec、verilator-guide、sv1800、c-standard、riscv-psabi、gdb-manual）。
+- registry/ 下的九个来源登记（rt-thread、riscv-spec、verilator-guide、sv1800、c-standard、riscv-psabi、gdb-manual、glibc、linux）。
 
 本地保留且默认不收录：
 

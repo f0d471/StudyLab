@@ -1,0 +1,17 @@
+{
+  "registeredUtc": "2026-12-09T09:20:00Z",
+  "name": "linux-source",
+  "description": "Linux v6.6 内核 ELF 装载器源码节选：binfmt_elf.c（e_machine 检查、解释器装载、AT_BASE/AT_ENTRY、START_THREAD），与沙箱 WSL2 内核同一大版本",
+  "url": "https://github.com/torvalds/linux",
+  "tag": "v6.6",
+  "files": [
+    {
+      "file": "sources/linux-6.6/fs/binfmt_elf.c",
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v6.6/fs/binfmt_elf.c",
+      "sha256": "31d4f4f0cf8aa5f1742b54c68808eca14dbe27c8d7509e6a8756deda1e5abc81"
+    }
+  ],
+  "license": "GPL-2.0-only",
+  "usage": "D1 汇编链接与程序真起点（execve 到第一条指令的内核路径）行号引用的裁定来源",
+  "notes": "沙箱内核为 6.6.114.1-microsoft-standard-WSL2，行号以 v6.6 标签为准。git 状态：本地保留，不入库"
+}

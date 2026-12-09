@@ -1,0 +1,52 @@
+{
+  "registeredUtc": "2026-12-09T09:20:00Z",
+  "name": "glibc-source",
+  "description": "glibc 2.43 正式标签的启动与退出路径源码节选：_start、__libc_start_main、_dl_init、_dl_fini、栈保护值初始化",
+  "url": "https://sourceware.org/git/?p=glibc.git",
+  "tag": "glibc-2.43",
+  "files": [
+    {
+      "file": "sources/glibc-2.43/csu/libc-start.c",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=csu/libc-start.c;hb=refs/tags/glibc-2.43",
+      "sha256": "3c4cc113498e2bdc4edf7bc3a805e025cb9f7ce0fabe07b53a9459be5383b154"
+    },
+    {
+      "file": "sources/glibc-2.43/elf/dl-init.c",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=elf/dl-init.c;hb=refs/tags/glibc-2.43",
+      "sha256": "d667adad4304fec1b305edcdbda6cef735ef71c4e54bd522daa334040981aa90"
+    },
+    {
+      "file": "sources/glibc-2.43/elf/dl-fini.c",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=elf/dl-fini.c;hb=refs/tags/glibc-2.43",
+      "sha256": "0c14d2d3705c645cf1cad6c520b57780b7ebfb0b329c58139e534e4ed04fe835"
+    },
+    {
+      "file": "sources/glibc-2.43/elf/dl-call_fini.c",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=elf/dl-call_fini.c;hb=refs/tags/glibc-2.43",
+      "sha256": "aeb55742de9376e7110956da449e4e5120bddc017395fd92407788100d81603c"
+    },
+    {
+      "file": "sources/glibc-2.43/sysdeps/riscv/start.S",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=sysdeps/riscv/start.S;hb=refs/tags/glibc-2.43",
+      "sha256": "b0b82dcbd575aa53092e1fbff4f7580a267394eb6cdb040ae0b15d953b8d96c9"
+    },
+    {
+      "file": "sources/glibc-2.43/sysdeps/x86_64/start.S",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=sysdeps/x86_64/start.S;hb=refs/tags/glibc-2.43",
+      "sha256": "1e34ef1e7e26f0c65a8193d0aff50dfbf97b72b1f6061c86a952b5a0c7c949f9"
+    },
+    {
+      "file": "sources/glibc-2.43/sysdeps/riscv/dl-machine.h",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=sysdeps/riscv/dl-machine.h;hb=refs/tags/glibc-2.43",
+      "sha256": "afcf264b15f973707840c800baea0d4d9d8cee05389d662874b29932861d33ba"
+    },
+    {
+      "file": "sources/glibc-2.43/sysdeps/generic/dl-osinfo.h",
+      "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=sysdeps/generic/dl-osinfo.h;hb=refs/tags/glibc-2.43",
+      "sha256": "fbce1616d19530c33d7fccb2889adc33c5d92d06f6695d5f05a53cd2c63ed6ac"
+    }
+  ],
+  "license": "LGPL-2.1-or-later",
+  "usage": "D1 汇编链接与程序真起点（启动链、初始化与清理数组、栈保护值）各章行号引用的裁定来源；与沙箱 glibc 2.43 同版本",
+  "notes": "按文件单独下载（gitweb blob_plain）。git 状态：本地保留，不入库"
+}

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" width="1000" height="420">
+  <defs>
+    <filter id="sh4" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="a4-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="a4-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="420" rx="14" fill="#f8fafc"/>
+  <text x="32" y="40" class="sans" font-size="18" font-weight="700" fill="#0f172a">重定位：链接器把调用指令里的空位填成真实偏移</text>
+  <text x="32" y="63" class="sans" font-size="13" fill="#64748b">sum.c 中 main 调用 sum_to，riscv64-linux-gnu-gcc -O1，左右两栏是同一处调用</text>
+
+  <!-- Left card: sum.o -->
+  <g filter="url(#sh4)">
+    <rect x="28" y="86" width="430" height="300" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  </g>
+  <rect x="46" y="104" width="196" height="28" rx="14" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="144" y="122" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#92400e">sum.o：汇编后，链接前</text>
+
+  <rect x="48" y="150" width="390" height="40" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="64" y="175" class="mono" font-size="13.5" fill="#78350f">22:  00000097   auipc ra,0x0</text>
+  <rect x="48" y="198" width="390" height="40" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="64" y="223" class="mono" font-size="13.5" fill="#78350f">26:  000080e7   jalr  ra</text>
+  <text x="436" y="258" text-anchor="end" class="sans" font-size="12" fill="#92400e">两条共 8 字节，立即数全是 0</text>
+
+  <text x="48" y="282" class="sans" font-size="13" font-weight="700" fill="#334155">.rela.text 在偏移 0x22 处登记：</text>
+  <rect x="48" y="294" width="218" height="30" rx="15" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="157" y="314" text-anchor="middle" class="mono" font-size="12.5" fill="#1e293b">R_RISCV_CALL_PLT sum_to</text>
+  <rect x="276" y="294" width="132" height="30" rx="15" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="342" y="314" text-anchor="middle" class="mono" font-size="12.5" fill="#1e293b">R_RISCV_RELAX</text>
+  <text x="48" y="356" class="sans" font-size="12.5" fill="#64748b">汇编器只知道这里要调用 sum_to，不知道最终距离</text>
+
+  <!-- Middle arrow -->
+  <path d="M 462 236 L 538 236" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a4-slate)"/>
+  <text x="500" y="222" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#334155">链接器 ld</text>
+  <text x="500" y="262" text-anchor="middle" class="sans" font-size="12" fill="#475569">定址</text>
+  <text x="500" y="278" text-anchor="middle" class="sans" font-size="12" fill="#475569">松弛</text>
+
+  <!-- Right card: sum -->
+  <g filter="url(#sh4)">
+    <rect x="542" y="86" width="430" height="300" rx="12" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.4"/>
+  </g>
+  <rect x="560" y="104" width="196" height="28" rx="14" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="658" y="122" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#047857">sum：链接后</text>
+
+  <rect x="606" y="150" width="346" height="40" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="622" y="175" class="mono" font-size="13.5" fill="#1e293b">6a2:  sum_to 的第一条指令</text>
+
+  <rect x="606" y="222" width="346" height="44" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/>
+  <text x="622" y="249" class="mono" font-size="13.5" font-weight="700" fill="#065f46">6c4:  fdfff0ef   jal 6a2</text>
+
+  <path d="M 604 244 C 572 244, 572 170, 604 170" fill="none" stroke="#059669" stroke-width="1.9" marker-end="url(#a4-green)"/>
+  <text x="616" y="211" class="mono" font-size="12.5" fill="#047857">-34</text>
+
+  <text x="606" y="296" class="mono" font-size="13" fill="#065f46">0x6c4 + (-34) = 0x6a2</text>
+  <text x="606" y="322" class="sans" font-size="12.5" fill="#047857">一条 4 字节 jal；main 由 0x2c 字节缩为 0x24</text>
+  <text x="606" y="356" class="sans" font-size="12.5" fill="#64748b">加 -Wl,--no-relax：保留 auipc ra,0x0 + jalr -34(ra)</text>
+</svg>
