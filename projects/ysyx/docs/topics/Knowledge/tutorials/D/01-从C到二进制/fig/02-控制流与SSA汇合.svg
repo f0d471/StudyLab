@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1044 460" width="1044" height="460">
+  <defs>
+    <filter id="shadow2" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr2-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr2-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#059669"/>
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1044" height="460" rx="14" fill="#f8fafc"/>
+
+  <!-- Header -->
+  <text x="32" y="40" class="sans" font-size="18" font-weight="700" fill="#0f172a">拆平代码中的同名覆盖，与 SSA 的版本汇合（PHI）</text>
+  <text x="32" y="63" class="sans" font-size="13" fill="#64748b">以 ir_ssa_demo.c 为例：左边同一个变量 x 被改写 3 次，右边每次赋值都换新名字</text>
+
+  <!-- ==================== Left Panel: GIMPLE ==================== -->
+  <g filter="url(#shadow2)">
+    <rect x="28" y="86" width="408" height="346" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  </g>
+  <text x="48" y="114" class="sans" font-size="14.5" font-weight="700" fill="#334155">拆平后的 GIMPLE（同名覆盖）</text>
+
+  <!-- Top block -->
+  <rect x="50" y="132" width="260" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="66" y="156" class="mono" font-size="13.5" font-weight="600" fill="#1e293b">x = a + 10;</text>
+  <text x="66" y="177" class="mono" font-size="12.5" fill="#64748b">if (a &gt; 0) ... else ...</text>
+  <rect x="234" y="140" width="64" height="22" rx="11" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="266" y="155" text-anchor="middle" class="sans" font-size="12" font-weight="600" fill="#b45309">第1次写</text>
+
+  <!-- Branch arrows Left Panel -->
+  <path d="M 136 190 L 136 226" fill="none" stroke="#64748b" stroke-width="1.7" marker-end="url(#arr2)"/>
+  <text x="124" y="213" text-anchor="end" class="sans" font-size="12" fill="#475569">a &gt; 0</text>
+
+  <path d="M 310 161 C 384 161, 384 352, 316 356" fill="none" stroke="#64748b" stroke-width="1.7" marker-end="url(#arr2)"/>
+  <rect x="338" y="242" width="68" height="24" rx="12" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="372" y="258" text-anchor="middle" class="sans" font-size="12" fill="#475569">否则跳过</text>
+
+  <!-- Middle branch block -->
+  <rect x="50" y="232" width="260" height="48" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="66" y="261" class="mono" font-size="13.5" font-weight="600" fill="#1e293b">x = x * 2;</text>
+  <rect x="234" y="245" width="64" height="22" rx="11" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="266" y="260" text-anchor="middle" class="sans" font-size="12" font-weight="600" fill="#b45309">第2次写</text>
+
+  <!-- Down to merge -->
+  <path d="M 136 280 L 136 318" fill="none" stroke="#64748b" stroke-width="1.7" marker-end="url(#arr2)"/>
+
+  <!-- Merge block Left Panel -->
+  <rect x="50" y="324" width="260" height="86" rx="8" fill="#fff1f2" stroke="#fda4af" stroke-width="1.3"/>
+  <text x="66" y="350" class="mono" font-size="13.5" font-weight="700" fill="#9f1239">x = x + 5;</text>
+  <text x="66" y="372" class="mono" font-size="12.5" fill="#475569">return x;</text>
+  <rect x="234" y="334" width="64" height="22" rx="11" fill="#ffe4e6" stroke="#fda4af"/>
+  <text x="266" y="349" text-anchor="middle" class="sans" font-size="12" font-weight="600" fill="#be123c">第3次写</text>
+  <text x="66" y="398" class="sans" font-size="12" font-weight="600" fill="#be123c">难点：右边的 x 来自哪条路径？</text>
+
+  <!-- ==================== Center Arrow ==================== -->
+  <line x1="444" y1="258" x2="500" y2="258" stroke="#475569" stroke-width="2" marker-end="url(#arr2)"/>
+  <text x="472" y="246" text-anchor="middle" class="sans" font-size="12.5" font-weight="600" fill="#334155">转 SSA</text>
+
+  <!-- ==================== Right Panel: SSA ==================== -->
+  <g filter="url(#shadow2)">
+    <rect x="508" y="86" width="508" height="346" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  </g>
+  <text x="528" y="114" class="sans" font-size="14.5" font-weight="700" fill="#0f172a">SSA 形式（每个变量只赋值一次）</text>
+
+  <!-- bb 2 -->
+  <rect x="530" y="132" width="312" height="60" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+  <rect x="540" y="140" width="54" height="22" rx="5" fill="#dbeafe"/>
+  <text x="567" y="155" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#1d4ed8">&lt;bb 2&gt;</text>
+  <text x="604" y="156" class="mono" font-size="13.5" font-weight="700" fill="#1e3a8a">x_3 = a_2(D) + 10;</text>
+  <text x="542" y="180" class="mono" font-size="12.5" fill="#475569">if (a_2(D) &gt; 0) goto bb 3 else bb 4</text>
+
+  <!-- Branch bb 2 -> bb 3 -->
+  <path d="M 620 192 L 620 226" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arr2-green)"/>
+  <text x="608" y="214" text-anchor="end" class="sans" font-size="12" font-weight="600" fill="#047857">真</text>
+
+  <!-- Bypass bb 2 -> bb 4 carrying x_3 -->
+  <path d="M 842 162 C 948 162, 954 306, 922 338" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr2-blue)"/>
+  <rect x="894" y="232" width="86" height="26" rx="13" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="937" y="249" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#1d4ed8">带入 x_3</text>
+
+  <!-- bb 3 -->
+  <rect x="530" y="232" width="312" height="48" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.3"/>
+  <rect x="540" y="245" width="54" height="22" rx="5" fill="#d1fae5"/>
+  <text x="567" y="260" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#047857">&lt;bb 3&gt;</text>
+  <text x="604" y="261" class="mono" font-size="13.5" font-weight="700" fill="#065f46">x_4 = x_3 * 2;</text>
+
+  <!-- bb 3 -> bb 4 carrying x_4 -->
+  <path d="M 620 280 L 620 314" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arr2-green)"/>
+  <text x="632" y="302" class="mono" font-size="12" font-weight="600" fill="#047857">带入 x_4</text>
+
+  <!-- bb 4 -->
+  <rect x="530" y="320" width="386" height="94" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+  <rect x="540" y="328" width="54" height="22" rx="5" fill="#f1f5f9"/>
+  <text x="567" y="343" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#334155">&lt;bb 4&gt;</text>
+
+  <!-- PHI highlight bar -->
+  <rect x="602" y="326" width="272" height="28" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+  <text x="614" y="345" class="mono" font-size="12.5" font-weight="700" fill="#92400e">x_1 = PHI &lt;x_3(2), x_4(3)&gt;</text>
+
+  <text x="544" y="376" class="mono" font-size="13" font-weight="600" fill="#1e293b">x_5 = x_1 + 5;   return x_5;</text>
+  <text x="544" y="401" class="sans" font-size="12" fill="#475569">按来源块唯一取值：自 bb 2 来取 x_3，自 bb 3 来取 x_4</text>
+</svg>
