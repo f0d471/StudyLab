@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" width="1000" height="400">
+  <defs>
+    <filter id="sh8" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="a8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="a8s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94a3b8"/>
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="400" rx="14" fill="#f8fafc"/>
+  <text x="32" y="40" class="sans" font-size="18" font-weight="700" fill="#0f172a">f(i++, i++)：两次读出的 i 送进哪个参数寄存器</text>
+  <text x="32" y="63" class="sans" font-size="13" fill="#64748b">x86-64，-O0；第一个参数寄存器是 %edi（x），第二个是 %esi（y）</text>
+
+  <g filter="url(#sh8)">
+    <rect x="28" y="84" width="944" height="140" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect x="28" y="240" width="944" height="140" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  </g>
+
+  <text x="48" y="114" class="sans" font-size="14" font-weight="700" fill="#1e293b">GCC 15.2</text>
+  <text x="48" y="136" class="sans" font-size="12.5" fill="#64748b">输出 x = 2, y = 1</text>
+  <rect x="200" y="100" width="150" height="40" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="275" y="125" text-anchor="middle" class="mono" font-size="13" fill="#1e293b">第 1 次读 i = 1</text>
+  <rect x="380" y="100" width="130" height="40" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="445" y="125" text-anchor="middle" class="mono" font-size="13" fill="#475569">i 写回 2</text>
+  <rect x="540" y="100" width="150" height="40" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="615" y="125" text-anchor="middle" class="mono" font-size="13" fill="#1e293b">第 2 次读 i = 2</text>
+  <rect x="720" y="100" width="130" height="40" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="785" y="125" text-anchor="middle" class="mono" font-size="13" fill="#475569">i 写回 3</text>
+  <rect x="200" y="172" width="150" height="36" rx="18" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="275" y="195" text-anchor="middle" class="mono" font-size="13" fill="#1e3a8a">%esi  y = 1</text>
+  <rect x="540" y="172" width="150" height="36" rx="18" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="615" y="195" text-anchor="middle" class="mono" font-size="13" fill="#1e3a8a">%edi  x = 2</text>
+  <path d="M 275 142 L 275 168" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#a8)"/>
+  <path d="M 615 142 L 615 168" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#a8)"/>
+
+  <text x="48" y="270" class="sans" font-size="14" font-weight="700" fill="#1e293b">clang 21.1.8</text>
+  <text x="48" y="292" class="sans" font-size="12.5" fill="#64748b">输出 x = 1, y = 2</text>
+  <rect x="200" y="256" width="150" height="40" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="275" y="281" text-anchor="middle" class="mono" font-size="13" fill="#1e293b">第 1 次读 i = 1</text>
+  <rect x="380" y="256" width="130" height="40" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="445" y="281" text-anchor="middle" class="mono" font-size="13" fill="#475569">i 写回 2</text>
+  <rect x="540" y="256" width="150" height="40" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="615" y="281" text-anchor="middle" class="mono" font-size="13" fill="#1e293b">第 2 次读 i = 2</text>
+  <rect x="720" y="256" width="130" height="40" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="785" y="281" text-anchor="middle" class="mono" font-size="13" fill="#475569">i 写回 3</text>
+  <rect x="200" y="328" width="150" height="36" rx="18" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="275" y="351" text-anchor="middle" class="mono" font-size="13" fill="#1e3a8a">%edi  x = 1</text>
+  <rect x="540" y="328" width="150" height="36" rx="18" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="615" y="351" text-anchor="middle" class="mono" font-size="13" fill="#1e3a8a">%esi  y = 2</text>
+  <path d="M 275 298 L 275 324" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#a8)"/>
+  <path d="M 615 298 L 615 324" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#a8)"/>
+
+  <path d="M 352 120 L 377 120" fill="none" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#a8s)"/>
+  <path d="M 512 120 L 537 120" fill="none" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#a8s)"/>
+  <path d="M 692 120 L 717 120" fill="none" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#a8s)"/>
+  <path d="M 352 276 L 377 276" fill="none" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#a8s)"/>
+  <path d="M 512 276 L 537 276" fill="none" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#a8s)"/>
+  <path d="M 692 276 L 717 276" fill="none" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#a8s)"/>
+  <text x="952" y="195" text-anchor="end" class="sans" font-size="12.5" fill="#64748b">先算右边的实参</text>
+  <text x="952" y="351" text-anchor="end" class="sans" font-size="12.5" fill="#64748b">先算左边的实参</text>
+</svg>
