@@ -1,0 +1,49 @@
+{
+  "registeredUtc": "2026-12-10T12:20:00Z",
+  "name": "man-pages-excerpts",
+  "description": "Linux man-pages 七页文本节选：strtok(3)、strtol(3)、sscanf(3)、printf(3)、getopt(3)、readline(3)、getopt_long(3)",
+  "url": "https://man7.org/linux/man-pages/（沙箱 man 2.13.1 同代抽取）",
+  "tag": "man-pages（沙箱 Ubuntu 26.04 随发行版）",
+  "files": [
+    {
+      "file": "sources/man-pages-excerpts/strtok.3.txt",
+      "url": "man strtok（沙箱内 col -b 提取）",
+      "sha256": "71ff8e56d048486a7c463ea42d33804e0c61836ce7f090dd62e70e260319ea3e"
+    },
+    {
+      "file": "sources/man-pages-excerpts/strtol.3.txt",
+      "url": "man strtol（沙箱内 col -b 提取）",
+      "sha256": "0ea31d5379b06aa3440bb639255e303fbae796258921432f05d0859c8f200fd3"
+    },
+    {
+      "file": "sources/man-pages-excerpts/sscanf.3.txt",
+      "url": "man sscanf（沙箱内 col -b 提取）",
+      "sha256": "872451cf652539e2d752bdb19f26dbf75a2048ba4fce8c1e750a71c9c24bcd00"
+    },
+    {
+      "file": "sources/man-pages-excerpts/printf.3.txt",
+      "url": "man 3 printf（沙箱内 col -b 提取）",
+      "sha256": "e737405b786b2edf81d4e5c39173f9a153edc8c5f6d76afe7b12fbd7e3e29e70",
+      "note": "12-10 复审 E2 后以 man 3 printf 重抽（原误抽 printf(1)）"
+    },
+    {
+      "file": "sources/man-pages-excerpts/readline.3.txt",
+      "url": "man readline（沙箱内 col -b 提取）",
+      "sha256": "1f8e009c83123b053926c80c99f77d6e48b6247a7c9be0c3845f14c36352e105"
+    },
+    {
+      "file": "sources/man-pages-excerpts/getopt_long.3.txt",
+      "url": "man getopt_long（沙箱内 col -b 提取）",
+      "sha256": "1f8011de9993364f889c093a2da02c8a8a3b1f74ad9ab40222777a820044fd11"
+    },
+    {
+      "file": "sources/man-pages-excerpts/getopt.3.txt",
+      "url": "man 3 getopt（沙箱内 col -b 提取）",
+      "sha256": "4ed3442981815679a2c3d93c20b18ecc613773a3b3eee59137c3187d17b30962",
+      "note": "12-10 复审 M2 补收"
+    }
+  ],
+  "license": "GPL-2.0-or-later（man-pages 项目）或其他各页标示许可",
+  "usage": "f05/02 C 库函数解析各契约条款的裁定来源；与沙箱 glibc 2.43/readline 同环境",
+  "notes": "沙箱内抽取（f0502-man.sh）；git 状态：sources 本地保留不入库，registry 入库"
+}

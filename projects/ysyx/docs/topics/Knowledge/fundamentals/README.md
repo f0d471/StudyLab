@@ -50,5 +50,6 @@
 | --- | --- | --- | --- | --- |
 | [00-整数类型、转换规则与不确定行为全目录](05-C语言与编译工具链/00-整数类型、转换规则与不确定行为全目录.md) | `<limits.h>` 宽度契约与三版符号表示、编译期警告分级、整数提升、通常算术转换五步与 121 行实测矩阵、转换取值（取模/截断/实现定义/浮点转整越界）、6.5 逐运算符 UB 目录、附录 J.2 三版地形（191/203/221 条）、五级检测器矩阵 | [labs](../labs/fundamentals/05-C语言与编译工具链/00-整数类型、转换规则与不确定行为全目录/) | 新篇，暂无回挂（05/01、D/01 03 章互链待回挂） | 定稿 2026-12-10（check 108 PASS / mutate 11 OK） |
 | [01-GCC与Binutils选项及Sanitizer全景](05-C语言与编译工具链/01-GCC与Binutils选项及Sanitizer全景.md) | 编译四阶段的进程链（cc1/as/collect2）与停点选项表、警告分级阶梯（-Q --help=warnings 计数）与覆盖差实测、-g 档位与调试指令、-fsanitize 选项族与链接行运行时库、nm/objdump -t/readelf -s 符号三视图与 strip 三重效应 | [labs](../labs/fundamentals/05-C语言与编译工具链/01-GCC与Binutils选项及Sanitizer全景/) | 00-整数类型与 UB 全目录（伴读段）；D/02 03 章 menuconfig 开关落点 | 定稿 2026-12-10（check 50 PASS / mutate 9 OK） |
+| [02-C库函数解析](05-C语言与编译工具链/02-C库函数解析.md) | strtok 的原串改写与静态状态（不可重入实测）、strtol 的 endptr 停点与 ERANGE 钳位、sscanf 返回值三态与 %n 记位、printf 转换说明与 -Wformat 最早信号、readline 返回三态与 free 契约、getopt_long 三变量推进与 '?' 通道；六个 SDB 前置库函数的契约与出错约定 | [labs](../labs/fundamentals/05-C语言与编译工具链/02-C库函数解析/) | 01 章伴读段；D/02 03 章第 5 节 SDB 命令表 | 定稿 2026-12-10（check 58 PASS / mutate 10 OK） |
 
 地图型篇目（`04-验证方法学/00`）的判据是引用核对（标准书签摘录、man 页、登记的外部链接），其余篇目的判据是沙箱实验，两者都出自生产指南。

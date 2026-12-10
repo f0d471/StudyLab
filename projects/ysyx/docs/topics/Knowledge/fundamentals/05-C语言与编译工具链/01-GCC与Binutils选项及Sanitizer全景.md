@@ -193,4 +193,4 @@ GCC 选项的第一分法是**停在哪**（手册 Overall Options 一节）：
 
 实测环境与工具版本：gcc 15.2.0、GNU Binutils 2.46（Ubuntu 26.04 沙箱）。全部工件在实验目录 `build/` 下，完整运行日志归档于 `cache/asset-scratch/`（`f0501-*.log`）。
 
-伴读篇目：`fundamentals/05-C语言与编译工具链/02-C库函数解析`（strtok/strtol/sscanf 等 SDB 命令解析的契约与出错约定，篇目已列入阶段立项单，待写）。
+伴读篇目：`fundamentals/05-C语言与编译工具链/02-C库函数解析`（strtok/strtol/sscanf 等 SDB 命令解析的契约与出错约定）。
