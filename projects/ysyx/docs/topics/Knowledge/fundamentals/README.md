@@ -52,4 +52,10 @@
 | [01-GCC与Binutils选项及Sanitizer全景](05-C语言与编译工具链/01-GCC与Binutils选项及Sanitizer全景.md) | 编译四阶段的进程链（cc1/as/collect2）与停点选项表、警告分级阶梯（-Q --help=warnings 计数）与覆盖差实测、-g 档位与调试指令、-fsanitize 选项族与链接行运行时库、nm/objdump -t/readelf -s 符号三视图与 strip 三重效应 | [labs](../labs/fundamentals/05-C语言与编译工具链/01-GCC与Binutils选项及Sanitizer全景/) | 00-整数类型与 UB 全目录（伴读段）；D/02 03 章 menuconfig 开关落点 | 定稿 2026-12-10（check 50 PASS / mutate 9 OK） |
 | [02-C库函数解析](05-C语言与编译工具链/02-C库函数解析.md) | strtok 的原串改写与静态状态（不可重入实测）、strtol 的 endptr 停点与 ERANGE 钳位、sscanf 返回值三态与 %n 记位、printf 转换说明与 -Wformat 最早信号、readline 返回三态与 free 契约、getopt_long 三变量推进与 '?' 通道；六个 SDB 前置库函数的契约与出错约定 | [labs](../labs/fundamentals/05-C语言与编译工具链/02-C库函数解析/) | 01 章伴读段；D/02 03 章第 5 节 SDB 命令表 | 定稿 2026-12-10（check 58 PASS / mutate 10 OK） |
 
+### 06-RISC-V规范
+
+| 篇 | 主题 | 实验 | 被谁引用 | 状态 |
+| --- | --- | --- | --- | --- |
+| [00-RV32编程模型与指令编码](06-RISC-V规范/00-RV32编程模型与指令编码.md) | 32 通用寄存器与硬连线零、ABI 名表、六种指令格式的字段切分（按真实位宽）、B/J 立即数剪开重拼、手织机器码与合法汇编双路径对照、rd 错位翻车实录与 qemu in_asm 自查、访存与指令双小端、伪指令展开 | [labs](../labs/fundamentals/06-RISC-V规范/00-RV32编程模型与指令编码/) | 02 章伴读段；PA1.7 必答题与 D3 的前置 | 定稿 2026-12-10（check 34 PASS / mutate 11 OK） |
+
 地图型篇目（`04-验证方法学/00`）的判据是引用核对（标准书签摘录、man 页、登记的外部链接），其余篇目的判据是沙箱实验，两者都出自生产指南。

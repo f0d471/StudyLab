@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640">
+  <defs>
+    <filter id="shH" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+      .f-imm { fill:#f3e8ff; }
+      .f-rs { fill:#dbeafe; }
+      .f-rd { fill:#dcfce7; }
+      .f-f { fill:#fef9c3; }
+      .f-op { fill:#fee2e2; }
+      .lbl { font-size:12px; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="640" rx="14" fill="#f8fafc"/>
+  <text x="32" y="40" class="sans" font-size="18" font-weight="700" fill="#0f172a">RV32I 的六种指令格式：同一条 32 位字的六种切法</text>
+  <text x="32" y="63" class="sans" font-size="13" fill="#64748b">字段按真实位宽画（每位 17px）；opcode 恒在最低 7 位，先看它判定是哪类</text>
+
+  <!-- 位标尺 -->
+  <g class="mono" font-size="12" fill="#94a3b8">
+    <text x="148" y="94" text-anchor="start">31</text>
+    <text x="267" y="94" text-anchor="start">25</text>
+    <text x="352" y="94" text-anchor="start">20</text>
+    <text x="437" y="94" text-anchor="start">15</text>
+    <text x="488" y="94" text-anchor="start">12</text>
+    <text x="573" y="94" text-anchor="start">7</text>
+    <text x="686" y="94" text-anchor="end">0</text>
+  </g>
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="148" y1="100" x2="148" y2="490"/>
+    <line x1="267" y1="100" x2="267" y2="490"/>
+    <line x1="352" y1="100" x2="352" y2="490"/>
+    <line x1="437" y1="100" x2="437" y2="490"/>
+    <line x1="488" y1="100" x2="488" y2="490"/>
+    <line x1="573" y1="100" x2="573" y2="490"/>
+    <line x1="692" y1="100" x2="692" y2="490"/>
+  </g>
+
+  <!-- R 型：f7 148/119 rs2 267/85 rs1 352/85 f3 437/51 rd 488/85 op 573/119 -->
+  <g filter="url(#shH)"><rect x="140" y="106" width="560" height="56" rx="10" fill="#ffffff" stroke="#cbd5e1"/></g>
+  <rect x="148" y="110" width="119" height="48" class="f-f" rx="4"/>
+  <rect x="267" y="110" width="85" height="48" class="f-rs" rx="4"/>
+  <rect x="352" y="110" width="85" height="48" class="f-rd" rx="4"/>
+  <rect x="437" y="110" width="51" height="48" class="f-f" rx="4"/>
+  <rect x="488" y="110" width="85" height="48" class="f-rd" rx="4"/>
+  <rect x="573" y="110" width="119" height="48" class="f-op" rx="4"/>
+  <text x="207" y="140" text-anchor="middle" class="mono lbl" fill="#854d0e">funct7</text>
+  <text x="309" y="140" text-anchor="middle" class="mono lbl" fill="#1e40af">rs2</text>
+  <text x="394" y="140" text-anchor="middle" class="mono lbl" fill="#166534">rs1</text>
+  <text x="462" y="140" text-anchor="middle" class="mono lbl" fill="#854d0e">f3</text>
+  <text x="530" y="140" text-anchor="middle" class="mono lbl" fill="#166534">rd</text>
+  <text x="632" y="140" text-anchor="middle" class="mono lbl" fill="#991b1b">opcode</text>
+  <text x="720" y="140" class="mono" font-size="13" fill="#0f172a">R 型</text>
+  <text x="720" y="158" class="mono" font-size="12" fill="#64748b">add rd,rs1,rs2</text>
+
+  <!-- I 型：imm 148/204 rs1 352/85 f3 437/51 rd 488/85 op 573/119 -->
+  <g filter="url(#shH)"><rect x="140" y="172" width="560" height="56" rx="10" fill="#ffffff" stroke="#cbd5e1"/></g>
+  <rect x="148" y="176" width="204" height="48" class="f-imm" rx="4"/>
+  <rect x="352" y="176" width="85" height="48" class="f-rs" rx="4"/>
+  <rect x="437" y="176" width="51" height="48" class="f-f" rx="4"/>
+  <rect x="488" y="176" width="85" height="48" class="f-rd" rx="4"/>
+  <rect x="573" y="176" width="119" height="48" class="f-op" rx="4"/>
+  <text x="250" y="206" text-anchor="middle" class="mono lbl" fill="#6b21a8">imm[11:0]</text>
+  <text x="394" y="206" text-anchor="middle" class="mono lbl" fill="#1e40af">rs1</text>
+  <text x="462" y="206" text-anchor="middle" class="mono lbl" fill="#854d0e">f3</text>
+  <text x="530" y="206" text-anchor="middle" class="mono lbl" fill="#166534">rd</text>
+  <text x="632" y="206" text-anchor="middle" class="mono lbl" fill="#991b1b">opcode</text>
+  <text x="720" y="206" class="mono" font-size="13" fill="#0f172a">I 型</text>
+  <text x="720" y="224" class="mono" font-size="12" fill="#64748b">addi rd,rs1,imm</text>
+
+  <!-- S 型：imm11:5 148/119 rs2 267/85 rs1 352/85 f3 437/51 imm4:0 488/85 op 573/119 -->
+  <g filter="url(#shH)"><rect x="140" y="238" width="560" height="56" rx="10" fill="#ffffff" stroke="#cbd5e1"/></g>
+  <rect x="148" y="242" width="119" height="48" class="f-imm" rx="4"/>
+  <rect x="267" y="242" width="85" height="48" class="f-rs" rx="4"/>
+  <rect x="352" y="242" width="85" height="48" class="f-rs" rx="4"/>
+  <rect x="437" y="242" width="51" height="48" class="f-f" rx="4"/>
+  <rect x="488" y="242" width="85" height="48" class="f-imm" rx="4"/>
+  <rect x="573" y="242" width="119" height="48" class="f-op" rx="4"/>
+  <text x="207" y="272" text-anchor="middle" class="mono lbl" fill="#6b21a8">imm[11:5]</text>
+  <text x="309" y="272" text-anchor="middle" class="mono lbl" fill="#1e40af">rs2</text>
+  <text x="394" y="272" text-anchor="middle" class="mono lbl" fill="#1e40af">rs1</text>
+  <text x="462" y="272" text-anchor="middle" class="mono lbl" fill="#854d0e">f3</text>
+  <text x="530" y="272" text-anchor="middle" class="mono lbl" fill="#6b21a8">imm[4:0]</text>
+  <text x="632" y="272" text-anchor="middle" class="mono lbl" fill="#991b1b">opcode</text>
+  <text x="720" y="272" class="mono" font-size="13" fill="#0f172a">S 型</text>
+  <text x="720" y="290" class="mono" font-size="12" fill="#64748b">sw rs2,imm(rs1)</text>
+
+  <!-- B 型：imm12 148/17 rs2 267/85 rs1 352/85 f3 437/51 imm4:1 488/68 imm11 556/17 op 573/119 -->
+  <g filter="url(#shH)"><rect x="140" y="304" width="560" height="56" rx="10" fill="#ffffff" stroke="#cbd5e1"/></g>
+  <rect x="148" y="308" width="17" height="48" class="f-imm" rx="4"/>
+  <rect x="165" y="308" width="102" height="48" class="f-imm" rx="4"/>
+  <rect x="267" y="308" width="85" height="48" class="f-rs" rx="4"/>
+  <rect x="352" y="308" width="85" height="48" class="f-rs" rx="4"/>
+  <rect x="437" y="308" width="51" height="48" class="f-f" rx="4"/>
+  <rect x="488" y="308" width="68" height="48" class="f-imm" rx="4"/>
+  <rect x="556" y="308" width="17" height="48" class="f-imm" rx="4"/>
+  <rect x="573" y="308" width="119" height="48" class="f-op" rx="4"/>
+  <text x="632" y="338" text-anchor="middle" class="mono lbl" fill="#991b1b">opcode</text>
+  <text x="156" y="338" text-anchor="middle" class="mono lbl" fill="#6b21a8">12</text>
+  <text x="309" y="338" text-anchor="middle" class="mono lbl" fill="#1e40af">rs2</text>
+  <text x="394" y="338" text-anchor="middle" class="mono lbl" fill="#1e40af">rs1</text>
+  <text x="462" y="338" text-anchor="middle" class="mono lbl" fill="#854d0e">f3</text>
+  <text x="216" y="338" text-anchor="middle" class="mono lbl" fill="#6b21a8">10:5</text>
+  <text x="510" y="338" text-anchor="middle" class="mono lbl" fill="#6b21a8">4:1</text>
+  <text x="564" y="338" text-anchor="middle" class="mono lbl" fill="#6b21a8">11</text>
+  <text x="720" y="338" class="mono" font-size="13" fill="#0f172a">B 型</text>
+  <text x="720" y="356" class="mono" font-size="12" fill="#64748b">beq rs1,rs2,off</text>
+
+  <!-- U 型：imm 148/340 rd 488/85 op 573/119 -->
+  <g filter="url(#shH)"><rect x="140" y="370" width="560" height="56" rx="10" fill="#ffffff" stroke="#cbd5e1"/></g>
+  <rect x="148" y="374" width="340" height="48" class="f-imm" rx="4"/>
+  <rect x="488" y="374" width="85" height="48" class="f-rd" rx="4"/>
+  <rect x="573" y="374" width="119" height="48" class="f-op" rx="4"/>
+  <text x="318" y="404" text-anchor="middle" class="mono lbl" fill="#6b21a8">imm[31:12]</text>
+  <text x="530" y="404" text-anchor="middle" class="mono lbl" fill="#166534">rd</text>
+  <text x="632" y="404" text-anchor="middle" class="mono lbl" fill="#991b1b">opcode</text>
+  <text x="720" y="404" class="mono" font-size="13" fill="#0f172a">U 型</text>
+  <text x="720" y="422" class="mono" font-size="12" fill="#64748b">lui rd,imm20</text>
+
+  <!-- J 型：imm20 148/17 imm10:1 165/170 imm11 335/17 imm19:12 352/204 rd 488/85 op 573/119 -->
+  <g filter="url(#shH)"><rect x="140" y="436" width="560" height="56" rx="10" fill="#ffffff" stroke="#cbd5e1"/></g>
+  <rect x="148" y="440" width="17" height="48" class="f-imm" rx="4"/>
+  <rect x="165" y="440" width="170" height="48" class="f-imm" rx="4"/>
+  <rect x="335" y="440" width="17" height="48" class="f-imm" rx="4"/>
+  <rect x="352" y="440" width="136" height="48" class="f-imm" rx="4"/>
+  <rect x="488" y="440" width="85" height="48" class="f-rd" rx="4"/>
+  <rect x="573" y="440" width="119" height="48" class="f-op" rx="4"/>
+  <text x="632" y="470" text-anchor="middle" class="mono lbl" fill="#991b1b">opcode</text>
+  <text x="156" y="470" text-anchor="middle" class="mono lbl" fill="#6b21a8">20</text>
+  <text x="250" y="470" text-anchor="middle" class="mono lbl" fill="#6b21a8">10:1</text>
+  <text x="343" y="470" text-anchor="middle" class="mono lbl" fill="#6b21a8">11</text>
+  <text x="420" y="470" text-anchor="middle" class="mono lbl" fill="#6b21a8">19:12</text>
+  <text x="530" y="470" text-anchor="middle" class="mono lbl" fill="#166534">rd</text>
+  <text x="720" y="470" class="mono" font-size="13" fill="#0f172a">J 型</text>
+  <text x="720" y="488" class="mono" font-size="12" fill="#64748b">jal rd,off</text>
+
+  <!-- 底部框 -->
+  <g filter="url(#shH)">
+    <rect x="32" y="524" width="936" height="92" rx="12" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
+  </g>
+  <text x="56" y="552" class="sans" font-size="13" fill="#1d4ed8">B 型与 J 型的立即数是"剪开重拼"的：符号位在最高位，最低一位恒 0（编码里省掉），中间几位倒序散布。</text>
+  <text x="56" y="576" class="sans" font-size="13" fill="#1e293b">这一位一位的拼接正是 PA1.7 的必答题；手织一条指令，就是把各字段按格式摆进这 32 个格子，再从右往左拼成十六进制。</text>
+  <text x="56" y="600" class="sans" font-size="12" fill="#64748b">字段颜色：绿 = 目标/源寄存器，紫 = 全部立即数位，黄 = funct3/funct7，红 = opcode。位段按真实位宽绘制。</text>
+</svg>

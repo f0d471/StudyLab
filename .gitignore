@@ -21,6 +21,7 @@
 !/projects/ysyx/docs/topics/Knowledge/labs/**/*.sv
 !/projects/ysyx/docs/topics/Knowledge/labs/**/*.c
 !/projects/ysyx/docs/topics/Knowledge/labs/**/*.cpp
+!/projects/ysyx/docs/topics/Knowledge/labs/**/*.S
 !/projects/ysyx/docs/topics/Knowledge/labs/**/*.h
 !/projects/ysyx/docs/topics/Knowledge/labs/**/*.sh
 !/projects/ysyx/docs/topics/Knowledge/labs/**/*.nxdc
