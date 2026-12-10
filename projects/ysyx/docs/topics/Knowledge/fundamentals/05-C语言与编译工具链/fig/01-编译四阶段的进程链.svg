@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="1000" height="560">
+  <defs>
+    <filter id="shG" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="560" rx="14" fill="#f8fafc"/>
+  <text x="32" y="40" class="sans" font-size="18" font-weight="700" fill="#0f172a">一条 gcc 命令背后的进程链</text>
+  <text x="32" y="63" class="sans" font-size="13" fill="#64748b">概念的四个阶段，物理上只有三个进程；-E 也是 cc1 换预处理模式单跑</text>
+
+  <g filter="url(#shG)">
+    <rect x="32" y="96" width="200" height="72" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  </g>
+  <text x="132" y="124" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#1e293b">一条命令</text>
+  <text x="132" y="150" text-anchor="middle" class="mono" font-size="13" fill="#1e293b">gcc -v probe.c -o p</text>
+
+  <path d="M 232 132 L 276 132" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrG)"/>
+
+  <g filter="url(#shG)">
+    <rect x="280" y="96" width="212" height="132" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+  </g>
+  <text x="386" y="122" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#1e3a8a">cc1</text>
+  <text x="386" y="146" text-anchor="middle" class="sans" font-size="12" fill="#475569">预处理 + 编译一体</text>
+  <text x="386" y="168" text-anchor="middle" class="mono" font-size="12" fill="#1e293b">.c → /tmp/ccXXX.s</text>
+  <text x="386" y="192" text-anchor="middle" class="sans" font-size="12" fill="#64748b">发行版默认旗标混在其参数里</text>
+  <text x="386" y="212" text-anchor="middle" class="mono" font-size="12" fill="#64748b">-fstack-protector-strong 等</text>
+
+  <path d="M 492 132 L 536 132" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrG)"/>
+  <text x="514" y="122" text-anchor="middle" class="mono" font-size="12" fill="#64748b">.s</text>
+
+  <g filter="url(#shG)">
+    <rect x="540" y="96" width="200" height="132" rx="12" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
+  </g>
+  <text x="640" y="122" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#1e3a8a">as</text>
+  <text x="640" y="146" text-anchor="middle" class="sans" font-size="12" fill="#475569">汇编器（Binutils）</text>
+  <text x="640" y="168" text-anchor="middle" class="mono" font-size="12" fill="#1e293b">/tmp/ccXXX.s → .o</text>
+  <text x="640" y="192" text-anchor="middle" class="sans" font-size="12" fill="#64748b">GNU assembler 2.46</text>
+
+  <path d="M 740 132 L 784 132" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrG)"/>
+  <text x="762" y="122" text-anchor="middle" class="mono" font-size="12" fill="#64748b">.o</text>
+
+  <g filter="url(#shG)">
+    <rect x="788" y="96" width="180" height="132" rx="12" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
+  </g>
+  <text x="878" y="122" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#1e3a8a">collect2</text>
+  <text x="878" y="146" text-anchor="middle" class="sans" font-size="12" fill="#475569">链接包装器（调 ld）</text>
+  <text x="878" y="168" text-anchor="middle" class="mono" font-size="12" fill="#1e293b">.o + crt 件 + libc</text>
+  <text x="878" y="192" text-anchor="middle" class="sans" font-size="12" fill="#64748b">crt 行解剖归 D/01 02 章</text>
+
+  <g filter="url(#shG)">
+    <rect x="32" y="268" width="936" height="96" rx="12" fill="#fff7ed" stroke="#fdba74" stroke-width="1.4"/>
+  </g>
+  <text x="56" y="296" class="sans" font-size="13.5" font-weight="700" fill="#7c2d12">--save-temps：每个阶段的中间件落盘（-dumpdir 前缀派生文件名）</text>
+  <text x="56" y="322" class="mono" font-size="12.5" fill="#1e293b">stage_st-stage_probe.i　（-E 也是 cc1 以预处理模式单跑）</text>
+  <text x="56" y="346" class="mono" font-size="12.5" fill="#1e293b">stage_st-stage_probe.s　（汇编，可数 .loc 调试指令）　stage_st-stage_probe.o</text>
+
+  <g filter="url(#shG)">
+    <rect x="32" y="396" width="452" height="122" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect x="516" y="396" width="452" height="122" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  </g>
+  <text x="56" y="424" class="sans" font-size="13" font-weight="700" fill="#1e293b">概念的四个阶段</text>
+  <text x="56" y="450" class="sans" font-size="12" fill="#475569">预处理 → 编译 → 汇编 → 链接</text>
+  <text x="56" y="474" class="sans" font-size="12" fill="#475569">是教学划分；-E/-S/-c 让你停在任意一阶段</text>
+  <text x="56" y="498" class="sans" font-size="12" fill="#64748b">停点选项表见第 2 节</text>
+  <text x="540" y="424" class="sans" font-size="13" font-weight="700" fill="#1e293b">物理的三个进程</text>
+  <text x="540" y="450" class="sans" font-size="12" fill="#475569">cc1（含预处理）→ as → collect2</text>
+  <text x="540" y="474" class="sans" font-size="12" fill="#475569">-E 日志里同样没有独立 cpp；-v 日志见真链</text>
+  <text x="540" y="498" class="sans" font-size="12" fill="#64748b">进程与参数实录见第 1 节</text>
+</svg>

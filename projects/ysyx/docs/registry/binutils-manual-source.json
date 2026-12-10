@@ -1,0 +1,27 @@
+{
+  "registeredUtc": "2026-12-10T11:00:00Z",
+  "name": "binutils-manual",
+  "description": "GNU Binutils 官方手册 objdump/nm/readelf 三工具章节文本",
+  "url": "https://sourceware.org/binutils/docs/binutils/",
+  "tag": "Binutils 在线手册（最新代，沙箱 2.46 同代）",
+  "files": [
+    {
+      "file": "sources/binutils-manual/objdump.txt",
+      "url": "https://sourceware.org/binutils/docs/binutils/objdump.html",
+      "sha256": "1e4eff75a24b0c028458c437ab284970cd2b7eb6421dbf0d8344b965216bf600"
+    },
+    {
+      "file": "sources/binutils-manual/nm.txt",
+      "url": "https://sourceware.org/binutils/docs/binutils/nm.html",
+      "sha256": "bc01b35cf3acc48f5fb0816170ed7193bfec904144602b182f357d11e52559d6"
+    },
+    {
+      "file": "sources/binutils-manual/readelf.txt",
+      "url": "https://sourceware.org/binutils/docs/binutils/readelf.html",
+      "sha256": "94a8a42f06ab383fc0c26a999fef971c77e86fb61103b64610f392399dc11aae"
+    }
+  ],
+  "license": "GFDL-1.3-or-later（FSF 版权）",
+  "usage": "f05/01 Binutils 三工具核心用法表的裁定来源；选项行为以沙箱 2.46 --help 实测为准",
+  "notes": "HTML 原件同目录保留；git 状态：sources 本地保留不入库，registry 入库"
+}

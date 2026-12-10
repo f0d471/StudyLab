@@ -51,6 +51,8 @@ __pycache__/
 !/projects/ysyx/docs/registry/gdb-manual-source.json
 !/projects/ysyx/docs/registry/glibc-source.json
 !/projects/ysyx/docs/registry/linux-source.json
+!/projects/ysyx/docs/registry/gcc-manual-source.json
+!/projects/ysyx/docs/registry/binutils-manual-source.json
 
 !/projects/ysyx-ref/
 /projects/ysyx-ref/*

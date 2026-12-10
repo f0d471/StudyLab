@@ -1,0 +1,52 @@
+{
+  "registeredUtc": "2026-12-10T11:00:00Z",
+  "name": "gcc-manual-15.2",
+  "description": "GCC 15.2 官方手册选项族页面文本：编译四阶段总览、预处理、目录搜索、警告、调试（-g）、优化、插桩（-fsanitize 全族）、链接",
+  "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/",
+  "tag": "GCC 15.2.0 手册（在线版）",
+  "files": [
+    {
+      "file": "sources/gcc-manual-15.2/Overall-Options.txt",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Overall-Options.html",
+      "sha256": "ab28c988f3f8fd614dc8ac830ff4ff358e450c32b376175681e827bd1cecd275"
+    },
+    {
+      "file": "sources/gcc-manual-15.2/Preprocessor-Options.txt",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Preprocessor-Options.html",
+      "sha256": "554c2e1346af5b6b340e6b8baefc1081d27da6698b735792eddd568555983943"
+    },
+    {
+      "file": "sources/gcc-manual-15.2/Directory-Options.txt",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Directory-Options.html",
+      "sha256": "4d16ee802e3fb9acbf524ce0fba8ff94f2780a48365bdc7eec16ad48733a35c7"
+    },
+    {
+      "file": "sources/gcc-manual-15.2/Warning-Options.txt",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Warning-Options.html",
+      "sha256": "7ae80630d61f2734e5fd6caf30b894ed0a1c253be446430c62f25d6f23ffb177"
+    },
+    {
+      "file": "sources/gcc-manual-15.2/Debugging-Options.txt",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Debugging-Options.html",
+      "sha256": "14d0cbb52abdab0be0439cc2bf4bdf16f7ba58c5b8a77c6962d1a63dc5b6273a"
+    },
+    {
+      "file": "sources/gcc-manual-15.2/Optimize-Options.txt",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Optimize-Options.html",
+      "sha256": "9e5b75d59c23f6bf518d1cf3030559034bece4a16b1d100f9b428c646072aaeb"
+    },
+    {
+      "file": "sources/gcc-manual-15.2/Instrumentation-Options.txt",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Instrumentation-Options.html",
+      "sha256": "3f0cc3638733a67e48b145d7606d0e6b6ffde8f9574ab1bafb9989b8aeeabad0"
+    },
+    {
+      "file": "sources/gcc-manual-15.2/Link-Options.txt",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Link-Options.html",
+      "sha256": "2d8c3084e78c30610f731b24d8b2cd81cc8c9c6b14b4034e46ad59285447e1ed"
+    }
+  ],
+  "license": "GFDL-1.3-or-later（FSF 版权，Unmodified Copying 允许的章节拷贝）",
+  "usage": "f05/01 GCC 与 Binutils 选项及 Sanitizer 全景、D1/01 依据表 GCC 15 手册出处的裁定来源；与沙箱 gcc 15.2.0 同版本",
+  "notes": "HTML 原件同目录保留；转换器 cache/asset-scratch/manual-html2txt.js；git 状态：sources 本地保留不入库，registry 入库"
+}
