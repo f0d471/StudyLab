@@ -105,6 +105,10 @@ mut "16-GOT转储换成data节" \
   "文件里 0x1fc8、0x1fd0 两个 GOT 槽预填 PLT 头地址 0x570" \
   "check.sh" 's/-s -j \.got build\/sum > build\/sum\.got/-s -j .data build\/sum > build\/sum.got/'
 
+mut "17-把trace_prog的FACTOR改成10" \
+  "trace_prog 链接运行输出 ans=23|trace_prog strace 记录向 fd 1 写出 ans=23" \
+  "trace_prog.c" 's/#define FACTOR 3/#define FACTOR 10/'
+
 echo ""
 echo "${OK} OK / ${BAD} BAD"
 [ "$BAD" -eq 0 ]

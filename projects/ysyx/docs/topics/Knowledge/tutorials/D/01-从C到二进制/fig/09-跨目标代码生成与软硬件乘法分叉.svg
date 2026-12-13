@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 468" width="1040" height="468">
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3b6b9a"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2f7a5c"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b46b24"/>
+    </marker>
+  </defs>
+
+  <style>
+    .bg { fill: #fafaf9; }
+    .title { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2937; }
+    .subtitle { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 12.5px; fill: #64748b; }
+    .card { fill: #ffffff; stroke: #d8dee6; stroke-width: 1.2; filter: url(#cardShadow); }
+    .card-blue { fill: #ffffff; stroke: #9bb8d3; stroke-width: 1.4; filter: url(#cardShadow); }
+    .card-green { fill: #ffffff; stroke: #8ec5ad; stroke-width: 1.4; filter: url(#cardShadow); }
+    .card-amber { fill: #ffffff; stroke: #dfb07e; stroke-width: 1.4; filter: url(#cardShadow); }
+    .hdr-slate { fill: #f1f5f9; }
+    .hdr-blue { fill: #eef4fa; }
+    .hdr-green { fill: #edf7f2; }
+    .hdr-amber { fill: #fdf4ea; }
+    .card-title { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 14px; font-weight: 700; fill: #1f2937; }
+    .badge-blue { fill: #dbe9f6; }
+    .badge-green { fill: #d6efe3; }
+    .badge-amber { fill: #fae6cf; }
+    .badge-txt-blue { font-family: "Consolas", "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; fill: #254f7a; }
+    .badge-txt-green { font-family: "Consolas", "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; fill: #1f5c43; }
+    .badge-txt-amber { font-family: "Consolas", "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; fill: #8c4d14; }
+    .code { font-family: "Consolas", "JetBrains Mono", monospace; font-size: 12.5px; fill: #1e293b; }
+    .code-dim { font-family: "Consolas", "JetBrains Mono", monospace; font-size: 12px; fill: #64748b; }
+    .code-hi-blue { font-family: "Consolas", "JetBrains Mono", monospace; font-size: 12.5px; font-weight: 700; fill: #254f7a; }
+    .code-hi-green { font-family: "Consolas", "JetBrains Mono", monospace; font-size: 12.5px; font-weight: 700; fill: #1f5c43; }
+    .code-hi-amber { font-family: "Consolas", "JetBrains Mono", monospace; font-size: 12.5px; font-weight: 700; fill: #9a4d0e; }
+    .note { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 12px; fill: #475569; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1040" height="468" rx="12"/>
+
+  <!-- Header -->
+  <text class="title" x="32" y="36">同一份 C 乘法函数在不同目标 ISA 下的代码生成分叉</text>
+  <text class="subtitle" x="32" y="57">GCC 15.2.0 (-O1) 依据 -march 决定直接使用硬件乘法指令，还是退化为函数调用 libgcc 中的 __mulsi3</text>
+
+  <!-- Left Source Card -->
+  <rect class="card" x="32" y="152" width="248" height="164" rx="12"/>
+  <path class="hdr-slate" d="M 44 152 H 268 Q 280 152 280 164 V 190 H 32 V 164 Q 32 152 44 152 Z"/>
+  <text class="card-title" x="48" y="176">同一份 C 源码 (isa_compare.c)</text>
+  <text class="code" x="48" y="220">int mul_vals(int a, int b) {</text>
+  <text class="code" x="64" y="243">return a * b;</text>
+  <text class="code" x="48" y="266">}</text>
+  <line x1="48" y1="282" x2="264" y2="282" stroke="#e2e8f0" stroke-width="1"/>
+  <text class="note" x="48" y="303">高级语言不关心硬件有无乘法器</text>
+
+  <!-- Branch Arrows -->
+  <path d="M 280 202 C 318 202, 326 134, 368 134" fill="none" stroke="#3b6b9a" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+  <path d="M 280 234 L 368 234" fill="none" stroke="#2f7a5c" stroke-width="1.8" marker-end="url(#arrowGreen)"/>
+  <path d="M 280 266 C 318 266, 326 368, 368 368" fill="none" stroke="#b46b24" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
+
+  <!-- Top Card: x86-64 -->
+  <rect class="card-blue" x="378" y="76" width="630" height="114" rx="12"/>
+  <path class="hdr-blue" d="M 390 76 H 996 Q 1008 76 1008 88 V 110 H 378 V 88 Q 378 76 390 76 Z"/>
+  <text class="card-title" x="394" y="98">x86-64 (System V AMD64 ABI)</text>
+  <rect class="badge-blue" x="890" y="83" width="104" height="21" rx="6"/>
+  <text class="badge-txt-blue" x="904" y="98">gcc -O1 -S</text>
+
+  <text class="code-dim" x="396" y="131">endbr64</text>
+  <text class="code" x="396" y="150" xml:space="preserve">movl  %edi, %eax</text>
+  <text class="code-hi-blue" x="396" y="169" xml:space="preserve">imull %esi, %eax</text>
+  <text class="code" x="560" y="169">ret</text>
+  <line x1="636" y1="118" x2="636" y2="178" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text class="note" x="654" y="138">二操作数硬件乘法：先搬入 %eax 再相乘</text>
+  <text class="note" x="654" y="160">叶子函数，无需开辟栈帧或保存返回地址</text>
+
+  <!-- Middle Card: RV32IM -->
+  <rect class="card-green" x="378" y="202" width="630" height="90" rx="12"/>
+  <path class="hdr-green" d="M 390 202 H 996 Q 1008 202 1008 214 V 236 H 378 V 214 Q 378 202 390 202 Z"/>
+  <text class="card-title" x="394" y="224">RV32IM (ILP32，带硬件 M 扩展)</text>
+  <rect class="badge-green" x="772" y="209" width="222" height="21" rx="6"/>
+  <text class="badge-txt-green" x="782" y="224">-march=rv32im -mabi=ilp32</text>
+
+  <text class="code-hi-green" x="396" y="259" xml:space="preserve">mul   a0,a0,a1</text>
+  <text class="code" x="396" y="279">ret</text>
+  <line x1="636" y1="244" x2="636" y2="282" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text class="note" x="654" y="259">单条三操作数硬件乘法，不引用 __mulsi3</text>
+  <text class="note" x="654" y="279">叶子函数，零栈帧开销，直接用 ra 返回</text>
+
+  <!-- Bottom Card: RV32I -->
+  <rect class="card-amber" x="378" y="304" width="630" height="146" rx="12"/>
+  <path class="hdr-amber" d="M 390 304 H 996 Q 1008 304 1008 316 V 338 H 378 V 316 Q 378 304 390 304 Z"/>
+  <text class="card-title" x="394" y="326">RV32I (ILP32，纯基础整数集，无硬件乘法器)</text>
+  <rect class="badge-amber" x="780" y="311" width="214" height="21" rx="6"/>
+  <text class="badge-txt-amber" x="790" y="326">-march=rv32i -mabi=ilp32</text>
+
+  <text class="code" x="396" y="359" xml:space="preserve">addi  sp,sp,-16</text>
+  <text class="code" x="396" y="378" xml:space="preserve">sw    ra,12(sp)</text>
+  <text class="code-hi-amber" x="396" y="397" xml:space="preserve">call  __mulsi3@plt</text>
+  <text class="code-dim" x="396" y="416" xml:space="preserve">lw    ra,12(sp)</text>
+  <text class="code-dim" x="396" y="435" xml:space="preserve">addi  sp,sp,16;  jr ra</text>
+  <line x1="636" y1="346" x2="636" y2="438" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text class="note" x="654" y="366">无 mul 指令，编译器退化为调用软件库函数</text>
+  <text class="note" x="654" y="390">被迫变为非叶子函数：开辟 16 字节栈帧保存 ra</text>
+  <text class="note" x="654" y="414">nm 可见未定义符号 U __mulsi3，由 libgcc 实现</text>
+</svg>

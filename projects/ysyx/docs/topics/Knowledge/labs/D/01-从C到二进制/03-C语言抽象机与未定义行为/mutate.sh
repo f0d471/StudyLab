@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 验证 D/01-从C到二进制/03-C标准四类不确定行为与ABI check.sh 的注错拦截能力
+# 验证 D/01-从C到二进制/03-C语言抽象机与未定义行为 check.sh 的注错拦截能力
 set -u
 export LC_ALL=C
 
@@ -82,27 +82,19 @@ mut "10-溢出版本改回单表达式" \
   "-O2：plus_one_greater(INT_MAX) 为 1|clang -O2：plus_one_greater(INT_MAX) 为 1|两条语句版本的 UBSan 构建插入了溢出检查调用|UBSan 报有符号整数溢出" \
   "ub_run.c" 's/^  int y = x \+ 1;$/  int y = x;/'
 
-mut "11-double成员改成int" \
-  "x86-64 布局|RV64 LP64D 布局|RV32 ILP32 布局" \
-  "abi_layout.c" 's/^  double d;$/  int d;/'
-
-mut "12-软浮点构建改成硬浮点" \
-  "软浮点 ABI：x/2 交给库函数 __muldf3|软浮点 ABI：没有浮点寄存器指令|软浮点目标文件 e_flags 0x1|链接器拒绝混合两种浮点 ABI|混合链接退出码 1" \
-  "check.sh" 's/-march=rv64imac -mabi=lp64 -c abi_half\.c/-march=rv64gc -mabi=lp64d -c abi_half.c/'
-
-mut "13-C23草案换成C11草案" \
+mut "11-C23草案换成C11草案" \
   "C23 草案 SCHAR_MIN 下限 -128|C23 草案：有符号整数只用二进制补码" \
   "check.sh" 's#c-standard/n3220\.pdf#c-standard/n1570.pdf#'
 
-mut "14-去掉-fno-delete-null-pointer-checks" \
+mut "12-去掉-fno-delete-null-pointer-checks" \
   "-O2 -fno-delete-null-pointer-checks：deref_then_check 保留空指针检查" \
   "check.sh" 's/gcc -O2 -fno-delete-null-pointer-checks -S/gcc -O2 -S/'
 
-mut "15-glibc源码行号错一行" \
+mut "13-glibc源码行号错一行" \
   "glibc dl-osinfo.h 第 40 行把栈保护值最低字节清零" \
   "check.sh" 's/sed -n 40p/sed -n 41p/'
 
-mut "16-无警告判据加上-Wall" \
+mut "14-无警告判据加上-Wall" \
   "GCC 不加 -Wall 时对 args.c 无警告" \
   "check.sh" 's#gcc -c args\.c -o /dev/null 2>&1#gcc -Wall -c args.c -o /dev/null 2>\&1#'
 

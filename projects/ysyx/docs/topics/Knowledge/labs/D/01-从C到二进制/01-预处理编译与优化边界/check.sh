@@ -203,6 +203,17 @@ has "x86-64 -O1 add_const 使用 leal 20(%rdi), %eax 三操作数技巧" "$X86_O
 has "x86-64 -O1 mul_pow2 使用 leal 0(,%rdi,4), %eax 计算 4 倍乘" "$X86_O1_TEXT" "leal\s+0\(,%rdi,4\), %eax"
 has "x86-64 -O1 load_elem 使用单条比例变址访存 movl (%rdi,%rsi,4), %eax" "$X86_O1_TEXT" "movl\s+\(%rdi,%rsi,4\), %eax"
 
+echo "=== 贯穿程序坐标：trace_prog.c（从源码到汇编） ==="
+gcc -E trace_prog.c -o build/trace_prog.i
+TRACE_SRC_LINES="$(wc -l < trace_prog.c)"
+TRACE_I_LINES="$(wc -l < build/trace_prog.i)"
+eq  "贯穿程序 trace_prog.c 原始行数为 20" "$TRACE_SRC_LINES" "20"
+[ "$TRACE_I_LINES" -gt 500 ] && ok "trace_prog.c 展开 stdio.h 后超过 500 行 (实得 ${TRACE_I_LINES} 行)" || no "trace_prog.c 展开行数过少" "$TRACE_I_LINES"
+has "trace_prog.i 将宏 FACTOR 展开为字面量 3" "$(tail -n 20 build/trace_prog.i)" "return p \+ 3;"
+gcc -O2 -fdump-tree-ssa -S trace_prog.c -o build/trace_prog_o2.s -dumpbase build/trace_prog
+has "trace_prog SSA 中保留 mix_step 条件分支与 PHI 汇合" "$(cat build/trace_prog.*.ssa)" "PHI <"
+has "trace_prog -O2 汇编中 mix_step 使用 imul 与条件传送" "$(sed -n '/^mix_step:/,/\.size\s\+mix_step/p' build/trace_prog_o2.s)" "imull"
+
 echo ""
 echo "${PASS} PASS / ${FAIL} FAIL / ${SKIP} SKIP"
 [ "$FAIL" -eq 0 ]

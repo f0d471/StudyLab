@@ -473,6 +473,17 @@ hasnt "-O1 循环体不访问栈" "$(cat build/perf_O1.sum_to.dis)" "%rbp"
 has "-O2 循环每次加两项" "$(cat build/perf_O2.sum_to.dis)" $'\tlea +0x1\\(%rdx,%rax,2\\),%rdx$'
 has "-O2 循环变量每次加 2" "$(cat build/perf_O2.sum_to.dis)" $'\tadd +\\$0x2,%rax$'
 
+echo "=== 贯穿程序坐标：trace_prog.c（从目标文件到进程退出） ==="
+gcc -O1 -c trace_prog.c -o build/trace_prog.o
+objdump -dr build/trace_prog.o > build/trace_prog.o.dis
+has "trace_prog.o 中对 mix_step 的调用带有 R_X86_64_PLT32 重定位" "$(cat build/trace_prog.o.dis)" "R_X86_64_PLT32[[:space:]]+mix_step-0x4"
+has "trace_prog.o 中对 printf 的调用带有未解析重定位" "$(cat build/trace_prog.o.dis)" "R_X86_64_PLT32[[:space:]]+(__printf_chk|printf)-0x4"
+gcc -O1 trace_prog.c -o build/trace_prog
+eq  "trace_prog 链接运行输出 ans=23" "$(./build/trace_prog)" "ans=23"
+strace -e trace=execve,write,exit_group ./build/trace_prog > /dev/null 2> build/trace_prog.strace
+has "trace_prog strace 记录向 fd 1 写出 ans=23" "$(cat build/trace_prog.strace)" 'write\(1, "ans=23\\n", 7\) *= 7'
+has "trace_prog strace 以 exit_group(0) 退出" "$(cat build/trace_prog.strace)" '^exit_group\(0\)'
+
 echo ""
 echo "${PASS} PASS / ${FAIL} FAIL / ${SKIP} SKIP"
 [ "$FAIL" -eq 0 ]

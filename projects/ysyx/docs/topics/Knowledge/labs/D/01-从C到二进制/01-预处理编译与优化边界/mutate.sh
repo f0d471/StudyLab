@@ -68,6 +68,10 @@ mut "06-把codegen的O1退化回O0" \
   "expr_ast 在 RV64 -O1 下翻译为 slliw + addw|expr_ast 第二条 RV64 指令为 addw a0,a1,a0|add_const 在 RV64 -O1 下占 3 行 (标签+addiw+ret)|RV64 -O1 add_const 直接用 addiw a0,a0,20 计算|RV64 -O1 mul_pow2 强度削减为左移 slliw a0,a0,2|RV64 -O1 默认 Zba 扩展将寻址合成 sh2add|RV64 -O1 -march=rv64imac 下 load_elem 用 slli + add + lw 寻址|x86-64 -O1 add_const 使用 leal 20(%rdi), %eax 三操作数技巧|x86-64 -O1 mul_pow2 使用 leal 0(,%rdi,4), %eax 计算 4 倍乘|x86-64 -O1 load_elem 使用单条比例变址访存 movl (%rdi,%rsi,4), %eax" \
   "check.sh" 's/(riscv64-linux-gnu-gcc|gcc) -O1 /\1 -O0 /g'
 
+mut "07-把trace_prog的FACTOR改成9" \
+  "trace_prog.i 将宏 FACTOR 展开为字面量 3" \
+  "trace_prog.c" 's/#define FACTOR 3/#define FACTOR 9/'
+
 echo ""
 echo "${OK} OK / ${BAD} BAD"
 [ "$BAD" -eq 0 ]

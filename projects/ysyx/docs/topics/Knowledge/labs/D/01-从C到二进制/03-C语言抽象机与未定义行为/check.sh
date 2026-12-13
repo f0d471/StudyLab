@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 核对教程 D/01-从C到二进制/03-C标准四类不确定行为与ABI.md
+# 核对教程 D/01-从C到二进制/03-C语言抽象机与未定义行为.md
 set -u
 export LC_ALL=C
 
@@ -16,8 +16,7 @@ eq()    { if [ "$2" = "$3" ]; then ok "$1"; else no "$1" "期望 $3，实得 $2"
 has()   { if grep -qE -e "$3" <<< "$2"; then ok "$1"; else no "$1" "输出里找不到 $3"; fi; }
 hasnt() { if grep -qE -e "$3" <<< "$2"; then no "$1" "输出里不该有 $3"; else ok "$1"; fi; }
 
-for tool in gcc clang riscv64-linux-gnu-gcc riscv64-linux-gnu-objdump riscv64-linux-gnu-readelf riscv64-linux-gnu-ld \
-            qemu-riscv64 nm objdump pdftotext awk; do
+for tool in gcc clang riscv64-linux-gnu-gcc qemu-riscv64 nm objdump pdftotext awk; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     echo "缺少必需工具: $tool"
     exit 1
@@ -257,53 +256,6 @@ UBR="$(./build/ubrun.ubsan 2147483647 2>&1)"
 has "两条语句版本的 UBSan 构建插入了溢出检查调用" "$(nm build/ubrun.ubsan)" "U __ubsan_handle_add_overflow"
 has "UBSan 报有符号整数溢出" "$UBR" "ub_run\.c:4:7: runtime error: signed integer overflow: 2147483647 \+ 1 cannot be represented in type 'int'"
 has "UBSan 报告后程序继续运行" "$UBR" "^plus_one_greater\(2147483647\) = 0$"
-
-echo "=== 第 7 节 ABI ==="
-pdftotext -layout "$SRC/riscv/riscv-abi.pdf" build/riscv-abi.txt
-ABI="$(cat build/riscv-abi.txt)"
-has "RISC-V psABI：char is unsigned." "$ABI" "^ *char is unsigned\.$"
-has "RISC-V psABI：CHAR_BIT is 8." "$ABI" "^ *CHAR_BIT is 8\.$"
-has "RISC-V psABI：结构体按最严格成员对齐" "$ABI" "Structs and unions are aligned to the alignment of their most strictly aligned member"
-has "RISC-V psABI：RV32 的 long 为 4 字节" "$ABI" "^ +long +4 +4$"
-has "RISC-V psABI：EF_RISCV_FLOAT_ABI_DOUBLE 为 0x0004" "$ABI" "EF_RISCV_FLOAT_ABI_DOUBLE \(0x0004\)"
-has "RISC-V psABI：EF_RISCV_FLOAT_ABI_SINGLE 为 0x0002" "$ABI" "EF_RISCV_FLOAT_ABI_SINGLE \(0x0002\)"
-has "RISC-V psABI：EF_RISCV_FLOAT_ABI_QUAD 为 0x0006" "$ABI" "EF_RISCV_FLOAT_ABI_QUAD \(0x0006\)"
-has "RISC-V psABI：EF_RISCV_RVC 为 0x0001" "$ABI" "EF_RISCV_RVC \(0x0001\)"
-has "登记文件：psABI v1.0 发布日期 2022-11-08" "$(cat "$REG/riscv-psabi-source.json")" "\"publishedUtc\": \"2022-11-08\""
-has "RISC-V psABI：浮点 ABI 字段不同的目标文件链接时应报错" "$ABI" "Linker should report errors if object files of different value for float ABI field"
-AMMK="$LAB_DIR/../../../../../../../ysyx-workbench/abstract-machine/scripts/riscv32-nemu.mk"
-if [ -f "$AMMK" ]; then has "AM 的 riscv32-nemu 用 -march=rv32im_zicsr -mabi=ilp32" "$(cat "$AMMK")" "-march=rv32im_zicsr -mabi=ilp32"; else skip "AM 的 riscv32-nemu 用 -march=rv32im_zicsr -mabi=ilp32"; fi
-layout() { awk '/^[a-z_]+:$/{n=$1} /^\t\.(word|long)\t/{if(n!=""){sub(":","",n); print n"="$2; n=""}}' "$1" | sort | tr '\n' ' '; }
-gcc -O1 -S abi_layout.c -o build/layout.x86.s
-$RV-gcc -O1 -S abi_layout.c -o build/layout.rv64.s
-$RV-gcc -march=rv32imac -mabi=ilp32 -O1 -S abi_layout.c -o build/layout.rv32.s
-LX="$(layout build/layout.x86.s)"; L64="$(layout build/layout.rv64.s)"; L32="$(layout build/layout.rv32.s)"
-echo "        x86-64: $LX"; echo "        rv64:   $L64"; echo "        rv32:   $L32"
-eq "x86-64 布局" "$LX" "al_double=8 char_ff=-1 off_d=8 off_s=16 sz_int=4 sz_llong=8 sz_long=8 sz_mix=24 sz_ptr=8 "
-eq "RV64 LP64D 布局" "$L64" "al_double=8 char_ff=255 off_d=8 off_s=16 sz_int=4 sz_llong=8 sz_long=8 sz_mix=24 sz_ptr=8 "
-eq "RV32 ILP32 布局" "$L32" "al_double=8 char_ff=255 off_d=8 off_s=16 sz_int=4 sz_llong=8 sz_long=4 sz_mix=24 sz_ptr=4 "
-$RV-gcc -O1 -march=rv64imac -mabi=lp64 -c abi_half.c -o build/half.soft.o
-$RV-gcc -O1 -march=rv64gc -mabi=lp64d -c abi_half.c -o build/half.hard.o
-$RV-gcc -O1 -march=rv64gc -mabi=lp64d -c abi_use.c -o build/use.hard.o
-gcc -O1 -c abi_half.c -o build/half.x86.o
-$RV-objdump -dr build/half.soft.o > build/half.soft.dis
-$RV-objdump -dr build/half.hard.o > build/half.hard.dis
-$RV-objdump -dr build/use.hard.o > build/use.hard.dis
-objdump -d build/half.x86.o > build/half.x86.dis
-HS="$(cat build/half.soft.dis)"; HH="$(cat build/half.hard.dis)"; HX="$(cat build/half.x86.dis)"
-has "软浮点 ABI：x/2 交给库函数 __muldf3" "$HS" $'R_RISCV_CALL_PLT\t__muldf3$'
-hasnt "软浮点 ABI：没有浮点寄存器指令" "$HS" $'\tf[a-z.]+\tf'
-has "双精度硬浮点 ABI：x 在 fa0 里直接 fmul.d" "$HH" $'\tfmul\\.d\tfa0,fa0,fa5$'
-has "x86-64：x 在 %xmm0 里 mulsd" "$HX" "mulsd +0x0\(%rip\),%xmm0"
-FS="$($RV-readelf -h build/half.soft.o | grep Flags)"
-FH="$($RV-readelf -h build/use.hard.o | grep Flags)"
-has "软浮点目标文件 e_flags 0x1" "$FS" "Flags: +0x1, RVC, soft-float ABI$"
-has "硬浮点目标文件 e_flags 0x5" "$FH" "Flags: +0x5, RVC, double-float ABI$"
-LDO="$($RV-ld -r build/half.soft.o build/use.hard.o -o build/mixed.o 2>&1)"; LD_RC=$?
-has "链接器拒绝混合两种浮点 ABI" "$LDO" "use\.hard\.o: can't link double-float modules with soft-float modules"
-eq "混合链接退出码 1" "$LD_RC" "1"
-$RV-ld -r build/half.hard.o build/use.hard.o -o build/same.o 2>/dev/null
-eq "同一 ABI 的两个目标文件可以合并" "$?" "0"
 
 echo
 echo "PASS=$PASS FAIL=$FAIL SKIP=$SKIP"
