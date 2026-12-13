@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450">
+  <defs>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="434" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="480" y="40" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="20" font-weight="700" fill="#0f172a">时钟边沿求值、时间推进与收敛边界</text>
+  <text x="480" y="62" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13" fill="#475569">同步寄存器仅在 clk 0-&gt;1 上升沿更新，仿真时间由 ctx.timeInc(1) 显式推进</text>
+
+  <!-- Waveform Card -->
+  <rect x="32" y="80" width="896" height="222" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+
+  <!-- Time grid lines: t=0..7 mapped to x=130, 230, 330, 430, 530, 630, 730, 830 -->
+  <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 3">
+    <line x1="130" y1="100" x2="130" y2="275"/>
+    <line x1="230" y1="100" x2="230" y2="275"/>
+    <line x1="330" y1="100" x2="330" y2="275"/>
+    <line x1="430" y1="100" x2="430" y2="275"/>
+    <line x1="530" y1="100" x2="530" y2="275"/>
+    <line x1="630" y1="100" x2="630" y2="275"/>
+    <line x1="730" y1="100" x2="730" y2="275"/>
+    <line x1="830" y1="100" x2="830" y2="275"/>
+  </g>
+
+  <!-- Time labels -->
+  <text x="52" y="102" font-family="'Consolas',monospace" font-size="12" font-weight="700" fill="#475569">time</text>
+  <text x="180" y="102" text-anchor="middle" font-family="'Consolas',monospace" font-size="12" fill="#475569">t=1</text>
+  <text x="280" y="102" text-anchor="middle" font-family="'Consolas',monospace" font-size="12" fill="#475569">t=2</text>
+  <text x="380" y="102" text-anchor="middle" font-family="'Consolas',monospace" font-size="12" fill="#475569">t=3 (保持1)</text>
+  <text x="480" y="102" text-anchor="middle" font-family="'Consolas',monospace" font-size="12" fill="#475569">t=4 (下降沿)</text>
+  <text x="580" y="102" text-anchor="middle" font-family="'Consolas',monospace" font-size="12" font-weight="700" fill="#059669">t=5 (上升沿)</text>
+  <text x="680" y="102" text-anchor="middle" font-family="'Consolas',monospace" font-size="12" fill="#475569">t=6</text>
+  <text x="780" y="102" text-anchor="middle" font-family="'Consolas',monospace" font-size="12" font-weight="700" fill="#059669">t=7 (上升沿)</text>
+
+  <!-- rst signal -->
+  <text x="52" y="138" font-family="'Consolas',monospace" font-size="13" font-weight="700" fill="#b45309">rst</text>
+  <polyline points="130,122 330,122 330,146 830,146" fill="none" stroke="#d97706" stroke-width="2.5"/>
+  <text x="230" y="139" text-anchor="middle" font-family="'Consolas',monospace" font-size="12" fill="#b45309">1 (复位有效)</text>
+  <text x="580" y="139" text-anchor="middle" font-family="'Consolas',monospace" font-size="12" fill="#64748b">0 (复位释放)</text>
+
+  <!-- clk signal -->
+  <text x="52" y="192" font-family="'Consolas',monospace" font-size="13" font-weight="700" fill="#2563eb">clk</text>
+  <polyline points="130,204 230,204 230,174 430,174 430,204 530,204 530,174 630,174 630,204 730,204 730,174 830,174" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+  <!-- Highlight rising edges at x=230, 530, 730 -->
+  <circle cx="230" cy="189" r="5" fill="#d97706"/>
+  <circle cx="530" cy="189" r="5" fill="#059669"/>
+  <circle cx="730" cy="189" r="5" fill="#059669"/>
+
+  <!-- q[3:0] bus -->
+  <text x="52" y="252" font-family="'Consolas',monospace" font-size="13" font-weight="700" fill="#047857">q[3:0]</text>
+  <rect x="130" y="232" width="100" height="30" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+  <text x="180" y="252" text-anchor="middle" font-family="'Consolas',monospace" font-size="12" fill="#475569">初值</text>
+  <rect x="230" y="232" width="300" height="30" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="380" y="252" text-anchor="middle" font-family="'Consolas',monospace" font-size="13" font-weight="700" fill="#92400e">q = 0 (保持不变)</text>
+  <rect x="530" y="232" width="200" height="30" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="630" y="252" text-anchor="middle" font-family="'Consolas',monospace" font-size="13" font-weight="700" fill="#047857">q = 1</text>
+  <rect x="730" y="232" width="100" height="30" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="780" y="252" text-anchor="middle" font-family="'Consolas',monospace" font-size="13" font-weight="700" fill="#1d4ed8">q = 2</text>
+
+  <!-- Vertical trigger arrows -->
+  <line x1="530" y1="196" x2="530" y2="229" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-g)"/>
+  <line x1="730" y1="196" x2="730" y2="229" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-g)"/>
+
+  <text x="480" y="290" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" fill="#475569">Verilator 通过比较 clk 与上次保存值 __Vtrigprevexpr___TOP__clk__0 判定上升沿：只有 0-&gt;1 触发 _eval_nba</text>
+
+  <!-- Three bottom cards: Pitfalls / Boundaries -->
+  <rect x="32" y="318" width="286" height="106" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+  <text x="175" y="342" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#b91c1c">组合反馈环 (UNOPTFLAT)</text>
+  <text x="48" y="366" font-family="'Consolas',monospace" font-size="12" fill="#7f1d1d">assign w = ~w;</text>
+  <text x="48" y="388" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" fill="#7f1d1d">静态报 UNOPTFLAT，强行编译在</text>
+  <text x="48" y="408" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" fill="#7f1d1d">eval() 超过收敛上限后中止</text>
+
+  <rect x="337" y="318" width="286" height="106" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+  <text x="480" y="342" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#6d28d9">二值初值与四值 X 差异</text>
+  <text x="353" y="366" font-family="'Consolas',monospace" font-size="12" fill="#4c1d95">iverilog: q = x (未知态)</text>
+  <text x="353" y="388" font-family="'Consolas',monospace" font-size="12" fill="#4c1d95">Verilator: --x-initial unique</text>
+  <text x="353" y="408" font-family="'Consolas',monospace" font-size="12" fill="#4c1d95">+verilator+rand+reset+0/1</text>
+
+  <rect x="642" y="318" width="286" height="106" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="785" y="342" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">延迟语句 (--no-timing vs --timing)</text>
+  <text x="658" y="366" font-family="'Consolas',monospace" font-size="12" fill="#1e3a8a">--no-timing: 报 STMTDLY 忽略 #10</text>
+  <text x="658" y="388" font-family="'Consolas',monospace" font-size="12" fill="#1e3a8a">--timing: C++20 协程按时唤醒</text>
+  <text x="658" y="408" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" fill="#1e3a8a">可综合 RTL 禁止写 #delay</text>
+</svg>

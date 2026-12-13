@@ -3,8 +3,8 @@
 每个实验目录服务一篇教程或一篇 fundamentals，路径一一对应：
 
 ```text
-tutorials/E/04-仿真与验证/01-Verilator把电路变成程序.md
-labs/E/04-仿真与验证/01-Verilator把电路变成程序/
+tutorials/E/04-仿真与验证/01-电路怎样在计算机中运行.md
+labs/E/04-仿真与验证/01-电路怎样在计算机中运行/
 
 fundamentals/01-数字电路仿真/02-Verilator模型与eval.md
 labs/fundamentals/01-数字电路仿真/02-Verilator模型与eval/
@@ -24,7 +24,7 @@ labs/fundamentals/01-数字电路仿真/02-Verilator模型与eval/
 从 Workspace 根目录执行，以第 01 章为例：
 
 ```powershell
-& .\Tools\wsl-sandbox\sandbox.ps1 -Action Run -Project ysyx -Command @('bash', '-lc', "bash '/workspace/docs/topics/Knowledge/labs/E/04-仿真与验证/01-Verilator把电路变成程序/check.sh'")
+& .\Tools\wsl-sandbox\sandbox.ps1 -Action Run -Project ysyx -Command @('bash', '-lc', "bash '/workspace/docs/topics/Knowledge/labs/E/04-仿真与验证/01-电路怎样在计算机中运行/check.sh'")
 ```
 
 沙箱 Run 任务里 `/workspace` 就是 `projects/ysyx`，每次运行的完整标准输出与错误日志会自动写入 `StudyLab/logs/ysyx/*.stdout.log`。跑 mutate.sh 把命令里的 `check.sh` 换成 `mutate.sh`。各篇定稿状态与实验基线统一登记在 [tutorials README](../tutorials/README.md)、[fundamentals README](../fundamentals/README.md) 与[项目 README](../../../../README.md) 当前进度节，本页不重复维护第二份基线表。

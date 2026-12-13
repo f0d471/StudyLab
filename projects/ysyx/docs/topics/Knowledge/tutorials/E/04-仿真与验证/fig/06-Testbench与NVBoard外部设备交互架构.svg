@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="424" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="480" y="40" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="20" font-weight="700" fill="#0f172a">仿真系统与外部设备交互的两条路径：NVBoard 与 DPI-C</text>
+  <text x="480" y="62" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13" fill="#475569">Testbench 主循环推进时钟，外设分别通过引脚指针绑定（NVBoard）或函数回调（DPI-C）交换数据</text>
+
+  <!-- Left: C++ Testbench Loop -->
+  <rect x="32" y="128" width="218" height="220" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="141" y="156" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#1d4ed8">C++ Testbench 主循环</text>
+  <text x="44" y="186" font-family="'Consolas',monospace" font-size="12" fill="#0f172a">nvboard_bind_all_pins(&amp;dut);</text>
+  <text x="48" y="206" font-family="'Consolas',monospace" font-size="12" fill="#0f172a">nvboard_init();</text>
+  <text x="48" y="226" font-family="'Consolas',monospace" font-size="12" fill="#0f172a">reset(10);</text>
+  <text x="48" y="254" font-family="'Consolas',monospace" font-size="12" font-weight="700" fill="#1d4ed8">while (1) {</text>
+  <text x="48" y="274" font-family="'Consolas',monospace" font-size="12" fill="#1e40af">  nvboard_update();</text>
+  <text x="48" y="294" font-family="'Consolas',monospace" font-size="12" fill="#1e40af">  single_cycle(); // eval()</text>
+  <text x="48" y="314" font-family="'Consolas',monospace" font-size="12" font-weight="700" fill="#1d4ed8">}</text>
+
+  <!-- Center: RTL Model -->
+  <rect x="292" y="152" width="194" height="172" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="389" y="180" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#6d28d9">Verilated RTL 模型</text>
+  <text x="308" y="208" font-family="'Consolas',monospace" font-size="12" fill="#4c1d95">Vtop / Vlight / Vdpi_dev</text>
+  <text x="308" y="234" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" fill="#334155">顶层引脚成员:</text>
+  <text x="308" y="254" font-family="'Consolas',monospace" font-size="12" fill="#4c1d95">dut.a, dut.b, dut.f</text>
+  <text x="308" y="274" font-family="'Consolas',monospace" font-size="12" fill="#4c1d95">dut.led[15:0]</text>
+  <text x="308" y="302" font-family="'Consolas',monospace" font-size="12" fill="#6d28d9">import "DPI-C" dev_read</text>
+
+  <line x1="250" y1="238" x2="288" y2="238" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-b)"/>
+
+  <!-- Right Top: NVBoard Path -->
+  <rect x="536" y="88" width="392" height="150" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <text x="732" y="114" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#047857">路径 A：NVBoard 虚拟开发板（引脚指针绑定）</text>
+  <text x="554" y="140" font-family="'Consolas',monospace" font-size="12" fill="#064e3b">1. *.nxdc: a SW0 / f LD0 / led (LD15..LD0)</text>
+  <text x="554" y="162" font-family="'Consolas',monospace" font-size="12" fill="#064e3b">2. auto_pin_bind.py -&gt; auto_bind.cpp</text>
+  <text x="554" y="184" font-family="'Consolas',monospace" font-size="12" fill="#065f46">   nvboard_bind_pin(&amp;top-&gt;a, 1, SW0);</text>
+  <text x="554" y="206" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" fill="#065f46">3. 每拍 nvboard_update() 经指针读写端口并刷新 SDL2</text>
+  <text x="554" y="226" font-family="'Consolas',monospace" font-size="12" fill="#047857">无头验证: SDL_VIDEODRIVER=dummy timeout 2</text>
+
+  <!-- Right Bottom: DPI-C Path -->
+  <rect x="536" y="256" width="392" height="148" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <text x="732" y="282" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#b45309">路径 B：DPI-C 软件外设/内存模型（函数调用）</text>
+  <text x="554" y="308" font-family="'Consolas',monospace" font-size="12" fill="#78350f">SV: rdata &lt;= dev_read(addr);</text>
+  <text x="554" y="330" font-family="'Consolas',monospace" font-size="12" fill="#78350f">C++: extern "C" int dev_read(int addr) { ... }</text>
+  <text x="554" y="354" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" fill="#92400e">直接跨越 RTL 与 C++ 边界，无需把整条总线引到顶层引脚</text>
+  <text x="554" y="378" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" fill="#92400e">后续 CPU/SoC 接入主存、串口、磁盘与 DiffTest 的主力接口</text>
+
+  <!-- Connectors between Center and Right -->
+  <path d="M 486 206 L 532 166" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-g)" marker-start="url(#arr-g)"/>
+  <path d="M 486 276 L 532 326" fill="none" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-p)" marker-start="url(#arr-p)"/>
+</svg>

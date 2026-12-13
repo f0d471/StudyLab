@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="424" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="480" y="40" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="20" font-weight="700" fill="#0f172a">激励、参考模型、覆盖率与故意注错的验证闭环</text>
+  <text x="480" y="62" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13" fill="#475569">完整验证需要“测得准（参考模型）+ 测得全（覆盖率）+ 抓得住（注错自证）”</text>
+
+  <!-- Stimulus -->
+  <rect x="36" y="138" width="186" height="124" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="129" y="164" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">1. 激励生成器</text>
+  <text x="52" y="190" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" fill="#1e3a8a">穷举: 4x16x16=1024 向量</text>
+  <text x="52" y="212" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" fill="#1e3a8a">随机: 固定 seed 可复现</text>
+  <text x="52" y="234" font-family="'Consolas',monospace" font-size="12" fill="#2563eb">输入: (op, a, b)</text>
+
+  <!-- Fork arrows -->
+  <path d="M 222 175 L 278 134" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-b)"/>
+  <path d="M 222 225 L 278 266" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-b)"/>
+
+  <!-- DUT -->
+  <rect x="284" y="88" width="212" height="96" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="390" y="114" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#6d28d9">2a. 被测电路 (DUT)</text>
+  <text x="300" y="138" font-family="'Consolas',monospace" font-size="12" fill="#4c1d95">alu4.v -> Valu4</text>
+  <text x="300" y="160" font-family="'Consolas',monospace" font-size="12" fill="#4c1d95">输出: (y, carry, zero)</text>
+
+  <!-- Golden Ref -->
+  <rect x="284" y="216" width="212" height="96" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <text x="390" y="242" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#b45309">2b. 独立参考模型</text>
+  <text x="300" y="266" font-family="'Consolas',monospace" font-size="12" fill="#78350f">C++ ref_alu4(op, a, b)</text>
+  <text x="300" y="288" font-family="'Consolas',monospace" font-size="12" fill="#78350f">预期: (exp.y, c, z)</text>
+
+  <!-- Join arrows to Comparator -->
+  <path d="M 496 136 L 552 178" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-g)"/>
+  <path d="M 496 264 L 552 222" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-g)"/>
+
+  <!-- Comparator & Assert -->
+  <rect x="558" y="134" width="186" height="132" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+  <text x="651" y="160" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#047857">3. 比对器与断言</text>
+  <text x="574" y="186" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" fill="#065f46">逐拍核对 y / carry / zero</text>
+  <text x="574" y="208" font-family="'Consolas',monospace" font-size="12" fill="#065f46">printf("MISMATCH...");</text>
+  <text x="574" y="228" font-family="'Consolas',monospace" font-size="12" font-weight="700" fill="#047857">fflush(stdout);</text>
+  <text x="574" y="248" font-family="'Consolas',monospace" font-size="12" fill="#065f46">assert(false);</text>
+
+  <!-- Arrow to Coverage -->
+  <line x1="744" y1="164" x2="778" y2="132" stroke="#059669" stroke-width="2" marker-end="url(#arr-g)"/>
+  <line x1="744" y1="236" x2="778" y2="268" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-r)"/>
+
+  <!-- Coverage -->
+  <rect x="782" y="88" width="146" height="96" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <text x="855" y="114" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#047857">4. 覆盖率检查</text>
+  <text x="794" y="138" font-family="'Consolas',monospace" font-size="12" fill="#334155">--coverage</text>
+  <text x="794" y="158" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" fill="#334155">定位未覆盖分支</text>
+  <text x="794" y="176" font-family="'Consolas',monospace" font-size="12" font-weight="700" fill="#059669">line: 100.0%</text>
+
+  <!-- Fault Injection -->
+  <rect x="782" y="216" width="146" height="96" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="855" y="242" text-anchor="middle" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#b91c1c">5. 故意注错自证</text>
+  <text x="794" y="266" font-family="'Consolas',monospace" font-size="12" fill="#7f1d1d">sub 改为 add</text>
+  <text x="794" y="286" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" fill="#7f1d1d">验证平台必须红灯</text>
+  <text x="794" y="304" font-family="'Consolas',monospace" font-size="12" font-weight="700" fill="#dc2626">捕获 MISMATCH</text>
+
+  <!-- Bottom note -->
+  <rect x="36" y="340" width="892" height="72" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="56" y="366" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#0f172a">工程习惯：assert 失败前必须 fflush(stdout)</text>
+  <text x="56" y="392" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" fill="#334155">输出重定向到文件时 stdout 改为全缓冲，abort() 会丢弃未刷盘缓冲；先 fflush(stdout) 再断言，才能在日志里保留故障向量。</text>
+</svg>

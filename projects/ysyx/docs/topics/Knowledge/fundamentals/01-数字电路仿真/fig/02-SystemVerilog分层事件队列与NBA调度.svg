@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 460" width="1060" height="460" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#B45309"/>
+    </marker>
+  </defs>
+
+  <rect width="1060" height="460" fill="#FBFBF9"/>
+  <text x="32" y="34" font-size="18" font-weight="700" fill="#0F172A">SystemVerilog 分层事件队列（IEEE 1800 Clause 4）与 NBA 调度</text>
+  <text x="32" y="55" font-size="12.5" fill="#475569">同一个仿真时刻 t 内按严格区域顺序循环推进（Delta Cycle），非阻塞赋值 &lt;= 的右值求值与左值更新被拆到两个不同区域</text>
+
+  <!-- Top: Stratified Queue -->
+  <rect x="28" y="72" width="1004" height="174" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="46" y="96" font-size="13.5" font-weight="700" fill="#0F172A">1. 单个仿真时刻 t 内的核心调度区域</text>
+
+  <rect x="46" y="112" width="184" height="84" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.3"/>
+  <text x="138" y="135" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">Active 活跃区</text>
+  <text x="138" y="157" text-anchor="middle" font-size="12" fill="#334155">阻塞赋值 =、连续赋值</text>
+  <text x="138" y="177" text-anchor="middle" font-size="12" fill="#1D4ED8">计算 &lt;= 右值、$display</text>
+
+  <line x1="232" y1="154" x2="260" y2="154" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+  <rect x="268" y="112" width="150" height="84" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="343" y="135" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">Inactive 非活跃区</text>
+  <text x="343" y="157" text-anchor="middle" font-size="12" fill="#475569">执行 #0 显式延迟</text>
+  <text x="343" y="177" text-anchor="middle" font-size="12" fill="#475569">仍在 NBA 提交之前</text>
+
+  <line x1="420" y1="154" x2="448" y2="154" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+  <rect x="456" y="112" width="184" height="84" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="548" y="135" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">NBA 非阻塞更新区</text>
+  <text x="548" y="157" text-anchor="middle" font-size="12" fill="#78350F">统一写回 &lt;= 左值</text>
+  <text x="548" y="177" text-anchor="middle" font-size="12" fill="#B45309">触发新一轮 Active 传播</text>
+
+  <line x1="642" y1="154" x2="670" y2="154" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+  <rect x="678" y="112" width="156" height="84" rx="6" fill="#F0FDFA" stroke="#14B8A6" stroke-width="1.2"/>
+  <text x="756" y="135" text-anchor="middle" font-size="13" font-weight="700" fill="#115E59">Observed / Reactive</text>
+  <text x="756" y="157" text-anchor="middle" font-size="12" fill="#334155">并发断言求值</text>
+  <text x="756" y="177" text-anchor="middle" font-size="12" fill="#334155">program 验证块执行</text>
+
+  <line x1="836" y1="154" x2="864" y2="154" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+  <rect x="872" y="112" width="142" height="84" rx="6" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="943" y="135" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">Postponed 区</text>
+  <text x="943" y="157" text-anchor="middle" font-size="12" fill="#475569">$strobe / $monitor</text>
+  <text x="943" y="177" text-anchor="middle" font-size="12" fill="#475569">只读，随后推进 t</text>
+
+  <!-- Delta cycle feedback arrow -->
+  <path d="M 548 198 L 548 214 L 138 214 L 138 202" fill="none" stroke="#B45309" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-a)"/>
+  <text x="343" y="234" text-anchor="middle" font-size="12" font-weight="600" fill="#B45309">NBA 写回产生新值变化 → 回到 Active 开启下一个 Delta Cycle（仿真时间 t 不变）</text>
+
+  <!-- Bottom Left: Active vs NBA concrete trace -->
+  <rect x="28" y="262" width="500" height="176" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="46" y="286" font-size="13.5" font-weight="700" fill="#0F172A">2. 同槽实测对照（sched_timing.sv）</text>
+  <text x="46" y="312" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#1E293B">a = 0; b = 0;  a &lt;= 1;  b = a;</text>
+  <text x="46" y="338" font-size="12" fill="#1D4ED8">• Active 区：$display → active_region a=0 b=0（a 尚未提交）</text>
+  <text x="46" y="362" font-size="12" fill="#475569">• 跨入下一槽：NBA 写回 a=1，b 仍保持旧值 → next_slot a=1 b=0</text>
+  <text x="46" y="388" font-size="12" fill="#0F766E">• 双寄存器交换 r1&lt;=r2; r2&lt;=r1; → 零竞争，实测 r1=9 r2=3</text>
+  <text x="46" y="414" font-size="12" fill="#B45309">• 误用阻塞赋值 x=y; y=x; → 竞争塌缩为 x=2 y=2（BLKSEQ）</text>
+
+  <!-- Bottom Right: Timescale & Timing -->
+  <rect x="546" y="262" width="486" height="176" rx="8" fill="#FFFFFF" stroke="#14B8A6" stroke-width="1.2"/>
+  <rect x="546" y="262" width="7" height="176" rx="2" fill="#0F766E"/>
+  <text x="568" y="286" font-size="13.5" font-weight="700" fill="#0F766E">3. 时间单位、精度舍入与 --timing 协程</text>
+  <text x="568" y="312" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#1E293B">`timescale 1ns/1ps   // 单位=1ns, 精度=1ps</text>
+  <text x="568" y="338" font-size="12" fill="#334155">• #1.2346 按 1ps 精度四舍五入为 1235 ps（$realtime=1235）</text>
+  <text x="568" y="362" font-size="12" fill="#334155">• 再延迟 #2 后实际时刻 3235 ps，整数函数 $time 舍入为 3000</text>
+  <text x="568" y="388" font-size="12" fill="#334155">• Verilator --timing 生成 C++20 协程队列调度 #delay 与 @event</text>
+  <text x="568" y="414" font-size="12" fill="#475569">• 使用 --no-timing（关闭 --timing）时忽略延迟控制并报 STMTDLY</text>
+</svg>

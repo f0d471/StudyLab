@@ -19,10 +19,15 @@
 
 | 篇 | 主题 | 实验 | 被谁引用 | 状态 |
 | --- | --- | --- | --- | --- |
-| [00-两种范式与工具谱系](01-数字电路仿真/00-两种范式与工具谱系.md) | 调度语义与实现方式两个维度、四态两态、竞争条件、工具谱系 | [labs](../labs/fundamentals/01-数字电路仿真/00-两种范式与工具谱系/) | 教程 E/04 第 02 章 5 节、第 04 章 4 节；`03-数字系统验证/00` | 定稿 2026-11-16（check 11 PASS / mutate 7 OK） |
-| [01-波形格式与GTKWave](01-数字电路仿真/01-波形格式与GTKWave.md) | VCD 文本结构、时间戳计数、FST 的二进制性质、GTKWave 用法 | [labs](../labs/fundamentals/01-数字电路仿真/01-波形格式与GTKWave/) | 教程 E/04 第 02 章 1、2 节 | 定稿 2026-11-16（check 6 PASS / mutate 5 OK） |
-| [02-Verilator模型与eval](01-数字电路仿真/02-Verilator模型与eval.md) | Verilator 生成的模型：三层对象、端口位宽类型、层次命名、eval 逐区轨迹、静态排序、收敛上限、输入与时钟同拍、延迟与 `--timing` | [labs](../labs/fundamentals/01-数字电路仿真/02-Verilator模型与eval/) | 教程 E/04 第 01 章 3、4、8 节；`01-数字电路仿真/00`；`03-数字系统验证/00` | 定稿 2026-11-13（2026-12-13 迁入并去旧标签） |
-| [03-Verilator命令行选项速查](01-数字电路仿真/03-Verilator命令行选项速查.md) | 选项分组总表（5.052 man 页核对）与五条行为探针 | [labs](../labs/fundamentals/01-数字电路仿真/03-Verilator命令行选项速查/) | E/04 各章命令行的案头手册 | 定稿 2026-11-16（check 17 PASS / mutate 6 OK） |
+| [00-两种范式与工具谱系](01-数字电路仿真/00-两种范式与工具谱系.md) | 调度语义与实现方式两个维度、四态两态、竞争条件、工具谱系 | [labs](../labs/fundamentals/01-数字电路仿真/00-两种范式与工具谱系/) | 教程 E/04 第 01 章；`01-数字电路仿真/04, 05`；`03-数字系统验证/00` | 定稿 2026-11-16（check 11 PASS / mutate 7 OK） |
+| [01-波形格式与GTKWave](01-数字电路仿真/01-波形格式与GTKWave.md) | VCD 文本结构、时间戳计数、FST 的二进制性质、GTKWave 用法 | [labs](../labs/fundamentals/01-数字电路仿真/01-波形格式与GTKWave/) | 教程 E/04 第 03 章 | 定稿 2026-11-16（check 6 PASS / mutate 5 OK） |
+| [02-Verilator模型与eval](01-数字电路仿真/02-Verilator模型与eval.md) | Verilator 生成的模型：三层对象、端口位宽类型、层次命名、eval 逐区轨迹、静态排序、收敛上限、输入与时钟同拍、延迟与 `--timing` | [labs](../labs/fundamentals/01-数字电路仿真/02-Verilator模型与eval/) | 教程 E/04 第 01、02、06 章；`01-数字电路仿真/00, 04..08`；`03-数字系统验证/00` | 定稿 2026-11-13（2026-12-13 迁入并去旧标签） |
+| [03-Verilator命令行选项速查](01-数字电路仿真/03-Verilator命令行选项速查.md) | 选项分组总表（5.052 man 页核对）与五条行为探针 | [labs](../labs/fundamentals/01-数字电路仿真/03-Verilator命令行选项速查/) | E/04 各章与 `01-数字电路仿真/07` 的案头手册 | 定稿 2026-11-16（check 17 PASS / mutate 6 OK） |
+| [04-Verilator编译管线、内部优化与语言边界](01-数字电路仿真/04-Verilator编译管线、内部优化与语言边界.md) | 125 阶段编译管线与 DFG 死代码消除/常量折叠、二值随机初值（`--x-initial unique`）vs 四值 `x`、语言支持边界、`--hierarchical` 与 `.vlt` 行级豁免 | [labs](../labs/fundamentals/01-数字电路仿真/04-Verilator编译管线、内部优化与语言边界/) | 教程 E/04 第 01、02 章；`01-数字电路仿真/05..08` | 定稿 2026-12-13（check 15 PASS / mutate 7 OK） |
+| [05-SystemVerilog调度语义、时间与延迟模型](01-数字电路仿真/05-SystemVerilog调度语义、时间与延迟模型.md) | IEEE 1800 分层事件队列（Preponed/Active/Inactive/NBA/Observed/Reactive/Postponed）、阻塞赋值竞争与 NBA 无竞争互换、`` `timescale `` 舍入与 `$time`/`$realtime`、`--timing` C++20 协程 | [labs](../labs/fundamentals/01-数字电路仿真/05-SystemVerilog调度语义、时间与延迟模型/) | 教程 E/04 第 02、04 章；`01-数字电路仿真/04` | 定稿 2026-12-13（check 14 PASS / mutate 7 OK） |
+| [06-DPI-C与VPI外部编程接口](01-数字电路仿真/06-DPI-C与VPI外部编程接口.md) | DPI-C 编译期静态绑定（`import`/`export`、`V<top>__Dpi.h`、`svSetScope`、类型映射）与 VPI 运行期动态反射（`--vpi`、`public_flat_rd` 可见性边界） | [labs](../labs/fundamentals/01-数字电路仿真/06-DPI-C与VPI外部编程接口/) | 教程 E/04 第 06 章；后续 NPC 内存与 DiffTest 接入 | 定稿 2026-12-13（check 8 PASS / mutate 7 OK） |
+| [07-Verilator诊断、警告体系与静态检查纪律](01-数字电路仿真/07-Verilator诊断、警告体系与静态检查纪律.md) | P0–P3 硬件语义风险分级、8 类高频警告最小反例实测、`-Wno-fatal` 危害 vs 行级 `.vlt` 精准豁免与 RTL `--no-timing` 静态门禁 | [labs](../labs/fundamentals/01-数字电路仿真/07-Verilator诊断、警告体系与静态检查纪律/) | 教程 E/04 第 04 章；RTL 仓 CI 门禁基线 | 定稿 2026-12-13（check 13 PASS / mutate 7 OK） |
+| [08-多线程仿真、性能剖析与覆盖率收集](01-数字电路仿真/08-多线程仿真、性能剖析与覆盖率收集.md) | 五类覆盖率与 `verilator_coverage` 多轮合并（`75.0% -> 100.0%`）、`--savable` 快照回档及与 `--coverage` 互斥、`--threads 2` MTask 分区与 `verilator_gantt` 同步开销剖析 | [labs](../labs/fundamentals/01-数字电路仿真/08-多线程仿真、性能剖析与覆盖率收集/) | 教程 E/04 第 05 章；大规模 SoC 性能调优与回归 | 定稿 2026-12-13（check 16 PASS / mutate 7 OK） |
 
 ### 02-硬件描述语言与RTL设计
 

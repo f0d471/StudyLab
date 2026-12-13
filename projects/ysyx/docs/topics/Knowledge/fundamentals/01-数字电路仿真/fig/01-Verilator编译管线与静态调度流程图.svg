@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 450" width="1060" height="450" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1D4ED8"/>
+    </marker>
+  </defs>
+
+  <rect width="1060" height="450" fill="#FBFBF9"/>
+  <text x="32" y="34" font-size="18" font-weight="700" fill="#0F172A">Verilator 编译管线、静态调度优化与二值语义边界</text>
+  <text x="32" y="55" font-size="12.5" fill="#475569">Verilator 将 RTL 经语法分析、常数折叠、死代码消除与静态拓扑排序编译为等价 C++ 状态机</text>
+
+  <!-- Pipeline Top Box -->
+  <rect x="28" y="72" width="1004" height="162" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="46" y="96" font-size="13.5" font-weight="700" fill="#0F172A">1. Verilator 内部编译管线（pipe_demo.v + --stats 实测）</text>
+
+  <rect x="46" y="114" width="166" height="98" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="129" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">前端解析与链接</text>
+  <text x="129" y="160" text-anchor="middle" font-size="12" fill="#475569">V3Parse / V3Link</text>
+  <text x="129" y="180" text-anchor="middle" font-size="12" fill="#475569">位宽检查与参数展开</text>
+  <text x="129" y="200" text-anchor="middle" font-size="12" fill="#1D4ED8">读取 .vlt 控制规则</text>
+
+  <line x1="214" y1="163" x2="246" y2="163" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+  <rect x="254" y="114" width="224" height="98" rx="6" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.2"/>
+  <text x="366" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">静态优化（DFG/Const/Gate）</text>
+  <text x="366" y="160" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#1E3A8A">8'd10 + 8'd20 → 0x1e</text>
+  <text x="366" y="180" text-anchor="middle" font-size="12" fill="#334155">死信号 dead_sig 直接消除</text>
+  <text x="366" y="200" text-anchor="middle" font-size="12" fill="#475569">门级化简与公共子表达式合并</text>
+
+  <line x1="480" y1="163" x2="512" y2="163" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+  <rect x="520" y="114" width="224" height="98" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="632" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">静态调度（V3Order / MTask）</text>
+  <text x="632" y="160" text-anchor="middle" font-size="12" fill="#78350F">按数据依赖构建 DAG 拓扑序</text>
+  <text x="632" y="180" text-anchor="middle" font-size="12" fill="#78350F">消除运行时事件队列查表</text>
+  <text x="632" y="200" text-anchor="middle" font-size="12" fill="#B45309">环路依赖触发 UNOPTFLAT</text>
+
+  <line x1="746" y1="163" x2="778" y2="163" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+  <rect x="786" y="114" width="228" height="98" rx="6" fill="#F0FDFA" stroke="#14B8A6" stroke-width="1.2"/>
+  <text x="900" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#115E59">C++ 代码生成（V3EmitC）</text>
+  <text x="900" y="160" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#115E59">Vpipe_demo___024root</text>
+  <text x="900" y="180" text-anchor="middle" font-size="12" fill="#334155">g++ 编译为原生可执行程序</text>
+  <text x="900" y="200" text-anchor="middle" font-size="12" fill="#0F766E">实测 pipe_y = 46</text>
+
+  <!-- Bottom Left: 2-state vs 4-state -->
+  <rect x="28" y="250" width="516" height="178" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="46" y="274" font-size="13.5" font-weight="700" fill="#0F172A">2. 二值仿真与四值仿真初始态差异（x_init_demo.v）</text>
+
+  <rect x="46" y="290" width="232" height="118" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="162" y="313" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">Verilator（二值 0/1）</text>
+  <text x="58" y="336" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#334155">rand+reset+0 → q = 0x00</text>
+  <text x="58" y="358" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#334155">rand+reset+1 → q = 0xff</text>
+  <text x="58" y="380" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#334155">rand+reset+2 → 伪随机值</text>
+  <text x="58" y="400" font-size="12" fill="#1D4ED8">需用随机初值暴露漏复位 bug</text>
+
+  <rect x="294" y="290" width="232" height="118" rx="6" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+  <text x="410" y="313" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">Icarus Verilog（四值 0/1/X/Z）</text>
+  <text x="306" y="338" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#78350F">复位前实测：q = xx</text>
+  <text x="306" y="362" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#78350F">en=1 上升沿后：q = aa</text>
+  <text x="306" y="394" font-size="12" fill="#92400E">天然传播未知态 X，无需随机化</text>
+
+  <!-- Bottom Right: .vlt Control File -->
+  <rect x="562" y="250" width="470" height="178" rx="8" fill="#FFFFFF" stroke="#14B8A6" stroke-width="1.2"/>
+  <rect x="562" y="250" width="7" height="178" rx="2" fill="#0F766E"/>
+  <text x="584" y="274" font-size="13.5" font-weight="700" fill="#0F766E">3. 集中式控制文件（.vlt）精确豁免</text>
+  <text x="584" y="300" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#1E293B">`verilator_config</text>
+  <text x="584" y="322" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#115E59">lint_off -rule WIDTHTRUNC -file "*vlt_target.v" -lines 5</text>
+  <text x="584" y="344" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#115E59">lint_off -rule UNUSEDSIGNAL -file "*vlt_target.v" -lines 2</text>
+  <text x="584" y="376" font-size="12" fill="#334155">不污染 RTL 源码，按规则名 + 文件 + 行号最小范围放行。</text>
+  <text x="584" y="398" font-size="12" fill="#475569">同样支持配置 public_flat_rd、no_inline_module 与层次编译。</text>
+</svg>

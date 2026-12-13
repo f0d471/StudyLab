@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 450" width="1060" height="450" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1D4ED8"/>
+    </marker>
+  </defs>
+
+  <rect width="1060" height="450" fill="#FBFBF9"/>
+  <text x="32" y="34" font-size="18" font-weight="700" fill="#0F172A">Verilator 警告风险分级体系与静态检查治理流水线</text>
+  <text x="32" y="55" font-size="12.5" fill="#475569">按“是否导致不可综合或仿真语义失真”将 -Wall 诊断分为四类；优先修复 RTL，确需豁免时用 .vlt 锁定文件与行号</text>
+
+  <!-- Four Risk Cards -->
+  <rect x="28" y="74" width="240" height="196" rx="8" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.3"/>
+  <rect x="28" y="74" width="240" height="34" rx="8" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.2"/>
+  <text x="148" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#991B1B">1. 结构与收敛风险（高危）</text>
+  <text x="44" y="132" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#B91C1C">UNOPTFLAT</text>
+  <text x="44" y="152" font-size="12" fill="#334155">组合环路破坏静态拓扑排序</text>
+  <text x="44" y="182" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#B91C1C">LATCH</text>
+  <text x="44" y="202" font-size="12" fill="#334155">组合块分支不全推出锁存器</text>
+  <text x="44" y="246" font-size="12" font-weight="600" fill="#991B1B">原则：零容忍，必须改 RTL</text>
+
+  <rect x="284" y="74" width="240" height="196" rx="8" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.3"/>
+  <rect x="284" y="74" width="240" height="34" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="404" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">2. 调度与竞争风险（高危）</text>
+  <text x="300" y="132" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#B45309">BLKSEQ</text>
+  <text x="300" y="152" font-size="12" fill="#334155">时序块误用阻塞赋值 =</text>
+  <text x="300" y="182" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#B45309">COMBDLY</text>
+  <text x="300" y="202" font-size="12" fill="#334155">组合块误用非阻塞赋值 &lt;=</text>
+  <text x="300" y="232" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#B45309">CASEINCOMPLETE</text>
+  <text x="300" y="252" font-size="12" fill="#334155">case 漏分支且无 default</text>
+
+  <rect x="540" y="74" width="240" height="196" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.3"/>
+  <rect x="540" y="74" width="240" height="34" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.2"/>
+  <text x="660" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">3. 位宽与连接风险（中危）</text>
+  <text x="556" y="132" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#1D4ED8">WIDTHTRUNC / EXPAND</text>
+  <text x="556" y="152" font-size="12" fill="#334155">隐式高位截断或零扩展</text>
+  <text x="556" y="182" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#1D4ED8">UNDRIVEN</text>
+  <text x="556" y="202" font-size="12" fill="#334155">悬空线网无驱动源</text>
+  <text x="556" y="232" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#1D4ED8">UNUSEDSIGNAL</text>
+  <text x="556" y="252" font-size="12" fill="#334155">声明信号或高位未被消费</text>
+
+  <rect x="796" y="74" width="236" height="196" rx="8" fill="#FFFFFF" stroke="#14B8A6" stroke-width="1.3"/>
+  <rect x="796" y="74" width="236" height="34" rx="8" fill="#F0FDFA" stroke="#14B8A6" stroke-width="1.2"/>
+  <text x="914" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#115E59">4. 工程组织规范（低危）</text>
+  <text x="812" y="132" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#0F766E">DECLFILENAME</text>
+  <text x="812" y="152" font-size="12" fill="#334155">模块名与源文件名不一致</text>
+  <text x="812" y="182" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#0F766E">PINCONNECTEMPTY</text>
+  <text x="812" y="202" font-size="12" fill="#334155">实例化端口显式留空</text>
+  <text x="812" y="246" font-size="12" fill="#0F766E">按团队目录约定统一约束</text>
+
+  <!-- Bottom Governance Pipeline -->
+  <rect x="28" y="290" width="1004" height="136" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="46" y="314" font-size="13.5" font-weight="700" fill="#0F172A">静态检查工程治理流程（默认警告即致命错误）</text>
+
+  <rect x="46" y="330" width="212" height="76" rx="6" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.1"/>
+  <text x="152" y="355" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">步骤 1：前置门禁</text>
+  <text x="152" y="377" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#334155">--lint-only -Wall</text>
+  <text x="152" y="396" text-anchor="middle" font-size="12" fill="#475569">零警告才允许进入编译</text>
+
+  <line x1="260" y1="368" x2="294" y2="368" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+  <rect x="302" y="330" width="212" height="76" rx="6" fill="#F0FDFA" stroke="#14B8A6" stroke-width="1.1"/>
+  <text x="408" y="355" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115E59">步骤 2：优先修复 RTL</text>
+  <text x="408" y="377" text-anchor="middle" font-size="12" fill="#334155">显式位宽切片、补 default</text>
+  <text x="408" y="396" text-anchor="middle" font-size="12" fill="#334155">消除组合环与隐式锁存器</text>
+
+  <line x1="516" y1="368" x2="550" y2="368" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+  <rect x="558" y="330" width="212" height="76" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.1"/>
+  <text x="664" y="355" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400E">步骤 3：精确 .vlt 豁免</text>
+  <text x="664" y="377" text-anchor="middle" font-size="12" fill="#334155">确属刻意截断/第三方 IP</text>
+  <text x="664" y="396" text-anchor="middle" font-size="12" fill="#334155">按规则 + 文件 + 行号豁免</text>
+
+  <line x1="772" y1="368" x2="806" y2="368" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+  <rect x="814" y="330" width="200" height="76" rx="6" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.1"/>
+  <text x="914" y="355" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991B1B">严禁全局静音</text>
+  <text x="914" y="377" text-anchor="middle" font-size="12" fill="#7F1D1D">禁止 -Wno-lint 全盘关闭</text>
+  <text x="914" y="396" text-anchor="middle" font-size="12" fill="#7F1D1D">-Wno-fatal 仅用于排查汇总</text>
+</svg>
