@@ -6,7 +6,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | E4 T1–T9（`e1a1f11`、`d336f79`）与 D2 / PA1 NEMU 简易调试器 T1–T7（`fc97f94`，29 PASS / 0 FAIL、10,000 随机表达式 0 误差、6 OK 变异拦截）均已完成。 |
+| 状态 | E4 T1–T9（`e1a1f11`、`d336f79`）、D2 / PA1 NEMU 简易调试器 T1–T7（`fc97f94`，29 PASS / 0 FAIL、10,000 随机表达式 0 误差、6 OK 变异拦截）与 D3 / PA2 阶段 1 RV32IM 指令执行 T0–T6（`5b37d5f`，40 PASS / 0 FAIL / 2 DEFERRED、78 项定向边界断言、8 OK 变异拦截、联合覆盖 46/46）均已完成。 |
 | 建立 | 2026-11-24 |
 | 来源 | 正式工程 ysyx-workbench 的 master 分支，提交 0e7bd5b |
 | 入口 | Tools/wsl-sandbox/sandbox.ps1 -Action Shell -Project ysyx-ref |
@@ -30,6 +30,7 @@
 | ysyx-workbench-ref | 本地克隆 projects/ysyx/ysyx-workbench 的 master，对象独立复制，克隆后删除 remote | 0e7bd5b |
 | nvboard | 本地克隆正式工程内的 NVBoard 仓库，克隆后删除 remote | b5f49b6 |
 | nemu/tools/capstone/repo | 原样复制正式工程内的上游 Capstone 及其编译产物；该目录被 NEMU 的 .gitignore 挡在主仓之外 | 5.0.6（accf4df） |
+| am-kernels | 本地离线独立克隆正式工程内的 am-kernels（`--no-hardlinks`），检出后删除 remote；由根 `.gitignore` 忽略 | ics2026（9c433f7） |
 
 ## 已验证范围（2026-11-24）
 
@@ -61,9 +62,18 @@
 - 负向变异与 Kconfig 启闭自检：`bash nemu/tests/pa1/mutate-pa1.sh`
 - 代码行数增量统计：`make -C nemu count`
 
+## PA2.1（D3 RV32IM 指令执行）运行入口
+
+在参考项目沙箱中，从 `ysyx-workbench-ref` 执行：
+
+- 36 组 `cpu-tests` 镜像构建（`riscv64-unknown-elf-gcc 14.2.0` + `-ffreestanding`）：`bash tools/cpu-images.sh --all`
+- 显式批处理全量验收（78 项定向边界断言 + 33 正例 + `wrong` 预期失败 + 2 暂缓 + PA1 29 项回归）：`make -C nemu pa2-check`
+- 8 项负向变异与框架假绿自检：`bash nemu/tests/pa2/mutate-pa2.sh`
+- RV32IM + Zicsr 三清单指令覆盖审计：`python3 nemu/tests/pa2/coverage-audit.py`
+
 ## 未完成与已知限制
 
-1. E4（T1–T9）与 D2（PA1 NEMU 简易调试器 T1–T7，`fc97f94`）已收官；后续从 D3（PA2.1 指令集实现与 AM 运行时）起继续先行实现核心模块，并在 `Engineering/Designs/` 产出参考工程初稿。
+1. E4（T1–T9）、D2（PA1，`fc97f94`）与 D3（PA2 阶段 1 RV32IM，`5b37d5f`，参考初稿见 [01-rv32im-execution](../ysyx/docs/topics/Engineering/Designs/02-isa-and-runtime/01-rv32im-execution/design.md)）已收官；`string` 与 `hello-str` 交 D5 `klib` 阶段补验，`fence`/`ecall`/`Zicsr` 交后续特权级与异常阶段实现。
 2. NVBoard、GTKWave 已在 Linux GUI 会话取证。Windows 端显示和学员现场操作属于后续现场复验。
 3. Chisel 使用 sbt 构建，工具和依赖由参考沙箱管理。
 4. nemu/src/isa/riscv64 在本工程是普通文件，内容为 riscv32。正式工程里它是指向 riscv32 的符号链接，创建符号链接需要管理员权限，本轮没有做。默认构建用 riscv32，不受影响；启用 RV64 之前要恢复链接。

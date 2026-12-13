@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 580" width="1000" height="580">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font: 700 18px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 12.5px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+      .box-title { font: 700 13px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .box-sub { font: 400 12px "Consolas", "Segoe UI", monospace; fill: #334155; }
+      .box-note { font: 400 12px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+      .label-wb { font: 600 12px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f766e; }
+      .rtl-title { font: 700 13px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0c4a6e; }
+      .rtl-sub { font: 400 12px "Consolas", "Segoe UI", monospace; fill: #0369a1; }
+      .legend { font: 500 12px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #334155; }
+      .arrow { stroke: #334155; stroke-width: 1.8; fill: none; }
+      .arrow-ctrl { stroke: #b45309; stroke-width: 1.8; fill: none; stroke-dasharray: 5 3; }
+      .arrow-wb { stroke: #0f766e; stroke-width: 1.8; fill: none; }
+      .arrow-trap { stroke: #b91c1c; stroke-width: 1.6; fill: none; stroke-dasharray: 4 3; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+    <marker id="arr-wb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-trap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1000" height="580"/>
+
+  <!-- Header -->
+  <text class="title" x="24" y="34">NEMU RV32IM 单条指令执行数据通路与 NPC 硬件接口对偶</text>
+  <text class="subtitle" x="24" y="56">锚定 ysyx-workbench-ref (5b37d5f)：exec_once -&gt; isa_exec_once -&gt; decode_exec -&gt; trace_and_difftest</text>
+
+  <!-- Legend (non-overlapping on top right) -->
+  <g transform="translate(618, 16)">
+    <rect x="0" y="0" width="358" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+    <line x1="12" y1="17" x2="36" y2="17" class="arrow" marker-end="url(#arr)"/>
+    <text class="legend" x="42" y="21">数据流</text>
+    <line x1="94" y1="17" x2="118" y2="17" class="arrow-ctrl" marker-end="url(#arr-ctrl)"/>
+    <text class="legend" x="124" y="21">PC / 控制流</text>
+    <line x1="204" y1="17" x2="228" y2="17" class="arrow-wb" marker-end="url(#arr-wb)"/>
+    <text class="legend" x="234" y="21">状态写回</text>
+    <line x1="296" y1="17" x2="320" y2="17" class="arrow-trap" marker-end="url(#arr-trap)"/>
+    <text class="legend" x="326" y="21">停机</text>
+  </g>
+
+  <!-- Stage 1: Fetch -->
+  <g transform="translate(24, 82)">
+    <rect x="0" y="0" width="184" height="174" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+    <text class="box-title" x="12" y="24">1. 取指 (IF)</text>
+    <text class="box-sub" x="12" y="46">s-&gt;pc = cpu.pc</text>
+    <text class="box-sub" x="12" y="66">s-&gt;snpc = pc</text>
+    <line x1="12" y1="78" x2="172" y2="78" stroke="#bfdbfe"/>
+    <text class="box-sub" x="12" y="98">inst_fetch(&amp;s-&gt;snpc,4)</text>
+    <text class="box-note" x="12" y="118">读 pmem 4 字节小端字</text>
+    <text class="box-sub" x="12" y="138">s-&gt;snpc = s-&gt;pc + 4</text>
+    <text class="box-sub" x="12" y="158">s-&gt;dnpc = s-&gt;snpc</text>
+  </g>
+
+  <!-- Stage 2: Decode -->
+  <g transform="translate(230, 82)">
+    <rect x="0" y="0" width="210" height="174" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+    <text class="box-title" x="12" y="24">2. 模式匹配与译码 (ID)</text>
+    <text class="box-sub" x="12" y="46">INSTPAT(pat, op, fmt)</text>
+    <text class="box-note" x="12" y="64">pattern_decode 编译期折叠</text>
+    <text class="box-sub" x="12" y="82">((inst&gt;&gt;sh)&amp;mask)==key</text>
+    <line x1="12" y1="92" x2="198" y2="92" stroke="#bbf7d0"/>
+    <text class="box-sub" x="12" y="110">decode_operand(type)</text>
+    <text class="box-sub" x="12" y="130">TYPE_R / I / S / B / U / J</text>
+    <text class="box-sub" x="12" y="150">src1=R(rs1) src2=R(rs2)</text>
+    <text class="box-sub" x="12" y="166">imm = immI/S/B/U/J()</text>
+  </g>
+
+  <!-- Stage 3: Execute (4 Units, wider for clean text margin) -->
+  <g transform="translate(462, 76)">
+    <rect x="0" y="0" width="302" height="272" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+    <text class="box-title" x="12" y="24">3. 执行与访存 (EX / MEM, 46 条指令)</text>
+
+    <!-- Unit A: RV32I ALU -->
+    <rect x="12" y="34" width="278" height="48" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+    <text class="box-title" x="22" y="52">RV32I 算术/逻辑/移位 (21 条)</text>
+    <text class="box-sub" x="22" y="70">lui/auipc/add..and; shamt=low 5b</text>
+
+    <!-- Unit B: Load/Store -->
+    <rect x="12" y="90" width="278" height="48" rx="6" fill="#ffffff" stroke="#fcd34d"/>
+    <text class="box-title" x="22" y="108">访存单元 LSU (8 条)</text>
+    <text class="box-sub" x="22" y="126">lb/lh+SEXT, lw/lbu/lhu; sb/sh/sw</text>
+
+    <!-- Unit C: Branch / Jump -->
+    <rect x="12" y="146" width="278" height="48" rx="6" fill="#ffffff" stroke="#f59e0b"/>
+    <text class="box-title" x="22" y="164">分支与跳转 BRU (8 条)</text>
+    <text class="box-sub" x="22" y="182">jal/jalr(&amp;~1)写 dnpc+snpc; beq..bgeu</text>
+
+    <!-- Unit D: RV32M -->
+    <rect x="12" y="202" width="278" height="58" rx="6" fill="#ffffff" stroke="#fb923c"/>
+    <text class="box-title" x="22" y="220">M 扩展乘除单元 (8 条 + 宿主 C 防护)</text>
+    <text class="box-sub" x="22" y="238">mul/h/hsu/hu (64b); div/u/rem/u</text>
+    <text class="box-sub" x="22" y="253">显式拦截除零与 INT32_MIN / -1</text>
+  </g>
+
+  <!-- Stage 4: Writeback & Retire -->
+  <g transform="translate(792, 82)">
+    <rect x="0" y="0" width="184" height="174" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+    <text class="box-title" x="12" y="24">4. 提交与写回 (WB)</text>
+    <text class="box-sub" x="12" y="48">R(rd) = result</text>
+    <text class="box-sub" x="12" y="68">R(0) = 0 (硬连线零)</text>
+    <line x1="12" y1="80" x2="172" y2="80" stroke="#99f6e4"/>
+    <text class="box-sub" x="12" y="100">cpu.pc = s-&gt;dnpc</text>
+    <text class="box-sub" x="12" y="120">g_nr_guest_inst++</text>
+    <text class="box-sub" x="12" y="140">trace_and_difftest()</text>
+    <text class="box-note" x="12" y="160">itrace / 监视点 / DiffTest</text>
+  </g>
+
+  <!-- Trap / Illegal Box -->
+  <g transform="translate(792, 274)">
+    <rect x="0" y="0" width="184" height="74" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+    <text class="box-title" x="12" y="22">停机与未实现指令</text>
+    <text class="box-sub" x="12" y="42">ebreak -&gt; NEMUTRAP(a0)</text>
+    <text class="box-sub" x="12" y="60">inv    -&gt; INV(pc) ABORT</text>
+  </g>
+
+  <!-- Architectural State Box -->
+  <g transform="translate(24, 282)">
+    <rect x="0" y="0" width="416" height="66" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+    <text class="box-title" x="14" y="24">客户机架构状态 (Guest Architectural State)</text>
+    <text class="box-sub" x="14" y="46">cpu.pc (初值 0x80000000) | cpu.gpr[0..31] | pmem[128 MiB]</text>
+  </g>
+
+  <!-- Arrows between stages -->
+  <line x1="208" y1="169" x2="228" y2="169" class="arrow" marker-end="url(#arr)"/>
+  <line x1="440" y1="169" x2="460" y2="169" class="arrow" marker-end="url(#arr)"/>
+  <line x1="764" y1="169" x2="790" y2="169" class="arrow" marker-end="url(#arr)"/>
+  <line x1="764" y1="310" x2="790" y2="310" class="arrow-trap" marker-end="url(#arr-trap)"/>
+
+  <!-- State read arrows -->
+  <path d="M 116 282 L 116 258" class="arrow" marker-end="url(#arr)"/>
+  <path d="M 335 282 L 335 258" class="arrow" marker-end="url(#arr)"/>
+
+  <!-- PC control branch arrow from BRU to WB -->
+  <path d="M 764 246 L 778 246 L 778 192 L 790 192" class="arrow-ctrl" marker-end="url(#arr-ctrl)"/>
+
+  <!-- Clean Writeback Loop routed completely OUTSIDE Stage 3 along right & bottom margin -->
+  <path d="M 976 169 L 988 169 L 988 366 L 232 366 L 232 350" class="arrow-wb" marker-end="url(#arr-wb)"/>
+  <text class="label-wb" x="506" y="384">写回 cpu.gpr[rd] 与 cpu.pc = s-&gt;dnpc（每条指令闭环更新架构状态）</text>
+
+  <!-- Hardware RTL Mapping Band -->
+  <g transform="translate(24, 404)">
+    <rect x="0" y="0" width="952" height="152" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+    <text class="rtl-title" x="16" y="24">后续 NPC 硬件微架构对偶接口映射 (D8 / C 阶段 RTL 演进真源)</text>
+
+    <rect x="16" y="38" width="172" height="96" rx="6" fill="#ffffff" stroke="#7dd3fc"/>
+    <text class="rtl-title" x="26" y="58">IFU 取指级</text>
+    <text class="rtl-sub" x="26" y="78">pc_reg -&gt; imem_ar</text>
+    <text class="rtl-sub" x="26" y="96">snpc = pc + 4</text>
+    <text class="rtl-sub" x="26" y="114">对齐 inst_fetch</text>
+
+    <rect x="203" y="38" width="172" height="96" rx="6" fill="#ffffff" stroke="#7dd3fc"/>
+    <text class="rtl-title" x="213" y="58">IDU 译码与 ImmGen</text>
+    <text class="rtl-sub" x="213" y="78">PLA / 真值表译码</text>
+    <text class="rtl-sub" x="213" y="96">6 类立即数组合逻辑</text>
+    <text class="rtl-sub" x="213" y="114">对齐 INSTPAT+imm*</text>
+
+    <rect x="390" y="38" width="172" height="96" rx="6" fill="#ffffff" stroke="#7dd3fc"/>
+    <text class="rtl-title" x="400" y="58">EXU / MDU 运算级</text>
+    <text class="rtl-sub" x="400" y="78">ALU / 桶形移位器</text>
+    <text class="rtl-sub" x="400" y="96">BRU 分支比较+Mux</text>
+    <text class="rtl-sub" x="400" y="114">多周期乘除法器</text>
+
+    <rect x="577" y="38" width="172" height="96" rx="6" fill="#ffffff" stroke="#7dd3fc"/>
+    <text class="rtl-title" x="587" y="58">LSU 访存级</text>
+    <text class="rtl-sub" x="587" y="78">wmask 字节掩码</text>
+    <text class="rtl-sub" x="587" y="96">字节/半字移位扩展</text>
+    <text class="rtl-sub" x="587" y="114">对齐 Mr/Mw+SEXT</text>
+
+    <rect x="764" y="38" width="172" height="96" rx="6" fill="#ffffff" stroke="#7dd3fc"/>
+    <text class="rtl-title" x="774" y="58">WBU 与 DiffTest</text>
+    <text class="rtl-sub" x="774" y="78">rf_wen &amp; (rd!=0)</text>
+    <text class="rtl-sub" x="774" y="96">commit_pc / dnpc</text>
+    <text class="rtl-sub" x="774" y="114">逐拍比对 gpr+pc</text>
+  </g>
+</svg>

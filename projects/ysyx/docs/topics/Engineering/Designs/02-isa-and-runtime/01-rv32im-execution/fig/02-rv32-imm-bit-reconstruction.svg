@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" width="980" height="470">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font: 700 18px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 13px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+      .hdr { font: 700 12px "Consolas", monospace; fill: #475569; }
+      .fmt { font: 700 13px "Consolas", monospace; fill: #0f172a; }
+      .cell { font: 600 12px "Consolas", monospace; fill: #0f172a; text-anchor: middle; }
+      .code { font: 400 12px "Consolas", monospace; fill: #1e293b; }
+      .note { font: 400 12px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #334155; }
+      .b-title { font: 700 13px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .f-imm { fill: #fef3c7; stroke: #d97706; stroke-width: 1.2; }
+      .f-rs2 { fill: #dbeafe; stroke: #2563eb; stroke-width: 1.2; }
+      .f-rs1 { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.2; }
+      .f-f3  { fill: #f3e8ff; stroke: #7c3aed; stroke-width: 1.2; }
+      .f-rd  { fill: #fce7f3; stroke: #db2777; stroke-width: 1.2; }
+      .f-op  { fill: #e2e8f0; stroke: #475569; stroke-width: 1.2; }
+      .f-f7  { fill: #ede9fe; stroke: #6d28d9; stroke-width: 1.2; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="980" height="470"/>
+  <text class="title" x="28" y="34">RV32 六种指令格式固定位段对齐与 B/J 立即数重排映射</text>
+  <text class="subtitle" x="28" y="55">总宽 32 位，rs1[19:15] / rs2[24:20] / rd[11:7] / opcode[6:0] 位置固定；inst[31] 恒为符号位</text>
+
+  <!-- Bit scale header (864px width = 27px per bit, x starts at 88) -->
+  <g transform="translate(88, 72)">
+    <text class="hdr" x="0" y="14">31</text>
+    <text class="hdr" x="176" y="14">25 24</text>
+    <text class="hdr" x="311" y="14">20 19</text>
+    <text class="hdr" x="446" y="14">15 14</text>
+    <text class="hdr" x="527" y="14">12 11</text>
+    <text class="hdr" x="662" y="14">7  6</text>
+    <text class="hdr" x="850" y="14">0</text>
+  </g>
+
+  <!-- Row 1: R-type (y=92) -->
+  <g transform="translate(28, 92)">
+    <text class="fmt" x="0" y="21">R-type</text>
+    <g transform="translate(60, 0)">
+      <rect class="f-f7"  x="0"   y="0" width="189" height="30"/><text class="cell" x="94"  y="20">funct7 [31:25]</text>
+      <rect class="f-rs2" x="189" y="0" width="135" height="30"/><text class="cell" x="256" y="20">rs2 [24:20]</text>
+      <rect class="f-rs1" x="324" y="0" width="135" height="30"/><text class="cell" x="391" y="20">rs1 [19:15]</text>
+      <rect class="f-f3"  x="459" y="0" width="81"  height="30"/><text class="cell" x="499" y="20">funct3</text>
+      <rect class="f-rd"  x="540" y="0" width="135" height="30"/><text class="cell" x="607" y="20">rd [11:7]</text>
+      <rect class="f-op"  x="675" y="0" width="189" height="30"/><text class="cell" x="769" y="20">opcode [6:0]</text>
+    </g>
+  </g>
+
+  <!-- Row 2: I-type (y=128) -->
+  <g transform="translate(28, 128)">
+    <text class="fmt" x="0" y="21">I-type</text>
+    <g transform="translate(60, 0)">
+      <rect class="f-imm" x="0"   y="0" width="324" height="30"/><text class="cell" x="162" y="20">imm[11:0]  (31..20)</text>
+      <rect class="f-rs1" x="324" y="0" width="135" height="30"/><text class="cell" x="391" y="20">rs1 [19:15]</text>
+      <rect class="f-f3"  x="459" y="0" width="81"  height="30"/><text class="cell" x="499" y="20">funct3</text>
+      <rect class="f-rd"  x="540" y="0" width="135" height="30"/><text class="cell" x="607" y="20">rd [11:7]</text>
+      <rect class="f-op"  x="675" y="0" width="189" height="30"/><text class="cell" x="769" y="20">opcode [6:0]</text>
+    </g>
+  </g>
+
+  <!-- Row 3: S-type (y=164) -->
+  <g transform="translate(28, 164)">
+    <text class="fmt" x="0" y="21">S-type</text>
+    <g transform="translate(60, 0)">
+      <rect class="f-imm" x="0"   y="0" width="189" height="30"/><text class="cell" x="94"  y="20">imm[11:5] (31..25)</text>
+      <rect class="f-rs2" x="189" y="0" width="135" height="30"/><text class="cell" x="256" y="20">rs2 [24:20]</text>
+      <rect class="f-rs1" x="324" y="0" width="135" height="30"/><text class="cell" x="391" y="20">rs1 [19:15]</text>
+      <rect class="f-f3"  x="459" y="0" width="81"  height="30"/><text class="cell" x="499" y="20">funct3</text>
+      <rect class="f-imm" x="540" y="0" width="135" height="30"/><text class="cell" x="607" y="20">imm[4:0] (11..7)</text>
+      <rect class="f-op"  x="675" y="0" width="189" height="30"/><text class="cell" x="769" y="20">opcode [6:0]</text>
+    </g>
+  </g>
+
+  <!-- Row 4: B-type (y=200) -->
+  <g transform="translate(28, 200)">
+    <text class="fmt" x="0" y="21">B-type</text>
+    <g transform="translate(60, 0)">
+      <rect class="f-imm" x="0"   y="0" width="27"  height="30"/><text class="cell" x="13"  y="20">12</text>
+      <rect class="f-imm" x="27"  y="0" width="162" height="30"/><text class="cell" x="108" y="20">imm[10:5] (30..25)</text>
+      <rect class="f-rs2" x="189" y="0" width="135" height="30"/><text class="cell" x="256" y="20">rs2 [24:20]</text>
+      <rect class="f-rs1" x="324" y="0" width="135" height="30"/><text class="cell" x="391" y="20">rs1 [19:15]</text>
+      <rect class="f-f3"  x="459" y="0" width="81"  height="30"/><text class="cell" x="499" y="20">funct3</text>
+      <rect class="f-imm" x="540" y="0" width="108" height="30"/><text class="cell" x="594" y="20">imm[4:1]</text>
+      <rect class="f-imm" x="648" y="0" width="27"  height="30"/><text class="cell" x="661" y="20">11</text>
+      <rect class="f-op"  x="675" y="0" width="189" height="30"/><text class="cell" x="769" y="20">opcode [6:0]</text>
+    </g>
+  </g>
+
+  <!-- Row 5: U-type (y=236) -->
+  <g transform="translate(28, 236)">
+    <text class="fmt" x="0" y="21">U-type</text>
+    <g transform="translate(60, 0)">
+      <rect class="f-imm" x="0"   y="0" width="540" height="30"/><text class="cell" x="270" y="20">imm[31:12]  (31..12, 低 12 位补 0)</text>
+      <rect class="f-rd"  x="540" y="0" width="135" height="30"/><text class="cell" x="607" y="20">rd [11:7]</text>
+      <rect class="f-op"  x="675" y="0" width="189" height="30"/><text class="cell" x="769" y="20">opcode [6:0]</text>
+    </g>
+  </g>
+
+  <!-- Row 6: J-type (y=272) -->
+  <g transform="translate(28, 272)">
+    <text class="fmt" x="0" y="21">J-type</text>
+    <g transform="translate(60, 0)">
+      <rect class="f-imm" x="0"   y="0" width="27"  height="30"/><text class="cell" x="13"  y="20">20</text>
+      <rect class="f-imm" x="27"  y="0" width="270" height="30"/><text class="cell" x="162" y="20">imm[10:1] (30..21)</text>
+      <rect class="f-imm" x="297" y="0" width="27"  height="30"/><text class="cell" x="310" y="20">11</text>
+      <rect class="f-imm" x="324" y="0" width="216" height="30"/><text class="cell" x="432" y="20">imm[19:12] (19..12)</text>
+      <rect class="f-rd"  x="540" y="0" width="135" height="30"/><text class="cell" x="607" y="20">rd [11:7]</text>
+      <rect class="f-op"  x="675" y="0" width="189" height="30"/><text class="cell" x="769" y="20">opcode [6:0]</text>
+    </g>
+  </g>
+
+  <!-- Bottom detail cards: immB / immJ macros & dummy real instance -->
+  <g transform="translate(28, 322)">
+    <rect x="0" y="0" width="452" height="126" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text class="b-title" x="14" y="24">inst.c 立即数重排宏（最低位隐含 0，高位符号扩展）</text>
+    <text class="code" x="14" y="48">immB(): (SEXT(BITS(i,31,31),1)&lt;&lt;12) | (BITS(i,7,7)&lt;&lt;11)</text>
+    <text class="code" x="68" y="66">| (BITS(i,30,25)&lt;&lt;5) | (BITS(i,11,8)&lt;&lt;1)</text>
+    <line x1="14" y1="78" x2="438" y2="78" stroke="#e2e8f0"/>
+    <text class="code" x="14" y="96">immJ(): (SEXT(BITS(i,31,31),1)&lt;&lt;20) | (BITS(i,19,12)&lt;&lt;12)</text>
+    <text class="code" x="68" y="114">| (BITS(i,20,20)&lt;&lt;11) | (BITS(i,30,21)&lt;&lt;1)</text>
+  </g>
+
+  <g transform="translate(498, 322)">
+    <rect x="0" y="0" width="454" height="126" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4"/>
+    <text class="b-title" x="14" y="24">dummy 实测数值推演：PC=0x80000028, inst=0xfe9ff0ef</text>
+    <text class="code" x="14" y="46">bit[31]=1  bit[30:21]=0x3f4  bit[20]=1  bit[19:12]=0xff</text>
+    <text class="code" x="14" y="66">rd = bit[11:7] = 1 (ra)    opcode = 1101111 (jal)</text>
+    <text class="code" x="14" y="86">immJ = 0xfff00000 | 0xff000 | 0x800 | 0x7e8 = 0xffffffe8 (-24)</text>
+    <text class="note" x="14" y="110">dnpc = 0x80000028 + (-24) = 0x80000010 (&lt;main&gt;)，ra = 0x8000002c</text>
+  </g>
+</svg>
