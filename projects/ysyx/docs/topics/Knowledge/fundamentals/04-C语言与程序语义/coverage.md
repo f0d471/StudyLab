@@ -1,0 +1,44 @@
+# 04-C语言与程序语义：原始资料覆盖审查
+
+    审查日期    2026-12-13
+    学科定位    研究 ISO C 抽象机语义、类型与转换体系、求值顺序与未定义行为、对象生命周期与内存模型，
+                以及标准库与 POSIX 常用函数的契约与出错约定
+    实测基准    WSL2 沙箱 Ubuntu 26.04 LTS、gcc 15.2.0（默认 `-std=gnu23`）、glibc 2.43、GNU readline 8.2
+
+## 1 已归档原始资料清单
+
+| 资料编号 | 归档路径 | 版本与规模 | 说明 |
+| --- | --- | --- | --- |
+| C99 | `docs/sources/c-standard/n1256.pdf` | ISO/IEC 9899:1999 (TC3) 草案 | 讲义传统参考基准；与 C11/C23 逐条对照演进 |
+| C11 | `docs/sources/c-standard/n1570.pdf` | ISO/IEC 9899:2011 草案 | 引入 `sequenced-before` 与多线程内存模型 |
+| C23 | `docs/sources/c-standard/n3220.pdf` | ISO/IEC 9899:2024 草案，759 页 | 沙箱 gcc 15.2.0 默认标准；钉死二进制补码表示 |
+| MAN | `docs/sources/man-pages-excerpts/` | 7 页（`strtok`/`strtol`/`sscanf`/`printf`/`readline`/`getopt`/`getopt_long`） | 登记于 `man-pages-source.json` |
+
+## 2 ISO/IEC 9899（以 C23 N3220 结构为基准，对照 C99/C11）逐章覆盖审查
+
+| 条款 | 原始资料主题 | 本仓落点 | 覆盖状态 | 核查与实测说明 |
+| --- | --- | --- | --- | --- |
+| Clause 1–4 | Scope、Terms（行为四分类 3.4/3.5）、Conformance | 教程 D/01 第 03 章、[00-整数类型、转换规则与不确定行为全目录](00-整数类型、转换规则与不确定行为全目录.md) | 已消化入正文 | 四类行为（未指定/实现定义/区域特定/未定义）定义与实测对照完整 |
+| Clause 5.1.1 | Translation environment（翻译阶段 1–8） | 教程 D/01 第 01 章、第 02 章 | 已消化入正文 | 预处理与翻译单元边界已实测覆盖 |
+| Clause 5.1.2 | Execution environments（抽象机、可观测行为、`volatile`、序列点/sequenced-before） | 教程 D/01 第 01 章与第 03 章、[00-整数类型、转换规则与不确定行为全目录](00-整数类型、转换规则与不确定行为全目录.md) | 已消化入正文 | 覆盖 `-O0/-O1`/`volatile` 实测与 C99/C11 语义对照；多线程数据竞争（5.1.2.4）归入待深入队列 |
+| Clause 5.2 | Character sets、Signals、Environmental limits（`<limits.h>`） | [00-整数类型、转换规则与不确定行为全目录](00-整数类型、转换规则与不确定行为全目录.md) | 已消化入正文 | `<limits.h>` 宽度契约已实测；多字节/宽字符暂不作主线重点 |
+| Clause 6.2.1–6.2.4 | Scopes、Linkages（`static`/`extern`）、Name spaces、Storage durations | 教程 D/01 第 01/02 章（部分涉及 `static`）、规划专题：作用域、链接属性与对象生命周期 | 已立索引待深入 | 需成体系讲清内部/外部/无链接、静态/自动/动态存储期与悬空指针（UAF）根因 |
+| Clause 6.2.5–6.2.8 | Types、Representations（补码、对齐、填充位）、Compatible types | [00-整数类型、转换规则与不确定行为全目录](00-整数类型、转换规则与不确定行为全目录.md)（整数部分） | 已立索引待深入 | 整数表示与三版演进已完备实测；结构体填充、对齐（`_Alignof`）与兼容类型待单篇展开 |
+| Clause 6.3 (6.3.1–6.3.2) | Conversions（整数提升、通常算术转换、窄化、数组/函数退化、指针转换） | [00-整数类型、转换规则与不确定行为全目录](00-整数类型、转换规则与不确定行为全目录.md)（6.3.1 完整） | 已消化入正文 | 6.3.1 实测 121 行矩阵（108 PASS）；6.3.2 指针转换与严格别名列入指针与内存专题 |
+| Clause 6.4 | Lexical elements（关键字、常量后缀、字符串字面量、注释） | 教程 D/01 第 01 章、[00-整数类型、转换规则与不确定行为全目录](00-整数类型、转换规则与不确定行为全目录.md) | 已消化入正文 | 覆盖预处理词法与整型常量推导 |
+| Clause 6.5 (6.5.1–6.5.18) | Expressions（求值顺序、有效类型/严格别名 6.5p7、逐运算符 UB） | [00-整数类型、转换规则与不确定行为全目录](00-整数类型、转换规则与不确定行为全目录.md)（整数运算符） | 已立索引待深入 | 整数运算符 UB 已逐条核对实测；指针运算、严格别名（strict aliasing）与位域运算列入指针专题 |
+| Clause 6.6–6.9 | Constant expressions、Declarations（`const`/`volatile`/`restrict`/`inline`）、Statements、External definitions | 教程 D/01（涉及 `volatile`/`static inline`）、规划专题：声明语法与限定符语义 | 已立索引待深入 | `restrict`、类型限定符与复杂声明解析待系统整理 |
+| Clause 6.10 | Preprocessing directives（`#include`、宏替换、两阶段展开、`#`/`##`、C23 `#embed`） | 教程 D/01 第 01 章、教程 D/02 探针宏实验 | 已消化入正文 | 普通宏、保护宏与二阶粘贴宏均已实测；C23 `#embed`（6.10.4）标注版本演进 |
+| Clause 7.1–7.33 | Standard Library（`<stdio.h>`、`<stdlib.h>`、`<string.h>`、`<stdint.h>`、`<limits.h>`、`<errno.h>` 等） | [01-C库函数解析](01-C库函数解析.md)（6 个高频解析函数） | 已立索引待深入 | 已实测 `strtok`/`strtol`/`sscanf`/`printf` + POSIX `readline`/`getopt_long`（58 PASS）；后续随 AM `klib`（D5）补齐 `memcpy`/`memmove`/`strcmp`/`malloc` 契约 |
+| Clause 7.3, 7.6, 7.12, 7.27, 7.30–7.32 | 复数、浮点环境、数学库、宽字符/Unicode | 无 | 暂不纳入范围 | 非当前系统软件与处理器开发主干；浮点 IEEE 754 将在 F/D 扩展阶段单列 |
+| Clause 7.17, 7.28 | Atomics `<stdatomic.h>` & Threads `<threads.h>` | 规划专题：C 内存模型与并发原子操作 | 已立索引待深入 | 后续对接 RISC-V RVWMO 与 A 扩展（原子指令）的软件侧基座 |
+| Annex C, I, J | Sequence points、Common warnings、Portability issues（J.1–J.5） | [00-整数类型、转换规则与不确定行为全目录](00-整数类型、转换规则与不确定行为全目录.md) | 已消化入正文 | 完整点数 C99/C11/C23 附录 J.2（191/203/221 条）并归类整数相关条目 |
+| Annex F, G, H, K, L | ISO/IEC 60559 浮点、边界检查接口 Annex K、可分析性 Annex L | 无 | 暂不纳入范围 | Annex K/L 工业界采用极少；Annex F 延后至浮点专题 |
+
+## 3 缺口汇总与后续补齐规划
+
+1. **高优先专题（支撑 D3/D4/D5 与系统编程）**：
+   - **作用域、链接属性、存储期与对象生命周期**（Clause 6.2.1–6.2.4, 6.7）：把 `static`/`extern`/`inline`、头文件声明与定义分离、栈/堆生命周期与悬空指针讲透。
+   - **指针语义、数组退化、对齐与严格别名规则**（Clause 6.2.8, 6.3.2, 6.5）：直接支撑裸机 MMIO 访问、结构体内存布局、编译器别名优化与 D4 机器级表示。
+   - **内存与字符串核心库函数契约**（Clause 7.24.3, 7.26）：为 D5 亲手实现 `klib`（`memcpy`/`memmove`/`memset`/`strlen`/`strcmp`/`sprintf`）建立严谨契约对照。
+2. **中长期专题（支撑多核与并发阶段）**：C11/C23 原子操作与内存序（Clause 5.1.2.4, 7.17），对接 `06-指令集与计算机体系结构` 的 RVWMO 内存一致性模型。

@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | **PA1 工程实现与专题文档均已定稿收口；`Knowledge` 资产线 D1、D2 主线各三篇教程均已全部定稿，fundamentals 新标准前三篇（05/00 整数与 UB 全目录、05/01 选项与 Sanitizer 全景、05/02 C 库函数解析）定稿**（参考工程 `fc97f94` 与正式工程 `e502583` 均已验收并升格为正式工程定稿；`tutorials/D/01-从C到二进制/01-预处理编译与优化边界.md` 于 `2026-12-08` 完成重写、三张结构配图渲染验收与二轮独立审稿修复，`69 PASS / 8 OK`；第二篇 `02-汇编链接与程序真起点.md` 于 `2026-12-09` 定稿，`226 PASS / 17 OK`；第三篇 `03-C标准四类不确定行为与ABI.md` 于 `2026-12-09` 定稿，`160 PASS / 17 OK`；D2 主线 `01-状态机视角与模拟器骨架.md` 于 `2026-12-10` 定稿（两轮独立审稿），`52 PASS / 14 OK`；`02-词法正则与递归下降求值原理.md` 于 `2026-12-10` 定稿（独立审稿加两轮复核签收），`43 PASS / 12 OK`；`03-调试器机制：监视点、断点与Sanitizer.md` 于 `2026-12-10` 定稿（独立审稿加三轮复核签收），`50 PASS / 11 OK`；fundamentals 新标准首篇 `05-C语言与编译工具链/00-整数类型、转换规则与不确定行为全目录.md` 于 `2026-12-10` 定稿（独立审稿加定向复核签收），`108 PASS / 11 OK`；第二篇 `05-C语言与编译工具链/01-GCC与Binutils选项及Sanitizer全景.md` 于 `2026-12-10` 定稿（独立审稿加定向复核签收），`50 PASS / 9 OK`；第三篇 `05-C语言与编译工具链/02-C库函数解析.md` 于 `2026-12-10` 定稿（独立审稿加定向复核签收），`58 PASS / 10 OK`；`06-RISC-V规范/00-RV32编程模型与指令编码.md` 于 `2026-12-10` 定稿（独立审稿签收），`34 PASS / 11 OK`；`06-RISC-V规范/01-调用约定与psABI.md` 于 `2026-12-10` 定稿（独立审稿签收），`15 PASS / 7 OK`；`07-调试工具/00-GDB全景.md` 于 `2026-12-10` 定稿（独立审稿签收），`31 PASS / 6 OK`。**D1-D2 阶段的知识资产线至此全部定稿收口**：主线教程 6 篇、fundamentals 新标准 7 篇，共 13 篇，实验判据与归档日志全部双绿入库） |
+| 状态 | **PA1 工程实现与专题文档均已定稿收口；`Knowledge` 资产线 D1、D2 首轮 12 篇定稿（主线教程 6 篇 + fundamentals 6 篇），2026-12-13 已启动全仓学科化改进 Wave 0**（参考工程 `fc97f94` 与正式工程 `e502583` 均已验收并升格为正式工程定稿；2026-12-13 已完成 `fundamentals` 7 大学科重组与 `coverage.md` 原始资料覆盖审查建账，后续按 Wave 1 增强 D1、Wave 2 重构 D2 为 6 篇） |
 | 建立 | 2026-11-30（精读 2607 讲义 `D1`、`D2` 及中文 `ics-pa/1.1~1.7` 全文，勘察 `nemu/` 初始骨架后定稿） |
 | 总路线 | [学习与项目路线.md](学习与项目路线.md) |
 | 目标 ISA | `riscv32`（`CONFIG_ISA="riscv32"`，`CONFIG_MBASE=0x80000000`） |
@@ -37,11 +37,12 @@
 
 在现有 `01~04` 章之后，按「汲取原版手册与标准全文精华」定位规划新增三章（随本阶段及后续 D3/C1 持续扩充）：
 
-| 主题章目录 | 本阶段拟开篇目 | 汲取的原版权威资料 |
+| 主题章目录 | 本阶段已开篇目与后续规划 | 汲取的原版权威资料 |
 | --- | --- | --- |
-| `05-C语言与编译工具链/` | `00-整数类型、转换规则与不确定行为全目录.md`（消化 C99/C11/C23 §5.1.2.3、§6.2.5、§6.3、§6.5 与附录 J：整数提升、通常算术转换、无符号模运算与有符号溢出 UB、序列点与 sequenced-before、四类行为分类全表）<br>`01-GCC与Binutils选项及Sanitizer全景.md`（编译四阶段选项、警告分级、`-g`/`-fsanitize=address,undefined`、`objdump`/`nm`/`readelf` 核心用法表）<br>`02-C库函数解析.md`（2026-12-09 增补：`strtok`、`strtol`、`sscanf`、`printf` 格式串、GNU `readline`、`getopt_long` 的契约、出错约定与边界，支撑 SDB 命令解析与 NEMU 启动参数） | ISO/IEC 9899 草案 N1256 / N1570 / N3220、GCC Manual、GNU Binutils Manual、glibc 与 readline 手册、Linux man-pages |
-| `06-RISC-V规范/` | `00-RV32编程模型与指令编码.md`（消化 RISC-V Unprivileged Spec：32 个通用寄存器 + PC 编程模型、R/I/S/B/U/J 六种编码格式与立即数拼接规则、RV32I 与 M 扩展全指令表，支撑 PA1.7 必答题并为 D3 铺路）<br>`01-调用约定与psABI.md`（寄存器角色 caller/callee-saved、栈对齐与传参返回值契约、ILP32 数据模型、ELF 重定位类型） | `docs/sources/riscv/riscv-spec.pdf`（RISC-V 非特权与特权规范）、`docs/sources/riscv/riscv-abi.pdf`（RISC-V ELF psABI v1.0） |
-| `07-调试工具/` | `00-GDB全景.md`（2026-12-09 增补：断点、监视点、单步、栈帧、表达式、`x` 内存检查、`starti`、TUI、远程调试与 `gdb-multiarch` 的完整命令体系，与 SDB 命令一一对照） | `docs/sources/gdb/gdb.pdf`（Debugging with GDB, GDB 18.1）与 `refcard.pdf`，以沙箱 GDB 17.1 实测为准 |
+| `04-C语言与程序语义/` | `00-整数类型、转换规则与不确定行为全目录.md`<br>`01-C库函数解析.md`（覆盖审查见 `coverage.md`） | ISO/IEC 9899 草案 N1256 / N1570 / N3220、glibc 与 readline 手册、Linux man-pages |
+| `05-编译链接与构建系统/` | `00-GCC与Binutils选项及Sanitizer全景.md`（GNU Make 与 Kconfig 接续 D3 开篇；覆盖审查见 `coverage.md`） | GCC 15.2 Manual、GNU Binutils Manual、glibc 与 Linux `binfmt_elf.c` |
+| `06-指令集与计算机体系结构/` | `00-RV32编程模型与指令编码.md`<br>`01-调用约定与psABI.md`（RV32I/M 语义与执行环境接续 D3 扩充；覆盖审查见 `coverage.md`） | `docs/sources/riscv/riscv-spec.pdf`、`docs/sources/riscv/riscv-abi.pdf` |
+| `07-程序调试与分析/` | `00-GDB全景.md`（Wave 2 按 `coverage.md` 扩充 DWARF、ptrace/断点、栈展开与 RSP、Sanitizer 机制专题） | `docs/sources/gdb/gdb.pdf`（GDB 18.1）与 `refcard.pdf`，以沙箱 GDB 17.1 实测为准 |
 
 暂缓登记：GNU Make 与 Kconfig 全景（2026-12-09 用户定为推迟，待 D3 起 NEMU/AM 构建体系展开时再开篇）；E4 旧配图重画不在本阶段范围。
 

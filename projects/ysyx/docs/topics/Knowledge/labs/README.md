@@ -6,8 +6,8 @@
 tutorials/E/04-仿真与验证/01-Verilator把电路变成程序.md
 labs/E/04-仿真与验证/01-Verilator把电路变成程序/
 
-fundamentals/02-Verilator/00-Verilator模型与eval.md
-labs/fundamentals/02-Verilator/00-Verilator模型与eval/
+fundamentals/01-数字电路仿真/02-Verilator模型与eval.md
+labs/fundamentals/01-数字电路仿真/02-Verilator模型与eval/
 ```
 
 ## 实验目录里有什么
