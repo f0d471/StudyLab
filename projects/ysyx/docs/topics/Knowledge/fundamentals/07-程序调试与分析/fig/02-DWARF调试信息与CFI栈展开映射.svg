@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 470" width="1060" height="470" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#B45309"/>
+    </marker>
+  </defs>
+
+  <rect width="1060" height="470" fill="#FBFBF9"/>
+  <text x="32" y="34" font-size="18" font-weight="700" fill="#0F172A">ELF 调试节区与三条核心查询通路（行号、符号位置与 CFI 栈展开）</text>
+  <text x="32" y="55" font-size="12.5" fill="#475569">.eh_frame 属于装入节区且在 strip 后保留；.debug_* 不装入运行内存，可剥离为独立 .debug 文件并通过 .gnu_debuglink 回连</text>
+
+  <!-- Left: ELF file container -->
+  <rect x="28" y="74" width="302" height="372" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/>
+  <text x="179" y="99" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A">ELF 可执行文件（调试节区视图）</text>
+
+  <rect x="44" y="114" width="270" height="48" rx="5" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1"/>
+  <text x="56" y="134" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#1E293B">.text</text>
+  <text x="114" y="134" font-size="12" fill="#475569">机器指令（装入内存）</text>
+  <text x="56" y="153" font-size="12" fill="#64748B">仅存操作码与寄存器，无变量名</text>
+
+  <rect x="44" y="172" width="270" height="62" rx="5" fill="#F0FDFA" stroke="#14B8A6" stroke-width="1.2"/>
+  <text x="56" y="192" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#0F766E">.eh_frame</text>
+  <text x="142" y="192" font-size="12" fill="#0F766E">ALLOC，strip 后保留</text>
+  <text x="56" y="210" font-size="12" fill="#334155">CIE / FDE 展开规则表</text>
+  <text x="56" y="227" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#475569">CFA = rsp+8, ra = *(CFA-8)</text>
+
+  <line x1="38" y1="246" x2="320" y2="246" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="179" y="264" text-anchor="middle" font-size="12" fill="#64748B">以下节区不装入内存（strip 可剥离）</text>
+
+  <rect x="44" y="274" width="270" height="48" rx="5" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.2"/>
+  <text x="56" y="294" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#1D4ED8">.debug_line</text>
+  <text x="56" y="313" font-size="12" fill="#334155">行号状态机：PC ↔ 文件名:行号</text>
+
+  <rect x="44" y="330" width="270" height="60" rx="5" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="56" y="350" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#B45309">.debug_info / abbrev</text>
+  <text x="56" y="368" font-size="12" fill="#334155">DIE 树：函数、类型、位置列表</text>
+  <text x="56" y="384" font-size="12" fill="#92400E">含 DW_TAG_inlined_subroutine</text>
+
+  <rect x="44" y="398" width="270" height="36" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="179" y="414" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#475569">.gnu_debuglink → dwarf_o0.debug</text>
+  <text x="179" y="429" text-anchor="middle" font-size="12" fill="#64748B">（仅剥离回连版 dwarf_linked 含有）</text>
+
+  <!-- Right: Three query cards -->
+  <line x1="314" y1="203" x2="388" y2="146" stroke="#0F766E" stroke-width="1.6" marker-end="url(#arr-t)"/>
+  <rect x="396" y="76" width="636" height="114" rx="8" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.2"/>
+  <rect x="396" y="76" width="7" height="114" rx="2" fill="#0F766E"/>
+  <text x="416" y="100" font-size="13.5" font-weight="700" fill="#0F766E">通路 1：无帧指针栈展开（bt / info frame，-fomit-frame-pointer）</text>
+  <text x="416" y="124" font-size="12" fill="#334155">1. 用当前 rip 查 .eh_frame 命中 FDE → 得当前帧规范地址 CFA = rsp + 8</text>
+  <text x="416" y="146" font-size="12" fill="#334155">2. 按规则 ra = c-8 从 *(CFA - 8) 读回返回地址 0x555555555077（main 帧）</text>
+  <text x="416" y="168" font-size="12" fill="#475569">3. 无需 rbp/fp 链，递归回溯至 _start；strip 掉 .debug_* 后仍可还原调用地址链</text>
+
+  <line x1="314" y1="298" x2="388" y2="254" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+  <rect x="396" y="204" width="636" height="106" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  <rect x="396" y="204" width="7" height="106" rx="2" fill="#1D4ED8"/>
+  <text x="416" y="228" font-size="13.5" font-weight="700" fill="#1D4ED8">通路 2：地址与源码行互查（break file:line / list / step）</text>
+  <text x="416" y="252" font-size="12" fill="#334155">• 设断点：按 dwarf_demo.c:13 查行号表得 PC，跳过序言后插入软件断点</text>
+  <text x="416" y="274" font-size="12" fill="#334155">• 单步 step：持续单步推进指令，直到 PC 跨出当前源码行对应的地址区间</text>
+  <text x="416" y="296" font-size="12" fill="#64748B">注：-O2 指令重排使同一源码行分裂成非连续 PC 区间，单步时行号可能来回跳动</text>
+
+  <line x1="314" y1="360" x2="388" y2="378" stroke="#B45309" stroke-width="1.6" marker-end="url(#arr-a)"/>
+  <rect x="396" y="324" width="636" height="122" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.2"/>
+  <rect x="396" y="324" width="7" height="122" rx="2" fill="#B45309"/>
+  <text x="416" y="348" font-size="13.5" font-weight="700" fill="#B45309">通路 3：符号、类型与变量位置解析（print / info locals / -O2 失真）</text>
+  <text x="416" y="372" font-size="12" fill="#334155">• -O0：DW_TAG_variable(mid) 绑定固定栈槽（DW_AT_location），print 随时可读</text>
+  <text x="416" y="394" font-size="12" fill="#334155">• -O2：helper_mul 内联且表达式化简，mid 在入口无活跃位置映射 → &lt;optimized out&gt;</text>
+  <text x="416" y="416" font-size="12" fill="#334155">• 调用点 DW_TAG_call_site_parameter 配合入口寄存器给出 a=a@entry=5</text>
+  <text x="416" y="436" font-size="12" fill="#475569">• -g3 额外写入 .debug_macro，支持 info macro SCALE_FACTOR；默认 -g 不含宏定义</text>
+</svg>

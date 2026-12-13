@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 460" width="1060" height="460" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#B45309"/>
+    </marker>
+  </defs>
+
+  <rect width="1060" height="460" fill="#FBFBF9"/>
+  <text x="32" y="34" font-size="18" font-weight="700" fill="#0F172A">三种调试架构对照：原生 GDB、远程 GDB（RSP）与模拟器内置 SDB</text>
+  <text x="32" y="55" font-size="12.5" fill="#475569">相同调试命令（单步、读寄存器、查内存、监视点）在不同运行位置下经过完全不同的控制与观测边界</text>
+
+  <!-- Column 1: Native GDB -->
+  <rect x="28" y="74" width="316" height="366" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3"/>
+  <rect x="28" y="74" width="316" height="38" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="186" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#1E3A8A">1. 原生 GDB（宿主机双进程）</text>
+
+  <rect x="48" y="130" width="276" height="52" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="186" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">GDB 前端 + DWARF 符号表</text>
+  <text x="186" y="171" text-anchor="middle" font-size="12" fill="#475569">break / si / info r / print a[i] / watch</text>
+
+  <line x1="186" y1="184" x2="186" y2="218" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+  <text x="200" y="206" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#1D4ED8">ptrace() 系统调用</text>
+
+  <rect x="48" y="226" width="276" height="52" rx="5" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1"/>
+  <text x="186" y="247" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">Linux 内核（隔离边界）</text>
+  <text x="186" y="267" text-anchor="middle" font-size="12" fill="#334155">读/写目标内存、寄存器、DR0–DR7</text>
+
+  <line x1="186" y1="280" x2="186" y2="314" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+  <text x="200" y="302" font-size="12" fill="#1D4ED8">SIGTRAP / 线程调度</text>
+
+  <rect x="48" y="322" width="276" height="52" rx="5" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1"/>
+  <text x="186" y="343" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">被调试原生进程（独立地址空间）</text>
+  <text x="186" y="363" text-anchor="middle" font-size="12" fill="#475569">物理 CPU 直接执行，支持硬件断点</text>
+
+  <text x="186" y="401" text-anchor="middle" font-size="12" fill="#475569">特点：与目标严格隔离，依赖 OS 支持</text>
+  <text x="186" y="422" text-anchor="middle" font-size="12" fill="#1E3A8A">代表实验：buggy_sum / mini_ctrl</text>
+
+  <!-- Column 2: Remote GDB -->
+  <rect x="372" y="74" width="316" height="366" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.3"/>
+  <rect x="372" y="74" width="316" height="38" rx="8" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.2"/>
+  <text x="530" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#92400E">2. 远程 GDB（跨机 / 跨架构 RSP）</text>
+
+  <rect x="392" y="130" width="276" height="52" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="530" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">宿主机 gdb-multiarch</text>
+  <text x="530" y="171" text-anchor="middle" font-size="12" fill="#475569">解析本地带 -g 的 ELF 符号与 DWARF</text>
+
+  <line x1="530" y1="184" x2="530" y2="218" stroke="#B45309" stroke-width="1.6" marker-end="url(#arr-a)"/>
+  <text x="544" y="206" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#B45309">RSP ($g/$m/$Z0)</text>
+
+  <rect x="392" y="226" width="276" height="52" rx="5" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1"/>
+  <text x="530" y="247" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">TCP / 串口 / OpenOCD + JTAG</text>
+  <text x="530" y="267" text-anchor="middle" font-size="12" fill="#334155">纯文本帧协议，与目标架构解耦</text>
+
+  <line x1="530" y1="280" x2="530" y2="314" stroke="#B45309" stroke-width="1.6" marker-end="url(#arr-a)"/>
+  <text x="544" y="302" font-size="12" fill="#B45309">gdbstub / DM</text>
+
+  <rect x="392" y="322" width="276" height="52" rx="5" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1"/>
+  <text x="530" y="343" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">qemu-riscv32 或 RISC-V 芯片</text>
+  <text x="530" y="363" text-anchor="middle" font-size="12" fill="#475569">目标侧仅实现极简读写与单步原语</text>
+
+  <text x="530" y="401" text-anchor="middle" font-size="12" fill="#475569">特点：裸机/内核/自研芯片通用路径</text>
+  <text x="530" y="422" text-anchor="middle" font-size="12" fill="#92400E">代表实验：qemu-riscv32 -g + RSP</text>
+
+  <!-- Column 3: NEMU SDB -->
+  <rect x="716" y="74" width="316" height="366" rx="8" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.3"/>
+  <rect x="716" y="74" width="316" height="38" rx="8" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.2"/>
+  <text x="874" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#115E59">3. 模拟器内置 SDB（同进程直调）</text>
+
+  <rect x="736" y="130" width="276" height="52" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="874" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">SDB 命令循环（同进程）</text>
+  <text x="874" y="171" text-anchor="middle" font-size="12" fill="#475569">c / si / info r / x N / p EXPR / w EXPR</text>
+
+  <line x1="874" y1="184" x2="874" y2="218" stroke="#0F766E" stroke-width="1.6" marker-end="url(#arr-t)"/>
+  <text x="888" y="206" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#0F766E">直接 C 函数调用</text>
+
+  <rect x="736" y="226" width="276" height="52" rx="5" fill="#F0FDFA" stroke="#14B8A6" stroke-width="1"/>
+  <text x="874" y="247" text-anchor="middle" font-size="13" font-weight="700" fill="#115E59">模拟器执行循环（cpu_exec）</text>
+  <text x="874" y="267" text-anchor="middle" font-size="12" fill="#334155">每条指令后同步调用监视点钩子</text>
+
+  <line x1="874" y1="280" x2="874" y2="314" stroke="#0F766E" stroke-width="1.6" marker-end="url(#arr-t)"/>
+  <text x="888" y="302" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#0F766E">直接读写数组/结构</text>
+
+  <rect x="736" y="322" width="276" height="52" rx="5" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1"/>
+  <text x="874" y="343" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">模拟状态（cpu.pc/gpr[]/pmem[]）</text>
+  <text x="874" y="363" text-anchor="middle" font-size="12" fill="#475569">无 OS 边界、无 DWARF，可控性最高</text>
+
+  <text x="874" y="401" text-anchor="middle" font-size="12" fill="#475569">演进路径：挂接 RSP stub 即可对接 GDB</text>
+  <text x="874" y="422" text-anchor="middle" font-size="12" fill="#115E59">代表实验：wp_sim / mini_sdb_api</text>
+</svg>

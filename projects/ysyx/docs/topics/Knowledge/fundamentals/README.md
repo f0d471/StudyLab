@@ -73,5 +73,9 @@
 | 篇 | 主题 | 实验 | 被谁引用 | 状态 |
 | --- | --- | --- | --- | --- |
 | [00-GDB全景](07-程序调试与分析/00-GDB全景.md) | 断点/单步/监视点/栈帧/表达式/内存检查六命令族实测、`starti` 与动态链接器、`qemu gdbstub` 加 `gdb-multiarch` 的 RV32 远程调试、与 SDB 命令一一对照 | [labs](../labs/fundamentals/07-程序调试与分析/00-GDB全景/) | `04-C语言与程序语义/00, 01`；`05-编译链接与构建系统/00`；`06-指令集与计算机体系结构/00, 01`；教程 D/02 | 定稿 2026-12-10（check 31 PASS / mutate 6 OK） |
+| [01-调试控制机制：ptrace、断点与监视点](07-程序调试与分析/01-调试控制机制：ptrace、断点与监视点.md) | Linux `ptrace` 控制循环、`0xCC`/`ebreak`/`c.ebreak` 软件断点生命周期、硬件单步（`RFLAGS.TF`）与软件单步、x86 `DR0–DR7` 硬件监视点与 RISC-V Trigger、`PTRACE_SETREGS` 改写执行 | [labs](../labs/fundamentals/07-程序调试与分析/01-调试控制机制：ptrace、断点与监视点/) | `07-程序调试与分析/00, 03`；教程 D/02 第 03、05 章 | 定稿 2026-12-13（check 29 PASS / mutate 7 OK） |
+| [02-DWARF调试信息、栈展开与优化代码调试](07-程序调试与分析/02-DWARF调试信息、栈展开与优化代码调试.md) | `.debug_line`/`.debug_info`/`.debug_macro`、分离 `.debug` 与 `.gnu_debuglink`、无帧指针 `.eh_frame` CFI 栈展开、RV32 DWARF 寄存器编号、`-O2` 内联与 `<optimized out>` | [labs](../labs/fundamentals/07-程序调试与分析/02-DWARF调试信息、栈展开与优化代码调试/) | `07-程序调试与分析/00`；教程 D/02 第 03、04 章 | 定稿 2026-12-13（check 32 PASS / mutate 7 OK） |
+| [03-GDB远程串行协议与模拟器接入](07-程序调试与分析/03-GDB远程串行协议与模拟器接入.md) | RSP `$payload#xx` 帧格式/校验/转义、`qSupported` 与 `target.xml`、`qemu-riscv32 -g` 抓包（RV32 软件单步 `$Z0` + `$vCont;c`）、自研模拟器 gdbstub 与 RISC-V Debug Module 接入链路 | [labs](../labs/fundamentals/07-程序调试与分析/03-GDB远程串行协议与模拟器接入/) | `07-程序调试与分析/00, 01`；教程 D/02 第 06 章 | 定稿 2026-12-13（check 23 PASS / mutate 7 OK） |
+| [04-Sanitizer插桩与运行时检测原理](07-程序调试与分析/04-Sanitizer插桩与运行时检测原理.md) | ASan 8:1 影子内存与 7 种实测毒化码、红区与 Quarantine UAF、LSan 退出根集合扫描、UBSan `-fno-sanitize-recover=all`、结构体内越界与退化指针两类实测盲区 | [labs](../labs/fundamentals/07-程序调试与分析/04-Sanitizer插桩与运行时检测原理/) | `05-编译链接与构建系统/00`；教程 D/02 第 02 章 | 定稿 2026-12-13（check 28 PASS / mutate 7 OK） |
 
 地图型篇目（`03-数字系统验证/00`）的判据是引用核对（标准书签摘录、man 页、登记的外部链接），其余篇目的判据是沙箱实验，两者都出自[生产指南](../生产指南.md)。

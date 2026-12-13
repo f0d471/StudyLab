@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 460" width="1060" height="460" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#B45309"/>
+    </marker>
+  </defs>
+
+  <rect width="1060" height="460" fill="#FBFBF9"/>
+  <text x="32" y="34" font-size="18" font-weight="700" fill="#0F172A">监视点完整剖面：sb 小端单字节写入（0xdeadbeef → 0xdeadbe00）与停机时机</text>
+  <text x="32" y="55" font-size="12.5" fill="#475569">监视表达式 *0x80000010 在每条指令提交之后求值比对，因此停下时的 PC 永远指向下一条指令，且不得覆盖终止态 SIM_END</text>
+
+  <!-- Instruction Timeline (Top) -->
+  <rect x="32" y="72" width="996" height="112" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="48" y="96" font-size="13.5" font-weight="700" fill="#0F172A">1. 指令执行与监视点检查时序（wp_sim.c 实测）</text>
+
+  <rect x="48" y="110" width="268" height="58" rx="5" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.1"/>
+  <text x="182" y="132" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#1E293B">0x80000000: li t0, 0x80000000</text>
+  <text x="182" y="154" text-anchor="middle" font-size="12" fill="#475569">执行后检查：*0x80000010 未变</text>
+
+  <line x1="318" y1="139" x2="358" y2="139" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+  <rect x="366" y="110" width="308" height="58" rx="5" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="520" y="132" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#92400E">0x80000004: sb zero, 0x10(t0)</text>
+  <text x="520" y="154" text-anchor="middle" font-size="12" fill="#B45309">写 1 字节 0x00 后 PC→0x80000008，停机</text>
+
+  <line x1="676" y1="139" x2="716" y2="139" stroke="#B45309" stroke-width="1.6" marker-end="url(#arr-a)"/>
+
+  <rect x="724" y="110" width="288" height="58" rx="5" fill="#F0FDFA" stroke="#14B8A6" stroke-width="1.2"/>
+  <text x="868" y="132" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#115E59">0x80000008: ebreak</text>
+  <text x="868" y="154" text-anchor="middle" font-size="12" fill="#0F766E">置 state=SIM_END（不得被覆盖）</text>
+
+  <!-- Little-endian byte layout (Middle Left) -->
+  <rect x="32" y="198" width="584" height="240" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="48" y="222" font-size="13.5" font-weight="700" fill="#0F172A">2. 小端内存字节序：为何改写最低地址只影响最低字节</text>
+
+  <!-- Address labels -->
+  <text x="148" y="250" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#475569">+0 (0x10)</text>
+  <text x="240" y="250" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#475569">+1 (0x11)</text>
+  <text x="332" y="250" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#475569">+2 (0x12)</text>
+  <text x="424" y="250" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#475569">+3 (0x13)</text>
+
+  <!-- Before row -->
+  <text x="48" y="282" font-size="12.5" font-weight="600" fill="#334155">写入前</text>
+  <rect x="106" y="260" width="84" height="34" rx="4" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.1"/>
+  <text x="148" y="282" text-anchor="middle" font-size="14" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#1E3A8A">0xef</text>
+  <rect x="198" y="260" width="84" height="34" rx="4" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+  <text x="240" y="282" text-anchor="middle" font-size="14" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#334155">0xbe</text>
+  <rect x="290" y="260" width="84" height="34" rx="4" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+  <text x="332" y="282" text-anchor="middle" font-size="14" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#334155">0xad</text>
+  <rect x="382" y="260" width="84" height="34" rx="4" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+  <text x="424" y="282" text-anchor="middle" font-size="14" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#334155">0xde</text>
+  <text x="478" y="282" font-size="12.5" font-family="Consolas,'Courier New',monospace" fill="#475569">= 0xdeadbeef</text>
+
+  <!-- Arrow down on +0 -->
+  <line x1="148" y1="296" x2="148" y2="332" stroke="#B45309" stroke-width="2" marker-end="url(#arr-a)"/>
+  <text x="164" y="320" font-size="12" font-weight="600" fill="#B45309">sb zero, 0x10(t0) 仅覆盖 1 字节</text>
+
+  <!-- After row -->
+  <text x="48" y="362" font-size="12.5" font-weight="600" fill="#334155">写入后</text>
+  <rect x="106" y="340" width="84" height="34" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+  <text x="148" y="362" text-anchor="middle" font-size="14" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#92400E">0x00</text>
+  <rect x="198" y="340" width="84" height="34" rx="4" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+  <text x="240" y="362" text-anchor="middle" font-size="14" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#334155">0xbe</text>
+  <rect x="290" y="340" width="84" height="34" rx="4" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+  <text x="332" y="362" text-anchor="middle" font-size="14" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#334155">0xad</text>
+  <rect x="382" y="340" width="84" height="34" rx="4" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+  <text x="424" y="362" text-anchor="middle" font-size="14" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#334155">0xde</text>
+  <text x="478" y="362" font-size="12.5" font-family="Consolas,'Courier New',monospace" fill="#92400E">= 0xdeadbe00</text>
+
+  <text x="48" y="408" font-size="12" fill="#475569">按 32 位字重读：b[0] | (b[1]&lt;&lt;8) | (b[2]&lt;&lt;16) | (b[3]&lt;&lt;24)，仅最低字节由 ef 变为 00</text>
+
+  <!-- Right bottom: Guard & State Transition Box -->
+  <rect x="632" y="198" width="396" height="240" rx="8" fill="#FFFFFF" stroke="#14B8A6" stroke-width="1.2"/>
+  <rect x="632" y="198" width="7" height="240" rx="2" fill="#0F766E"/>
+  <text x="654" y="222" font-size="13.5" font-weight="700" fill="#0F766E">3. 三个必须守住的状态契约</text>
+
+  <text x="654" y="252" font-size="12.5" font-weight="700" fill="#0F172A">契约 A：停机 PC 指向下一条指令</text>
+  <text x="654" y="272" font-size="12" fill="#475569">sb 执行完并推进 PC 后才触发监视点，</text>
+  <text x="654" y="290" font-size="12" fill="#475569">停在 0x80000008；改写内存的是前一条指令。</text>
+
+  <text x="654" y="320" font-size="12.5" font-weight="700" fill="#0F172A">契约 B：禁止覆盖已终止状态</text>
+  <text x="654" y="339" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#115E59">if (cpu.state == SIM_RUNNING)</text>
+  <text x="654" y="357" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#115E59">  cpu.state = SIM_STOP;</text>
+  <text x="654" y="376" font-size="12" fill="#475569">防止 ebreak 置 SIM_END 后被改回 SIM_STOP。</text>
+
+  <text x="654" y="406" font-size="12.5" font-weight="700" fill="#0F172A">契约 C：每次触发立刻刷新旧值 last_val</text>
+  <text x="654" y="424" font-size="12" fill="#475569">否则继续执行下一条指令时会无限重复误报。</text>
+</svg>

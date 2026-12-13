@@ -12,8 +12,8 @@
 **读前须知**：
 
 - 读过本主题章 `06-指令集与计算机体系结构/00-RV32编程模型与指令编码`：RV32 寄存器、指令编码与 qemu 探针形态在那里，本章第 8 节的远程调试直接复用其工具链。
-- 读过 `D/02` 的 `03-调试器机制：监视点、断点与Sanitizer` 第 5 节：SDB 命令表（`si`/`info r`/`x N EXPR`/`p EXPR`）在那里，本章第 9 节给出与 GDB 的一一对照。
-- 读过 `D/02` 的 `01-状态机视角与模拟器骨架` 第 5.3 节：`SIGTRAP` 与宿主对 `ebreak` 的处置在那里；`int3` 的机制在 `D/02` 的 `03-调试器机制` 第 1 节。
+- 读过 `D/02-程序状态与调试器原理` 的 `06-从GDB到模拟器调试器` 第 1 节：SDB 命令表（`si`/`info r`/`x N EXPR`/`p EXPR`/`w EXPR`）在那里，本章第 9 节给出与 GDB 的一一对照。
+- 读过本学科专题 [01-调试控制机制：ptrace、断点与监视点](01-调试控制机制：ptrace、断点与监视点.md)、[02-DWARF调试信息、栈展开与优化代码调试](02-DWARF调试信息、栈展开与优化代码调试.md) 与 [03-GDB远程串行协议与模拟器接入](03-GDB远程串行协议与模拟器接入.md)：`ptrace`、`int3`/`ebreak`、硬件监视点、栈展开与 RSP 报文底层机制分别在那里展开。
 - 正式工程的 GDB 使用按学术诚信边界不在本章给出实现，本章给的是命令契约与实测。
 
 **这一篇在知识体系里的位置**：SDB 是 PA1 里的简易调试器，GDB 是工业界现成的全功能调试器。本篇把 GDB 的核心命令族（断点、监视点、单步、栈帧、表达式、内存检查、starti、远程调试）逐族实测，并与 SDB 命令一一对照，让"自己写的调试器"与"工业调试器"在同一张表上对齐。
@@ -67,7 +67,7 @@ accumulate (n=3) at dbg_target.c:16
 16	    for (i = 0; i < n && i < 4; i++) {
 ```
 
-两对 Old/New 是两次 `continue` 捕获的前两次变化（acc 0 加 2 到 2、再加 4 到 6）；探针循环共三次，继续运行还有第三次 6 到 12。GDB 这里用的是**硬件监视点**（处理器调试寄存器实现，`Hardware watchpoint` 字样标明）。与 NEMU 的软件每指令重求值机制不同，但"值变了就停"的契约完全一致，`D/02` 03 章第 4 节的对照讨论落在此处。
+两对 Old/New 是两次 `continue` 捕获的前两次变化（acc 0 加 2 到 2、再加 4 到 6）；探针循环共三次，继续运行还有第三次 6 到 12。GDB 这里用的是**硬件监视点**（处理器调试寄存器实现，`Hardware watchpoint` 字样标明）。与 NEMU 的软件每指令重求值机制不同，但"值变了就停"的契约完全一致，机制对照详见 `D/02` 第 05 章与本学科 `01-调试控制机制：ptrace、断点与监视点`。
 
 ## 4 栈帧
 
@@ -153,7 +153,7 @@ gdb-multiarch -q -batch -nx \
 | 寄存器 | `info r` | `info registers` / `p $pc` | GDB 可按名引用单个寄存器参与表达式 |
 | 内存 | `x N EXPR` | `x/Nxw EXPR` | 格式串支持格式字母与大小字母 |
 | 求值 | `p EXPR` | `print EXPR` | GDB 带求值历史 `$1/$2` 与类型查询 |
-| 断点 | 无（讲义未要求） | `break` + `info breakpoints` | GDB 断点走 `int3` 覆写（`D/02` 03 章第 1 节） |
+| 断点 | 无（讲义未要求） | `break` + `info breakpoints` | GDB 断点走 `int3` 覆写（详见 `D/02` 第 03 章与 `01-调试控制机制`） |
 | 监视点 | `w EXPR`（软件重求值） | `watch EXPR`（本实测为硬件监视点） | 机制不同、契约相同 |
 | 调用栈 | 无（PA1 未要求） | `bt` / `frame N` | GDB 依赖帧指针/调试信息 |
 | 远程 | 不适用（SDB 无远程形态） | `target remote` | SDB 在目标进程内部运行，GDB 可远程挂接 |
@@ -177,13 +177,13 @@ SDB 的每个命令在 GDB 里都有对应物，且 GDB 的能力面（断点、
 | --- | --- | --- |
 | 断点/运行/info breakpoints/info locals/print | 1 | 断点族实测（`build/breakpoints.log`） |
 | stepi/nexti 的 pc 推进 | 2 | 单步族实测（`build/stepi.log`） |
-| watch 的硬件监视点与 Old/New 成对输出 | 3 | 监视点族实测（`build/watch.log`）；机制对照归 `D/02` 03 章第 4 节 |
+| watch 的硬件监视点与 Old/New 成对输出 | 3 | 监视点族实测（`build/watch.log`）；机制对照归 `D/02` 第 05 章与 `01-调试控制机制` |
 | bt/frame/info args/info locals | 4 | 栈帧族实测（`build/frame.log`） |
 | print 求值历史与 ptype | 5 | 表达式族实测（`build/expr.log`：$1 = 14 / $2 = 4 / type = int (int)） |
 | x 命令族格式串 | 6 | 内存检查实测（`build/xmem.log`）；GDB 手册 Examining Memory 一节 |
 | starti 停在动态链接器 | 7 | starti 实测（`build/starti.log`）；动态链接器链归 `D/01` 02 章第 4 节 |
 | remote 协议/gdbstub/multiarch/detach | 8 | RV32 远程实测（`build/remote.log`）；qemu gdbstub 为 qemu 文档行为 |
-| SDB 命令表 | 9 | `D/02` 03 章第 5 节 |
+| SDB 命令表 | 9 | `D/02` 第 06 章第 1 节 |
 | li 展开两条 | 10 | `f06/00` 第 5 节实测 |
 | 非当前帧地址前缀（strip 后无函数名为 gdb 文档行为） | 10 | 本章带 `-g` 实测（`build/frame.log`，`#1` 帧地址与函数名并存） |
 

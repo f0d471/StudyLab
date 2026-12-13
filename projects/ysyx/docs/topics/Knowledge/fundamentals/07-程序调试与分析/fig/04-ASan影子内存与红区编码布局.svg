@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 455" width="1060" height="455" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="1060" height="455" fill="#FBFBF9"/>
+  <text x="32" y="34" font-size="18" font-weight="700" fill="#0F172A">AddressSanitizer 8:1 影子内存映射与实测红区毒化码</text>
+  <text x="32" y="55" font-size="12.5" fill="#475569">编译器在每次访存前插桩查影子字节：每 8 字节应用内存映射为 1 字节影子状态（x86-64 Linux 实测 scale=3, offset=0x7fff8000）</text>
+
+  <!-- Formula Banner -->
+  <rect x="28" y="70" width="1004" height="46" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="530" y="98" text-anchor="middle" font-size="14" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#1E3A8A">ShadowAddr = (AppAddr &gt;&gt; 3) + 0x7fff8000   |   0x00 = 8B全合法   0x01..0x07 = 前kB合法   ≥ 0x80 = 毒化红区</text>
+
+  <!-- Stack Frame Layout -->
+  <rect x="28" y="130" width="1004" height="126" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="46" y="153" font-size="13.5" font-weight="700" fill="#0F172A">栈帧布局实测（asan_shadow.c：两个相邻栈数组 first_arr[4]、second_arr[4]）</text>
+
+  <!-- App memory row -->
+  <text x="46" y="185" font-size="12" font-weight="600" fill="#475569">应用内存</text>
+  <rect x="116" y="166" width="160" height="32" rx="3" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.1"/>
+  <text x="196" y="187" text-anchor="middle" font-size="12" fill="#991B1B">栈左红区</text>
+
+  <rect x="282" y="166" width="176" height="32" rx="3" fill="#DCFCE7" stroke="#22C55E" stroke-width="1.1"/>
+  <text x="370" y="187" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#166534">first_arr[4] (16B)</text>
+
+  <rect x="464" y="166" width="150" height="32" rx="3" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.1"/>
+  <text x="539" y="187" text-anchor="middle" font-size="12" fill="#991B1B">栈中红区</text>
+
+  <rect x="620" y="166" width="184" height="32" rx="3" fill="#DCFCE7" stroke="#22C55E" stroke-width="1.1"/>
+  <text x="712" y="187" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#166534">second_arr[4] (16B)</text>
+
+  <rect x="810" y="166" width="204" height="32" rx="3" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.1"/>
+  <text x="912" y="187" text-anchor="middle" font-size="12" fill="#991B1B">栈右红区</text>
+
+  <!-- Shadow memory row -->
+  <text x="46" y="229" font-size="12" font-weight="600" fill="#475569">影子字节</text>
+  <rect x="116" y="210" width="160" height="30" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="1"/>
+  <text x="196" y="230" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#B91C1C">0xf1 ...</text>
+
+  <rect x="282" y="210" width="176" height="30" rx="3" fill="#F0FDF4" stroke="#16A34A" stroke-width="1"/>
+  <text x="370" y="230" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#15803D">0x00  0x00</text>
+
+  <rect x="464" y="210" width="150" height="30" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="1"/>
+  <text x="539" y="230" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#B91C1C">0xf2 ...</text>
+
+  <rect x="620" y="210" width="184" height="30" rx="3" fill="#F0FDF4" stroke="#16A34A" stroke-width="1"/>
+  <text x="712" y="230" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#15803D">0x00  0x00</text>
+
+  <rect x="810" y="210" width="204" height="30" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="1"/>
+  <text x="912" y="230" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Consolas,'Courier New',monospace" fill="#B91C1C">0xf3 ...</text>
+
+  <!-- Global & Heap & Quarantine -->
+  <rect x="28" y="270" width="492" height="164" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="46" y="294" font-size="13.5" font-weight="700" fill="#0F172A">全局区、堆区与释放隔离区（Quarantine）</text>
+
+  <rect x="46" y="308" width="206" height="30" rx="4" fill="#F0FDF4" stroke="#22C55E" stroke-width="1"/>
+  <text x="149" y="328" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#166534">global_arr → 0x00</text>
+  <rect x="260" y="308" width="242" height="30" rx="4" fill="#FEF2F2" stroke="#EF4444" stroke-width="1"/>
+  <text x="381" y="328" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#B91C1C">全局右红区 → 0xf9</text>
+
+  <rect x="46" y="346" width="206" height="30" rx="4" fill="#F0FDF4" stroke="#22C55E" stroke-width="1"/>
+  <text x="149" y="366" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#166534">malloc(16) → 0x00</text>
+  <rect x="260" y="346" width="242" height="30" rx="4" fill="#FEF2F2" stroke="#EF4444" stroke-width="1"/>
+  <text x="381" y="366" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#B91C1C">堆红区(left rz) → 0xfa</text>
+
+  <rect x="46" y="386" width="456" height="34" rx="4" fill="#FFFBEB" stroke="#D97706" stroke-width="1.1"/>
+  <text x="274" y="408" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#92400E">free(p) 后延迟复用（Quarantine）→ 标为 0xfd（抓 UAF）</text>
+
+  <!-- Right bottom: Blind spot box -->
+  <rect x="536" y="270" width="496" height="164" rx="8" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+  <rect x="536" y="270" width="7" height="164" rx="2" fill="#B45309"/>
+  <text x="556" y="294" font-size="13.5" font-weight="700" fill="#B45309">能力边界：结构体内越界为何漏报（盲区实测）</text>
+  <text x="556" y="318" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#1E293B">struct { int data[4]; int guard; } box; // 共 20B</text>
+
+  <rect x="556" y="332" width="184" height="30" rx="3" fill="#DCFCE7" stroke="#22C55E" stroke-width="1"/>
+  <text x="648" y="352" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#166534">data[0..3] (00 00)</text>
+  <rect x="742" y="332" width="128" height="30" rx="3" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+  <text x="806" y="352" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#92400E">guard (0x04)</text>
+  <rect x="874" y="332" width="142" height="30" rx="3" fill="#FEE2E2" stroke="#EF4444" stroke-width="1"/>
+  <text x="945" y="352" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#B91C1C">外侧红区 0xf2</text>
+
+  <text x="556" y="388" font-size="12" fill="#334155">为遵守 C 结构体 ABI 布局，ASan 不能在字段间插红区。</text>
+  <text x="556" y="410" font-size="12" fill="#475569">data[4] 读 guard 前 4B（0+4-1 &lt; 0x04），通过检查而漏报。</text>
+</svg>

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 460" width="1060" height="460" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#B45309"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0F766E"/>
+    </marker>
+  </defs>
+
+  <rect width="1060" height="460" fill="#FBFBF9"/>
+  <text x="32" y="34" font-size="18" font-weight="700" fill="#0F172A">Linux ptrace 调试控制通路：软件断点与硬件监视点</text>
+  <text x="32" y="55" font-size="12.5" fill="#475569">调试器进程通过内核 ptrace 系统调用跨越进程隔离边界，两种停机机制在内核信号汇合，但在 CPU 侧走完全不同的触发路径</text>
+
+  <!-- Three column headers -->
+  <rect x="32" y="74" width="248" height="38" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="156" y="98" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E3A8A">调试器进程（GDB / mini_tracer）</text>
+
+  <rect x="380" y="74" width="256" height="38" rx="6" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="508" y="98" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">Linux 内核（ptrace 与信号调度）</text>
+
+  <rect x="734" y="74" width="294" height="38" rx="6" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.2"/>
+  <text x="881" y="98" text-anchor="middle" font-size="13.5" font-weight="700" fill="#115E59">被调试进程与处理器（x86-64）</text>
+
+  <!-- Column lifelines -->
+  <line x1="156" y1="112" x2="156" y2="436" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4,4"/>
+  <line x1="508" y1="112" x2="508" y2="436" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4,4"/>
+  <line x1="881" y1="112" x2="881" y2="436" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4,4"/>
+
+  <!-- Lane 1: Software Breakpoint -->
+  <rect x="20" y="124" width="1020" height="156" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+  <rect x="20" y="124" width="8" height="156" rx="2" fill="#1D4ED8"/>
+  <text x="40" y="147" font-size="13.5" font-weight="700" fill="#1D4ED8">通路 A：软件断点（改写指令首字节 0xF3 → 0xCC）</text>
+
+  <line x1="164" y1="170" x2="498" y2="170" stroke="#1D4ED8" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <text x="331" y="164" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#1E3A8A">PEEKDATA / POKEDATA (0xCC)</text>
+  <line x1="518" y1="170" x2="764" y2="170" stroke="#1D4ED8" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <rect x="770" y="152" width="252" height="34" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+  <text x="896" y="174" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#92400E">add1: cc 0f 1e fa (原 f3)</text>
+
+  <line x1="770" y1="210" x2="518" y2="210" stroke="#B45309" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+  <text x="644" y="203" text-anchor="middle" font-size="12" fill="#92400E">执行 int3 → #BP 异常 → SIGTRAP</text>
+  <line x1="498" y1="210" x2="164" y2="210" stroke="#B45309" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+  <text x="331" y="203" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#92400E">waitpid() 唤醒: rip = bp + 1</text>
+
+  <line x1="164" y1="248" x2="498" y2="248" stroke="#1D4ED8" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <text x="331" y="241" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#1E3A8A">还原 0xF3 + SETREGS(rip=bp) + SINGLESTEP</text>
+  <line x1="518" y1="248" x2="764" y2="248" stroke="#1D4ED8" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <rect x="770" y="229" width="252" height="40" rx="4" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="896" y="246" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#1E3A8A">RFLAGS.TF=1 单步走过 endbr64</text>
+  <text x="896" y="263" text-anchor="middle" font-size="12" fill="#475569">rip 前进 4 字节（无损继续）</text>
+
+  <!-- Lane 2: Hardware Watchpoint -->
+  <rect x="20" y="294" width="1020" height="146" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+  <rect x="20" y="294" width="8" height="146" rx="2" fill="#0F766E"/>
+  <text x="40" y="317" font-size="13.5" font-weight="700" fill="#0F766E">通路 B：硬件监视点（配置调试寄存器 DR0/DR7，不修改任何指令字节）</text>
+
+  <line x1="164" y1="344" x2="498" y2="344" stroke="#0F766E" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <text x="331" y="337" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#115E59">POKEUSER(DR0=&amp;var, DR7=L0|W|4B)</text>
+  <line x1="518" y1="344" x2="764" y2="344" stroke="#0F766E" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+  <rect x="770" y="325" width="252" height="40" rx="4" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1"/>
+  <text x="896" y="342" text-anchor="middle" font-size="12" fill="#115E59">CPU 地址比较器实时比对访存</text>
+  <text x="896" y="359" text-anchor="middle" font-size="12" fill="#475569">x86-64 仅 4 槽（DR0–DR3）</text>
+
+  <line x1="770" y1="396" x2="518" y2="396" stroke="#B45309" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+  <text x="644" y="389" text-anchor="middle" font-size="12" fill="#92400E">写 0x20 命中 → #DB 异常 → SIGTRAP</text>
+  <line x1="498" y1="396" x2="164" y2="396" stroke="#B45309" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+  <text x="331" y="389" text-anchor="middle" font-size="12" font-family="Consolas,'Courier New',monospace" fill="#92400E">PEEKUSER(DR6) 确认 B0=1</text>
+  <text x="331" y="418" text-anchor="middle" font-size="12" fill="#475569">PEEKDATA 读取新值 0x20（指令已提交，近零开销）</text>
+</svg>

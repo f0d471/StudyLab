@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | **PA1 工程实现与专题文档均已定稿收口；`Knowledge` 资产线 D1、D2 首轮 12 篇定稿（主线教程 6 篇 + fundamentals 6 篇），2026-12-13 已启动全仓学科化改进 Wave 0**（参考工程 `fc97f94` 与正式工程 `e502583` 均已验收并升格为正式工程定稿；2026-12-13 已完成 `fundamentals` 7 大学科重组与 `coverage.md` 原始资料覆盖审查建账，后续按 Wave 1 增强 D1、Wave 2 重构 D2 为 6 篇） |
+| 状态 | **PA1 工程实现与专题文档均已定稿收口；`Knowledge` 资产线 Wave 0（7 大学科重组与覆盖审查）、Wave 1（D1 四篇定稿）、Wave 2（D2 重构为 6 篇 + `07-程序调试与分析` 补齐 4 篇核心专题）均已完工定稿**（参考工程 `fc97f94` 与正式工程 `e502583` 均已验收并升格为正式工程定稿） |
 | 建立 | 2026-11-30（精读 2607 讲义 `D1`、`D2` 及中文 `ics-pa/1.1~1.7` 全文，勘察 `nemu/` 初始骨架后定稿） |
 | 总路线 | [学习与项目路线.md](学习与项目路线.md) |
 | 目标 ISA | `riscv32`（`CONFIG_ISA="riscv32"`，`CONFIG_MBASE=0x80000000`） |
@@ -30,9 +30,12 @@
 | `D/01-从C到二进制/02-汇编链接与程序真起点.md` | `.s`、`.o` 与最终 ELF 的反汇编差在哪（重定位前后的地址）；程序为什么不是从 `main` 开始也不是在 `main` 返回时结束 | 2607 `D1` 中段（汇编、链接、执行） | `.o` 与可执行文件 `objdump -d` 逐行比对、GDB `starti` 与 `strace` 追踪 `_start -> main -> exit_group` |
 | `D/01-从C到二进制/03-C语言抽象机与未定义行为.md` | 编译器为什么可以改变写下的程序；未指定、实现定义、区域特定与未定义行为（UB）如何严格区分；序列点与可观测行为契约 | 2607 `D1` 后段（C 标准与四类行为） | 参数求值顺序（未指定）、`<limits.h>` 宽度（实现定义）、有符号溢出被编译器优化消除（UB）对照实验 |
 | `D/01-从C到二进制/04-跨编译单元协作与ABI契约.md` | 分别编译的目标文件为什么能协作；ILP32/LP64 数据模型、对齐、浮点 ABI 与 `e_flags` 冲突检查；同一份源码到 x86-64 / RV32I / RV32IM 的软硬件分工 | 2607 `D1` 末尾 ABI + 衔接 `D3` | 三平台 `struct mix` 布局、软硬浮点与 `ld -r` 拒链、`isa_compare.c` 在 x86-64 / RV32I（`__mulsi3`） / RV32IM（`mul`）的汇编对照 |
-| `D/02-简易调试器/01-状态机视角与模拟器骨架.md` | 为什么说计算机和程序都是状态机 $(PC, R, M)$；Kconfig 如何用粘贴宏实现零 `#ifdef` 条件编译；客户机内存映射与宿主/客户两套停机机制差在哪 | `ics-pa` `1.1 ~ 1.3` | 最小三元组状态机推演、C 预处理器二阶宏展开（`MUXDEF` 同构最小示例）独立实验 |
-| `D/02-简易调试器/02-词法正则与递归下降求值原理.md` | 一串字符怎样经 POSIX 正则切分成 Token；括号合法性有哪些边界陷阱；递归下降如何按优先级与结合性找主运算符；单目与双目同符号怎样消歧；怎样用随机生成做差分自检 | `ics-pa` `1.5`、`1.6` 前半 | **学术诚信隔离**：在 `labs/` 用独立小语法（如位运算布尔计算器或逆波兰对照器）演示 `regcomp`、括号判别与随机 Oracle 测试，不写 NEMU `expr.c` 作业算符集 |
-| `D/02-简易调试器/03-调试器机制：监视点、断点与Sanitizer.md` | 静态对象池双链表怎样管理资源；解释器监视点与原生调试器（GDB `ptrace` + `int3`/`ebreak` 覆写 + 硬件触发器）本质区别在哪；为什么 `int3` 必须是 1 字节；ASan/UBSan 怎样在编译期插桩抓越界 | `ics-pa` `1.4`、`1.6` 后半、`1.7` | GDB 观测 `int3` 断点覆写与非首字节断点行为实验、ASan/UBSan 捕获越界与内存泄漏实验 |
+| `D/02-程序状态与调试器原理/01-程序运行时究竟有什么.md` | 程序状态 `(PC, R, M)`、Linux 进程虚存与模拟器物理内存映射、`ebreak` 停机、`cpu_exec(-1)` 与零 `#ifdef` 配置宏 | `ics-pa` `1.1 ~ 1.3` | 最小 TRM 状态机、`/proc/self/maps` 对照、`pmem` 映射、Kconfig 粘贴宏最小示例 |
+| `D/02-程序状态与调试器原理/02-用GDB追踪一次真实错误.md` | 贯穿越界程序 `buggy_sum.c` 为何有时对有时错；GDB 断点/栈帧/内存排查流程；Fault–Error–Failure 模型与 ASan/UBSan 对照 | `ics-pa` `1.4` | `buggy_sum.c`、`fef_chain.c`、GDB 批处理追踪与 ASan/UBSan 对照 |
+| `D/02-程序状态与调试器原理/03-调试器怎样控制程序.md` | GDB `ptrace` + 单字节 `int3` 覆写 vs SDB 同进程直调；指令边界与中字节断点；`-O2` 对调试的影响 | `ics-pa` `1.6`（断点思考题） | `bp_target.c` 自读实证、50 行 `mini_ctrl.c`（`ptrace`）、`opt_step.c` |
+| `D/02-程序状态与调试器原理/04-调试器怎样理解表达式.md` | GDB DWARF 符号求值 `a[i]` vs SDB 表达式求值；POSIX 正则、括号三态、主运算符递归下降、单双目消歧与 5,000 例三方随机差分 | `ics-pa` `1.5`、`1.6` 前半 | **学术诚信隔离**：独立位运算小语法演示正则、括号与三方随机差分，不写 NEMU `expr.c` 作业代码 |
+| `D/02-程序状态与调试器原理/05-监视点与状态变化.md` | `w *0x80000010` + `sb` 小端写入（`0xdeadbeef → 0xdeadbe00`）、停机 PC 与 `SIM_END` 保护、软件重求值代价与 GDB 硬件监视点对照 | `ics-pa` `1.6` 后半 | `wp_sim.c` 教学模拟器监视点剖面、`watch_cost.c` 开销基准与 GDB `watch` 对照 |
+| `D/02-程序状态与调试器原理/06-从GDB到模拟器调试器.md` | 原生 GDB、远程 GDB（RSP）与内置 SDB 三架构对照；模拟器调试原语接口；RV32 远程抓包与调试器正确性四层验证法 | `ics-pa` `1.4 ~ 1.7` 总结 | `mini_sdb_api.c` 调试原语、`qemu-riscv32 -g` + `gdb-multiarch` RSP 远程调试 |
 
 ### 2.2 基础与全景知识库（`fundamentals/` 新增主题章）
 
@@ -43,7 +46,7 @@
 | `04-C语言与程序语义/` | `00-整数类型、转换规则与不确定行为全目录.md`<br>`01-C库函数解析.md`（覆盖审查见 `coverage.md`） | ISO/IEC 9899 草案 N1256 / N1570 / N3220、glibc 与 readline 手册、Linux man-pages |
 | `05-编译链接与构建系统/` | `00-GCC与Binutils选项及Sanitizer全景.md`（GNU Make 与 Kconfig 接续 D3 开篇；覆盖审查见 `coverage.md`） | GCC 15.2 Manual、GNU Binutils Manual、glibc 与 Linux `binfmt_elf.c` |
 | `06-指令集与计算机体系结构/` | `00-RV32编程模型与指令编码.md`<br>`01-调用约定与psABI.md`（RV32I/M 语义与执行环境接续 D3 扩充；覆盖审查见 `coverage.md`） | `docs/sources/riscv/riscv-spec.pdf`、`docs/sources/riscv/riscv-abi.pdf` |
-| `07-程序调试与分析/` | `00-GDB全景.md`（Wave 2 按 `coverage.md` 扩充 DWARF、ptrace/断点、栈展开与 RSP、Sanitizer 机制专题） | `docs/sources/gdb/gdb.pdf`（GDB 18.1）与 `refcard.pdf`，以沙箱 GDB 17.1 实测为准 |
+| `07-程序调试与分析/` | `00-GDB全景.md`<br>`01-调试控制机制：ptrace、断点与监视点.md`<br>`02-DWARF调试信息、栈展开与优化代码调试.md`<br>`03-GDB远程串行协议与模拟器接入.md`<br>`04-Sanitizer插桩与运行时检测原理.md`（覆盖审查见 `coverage.md`） | `docs/sources/gdb/gdb.pdf`（GDB 18.1）、`refcard.pdf`、GCC 15.2 Instrumentation Options、`riscv-abi.pdf` Ch.10–11，以沙箱实测为准 |
 
 暂缓登记：GNU Make 与 Kconfig 全景（2026-12-09 用户定为推迟，待 D3 起 NEMU/AM 构建体系展开时再开篇）；E4 旧配图重画不在本阶段范围。
 
