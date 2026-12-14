@@ -6,36 +6,9 @@
 
 本项目采用「参考模拟器软件模型（NEMU）↔ 硬件微架构实现（NPC + ysyxSoC）」双层同构演进架构，上承 Abstract Machine（AM）裸机运行时与操作系统负载，下接指令级/访存级差分验证（DiffTest）与追踪基础设施（Trace）。
 
-```mermaid
-flowchart TB
-    subgraph SW["上层软件与运行时"]
-        Apps["测试集 / 基准程序 / 应用 / RT-Thread"]
-        AM["Abstract Machine (AM) 裸机运行时 + klib<br/>trm / ioe / cte / vme / mpe"]
-        Apps --> AM
-    end
+![测试镜像、NEMU 与规划中的 NPC 和差分接口](fig/01-system.svg)
 
-    ISA["RISC-V ISA 与软硬件接口契约<br/>RV32IM / RV32E + 特权级 CSR + MMIO 地址空间"]
-    AM --> ISA
-
-    subgraph Dual["软硬双层对偶实现"]
-        NEMU["软件参考模型：NEMU (C)<br/>指令状态机 / 设备模型 / cachesim / branchsim"]
-        NPC["硬件微架构：NPC (Chisel -> Verilog)<br/>IFU / IDU / EXU / LSU / WBU + ICache + BPU"]
-        SoC["片上系统：ysyxSoC<br/>AXI4 Xbar / MROM / Flash(SPI-XIP) / PSRAM / SDRAM / UART / GPIO / VGA"]
-        NPC <-->|"AXI4-Lite / AXI4"| SoC
-    end
-
-    ISA --> NEMU
-    ISA --> NPC
-
-    subgraph Infra["协同调试与验证基建"]
-        SDB["简易调试器 sdb<br/>单步 / 表达式求值 / 监视点"]
-        Trace["多维追踪 Trace<br/>itrace / mtrace / ftrace / dtrace / etrace"]
-        Diff["动态差分测试 DiffTest<br/>DUT(NPC) vs REF(libnemu.so)"]
-    end
-
-    NEMU <--> Infra
-    NPC <--> Infra
-```
+图中硬件和差分接口为演进目标。当前已能生成 RV32 测试镜像，执行边界见 [D3 立项单](Todo/D3-RISC-V指令集与NEMU执行.md)。
 
 ## 2. 子系统分域与代码地图
 
@@ -44,7 +17,7 @@ flowchart TB
 | 子系统域 | 工程源码落点 | 核心职责 | 专题目录 |
 | --- | --- | --- | --- |
 | `01-sim-infra` | `nemu/src/monitor/`、`nemu/src/utils/`、`npc/csrc/` | 调试器 `sdb`、词法与递归下降表达式求值、监视点、`itrace/mtrace/ftrace/dtrace/etrace`、Verilator+Chisel 仿真桥、动态库 DiffTest 框架 | `Designs/01-sim-infra/` |
-| `02-isa-and-runtime` | `nemu/src/isa/riscv32/`、`abstract-machine/`、`rt-thread-am/` | RISC-V 指令集参考状态机、`klib` 基础库、AM 各抽象层（TRM/IOE/CTE）、ELF 加载与 Bootloader、RT-Thread 移植适配 | `Designs/02-isa-and-runtime/` |
+| `02-isa-and-runtime` | `nemu/src/isa/riscv32/`、`abstract-machine/`、`am-kernels/tests/cpu-tests/`、`rt-thread-am/` | RISC-V 指令集参考状态机、`klib` 基础库、AM 各抽象层（TRM/IOE/CTE）、ELF 加载与 Bootloader、RT-Thread 移植适配 | `Designs/02-isa-and-runtime/` |
 | `03-core-pipeline` | `npc/` 处理器核源码 | 单周期/多周期数据通路、CSR 与精确异常、五级流水线切分、数据冒险转发与阻塞、控制冒险冲刷与分支预测、硬件乘除法器 | `Designs/03-core-pipeline/` |
 | `04-bus-and-soc` | `npc/` 总线接口、`ysyxSoC/` | SimpleBus 到 AXI4-Lite/AXI4 协议实现、多主设备仲裁器、ysyxSoC 集成、SPI Flash/XIP、QPI PSRAM、SDRAM 控制器与 MMIO 外设 | `Designs/04-bus-and-soc/` |
 | `05-memory-hierarchy` | `npc/` 缓存模块、探索模型工具 | 性能计数器架构、`cachesim` 设计空间探索、指令缓存 `icache`、形式化验证、AXI 突发传输（Burst）、缓存一致性 `fence.i` | `Designs/05-memory-hierarchy/` |

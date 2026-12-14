@@ -1,76 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 390" width="920" height="390" font-family="Consolas, 'Microsoft YaHei', sans-serif">
-  <rect width="920" height="390" fill="#ffffff"/>
-
-  <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
-    </marker>
-    <marker id="arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
-    </marker>
-  </defs>
-
-  <text x="24" y="30" font-size="16" font-weight="bold" fill="#0f172a">SDB 表达式求值流水线与批量随机差分验证 (Differential Fuzzing)</text>
-
-  <!-- Top Row: NEMU Expression Evaluator Pipeline -->
-  <rect x="24" y="50" width="872" height="162" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
-  <text x="38" y="73" font-size="13" font-weight="bold" fill="#0f172a">NEMU 求值管道 (DUT: src/monitor/sdb/expr.c)</text>
-
-  <rect x="38" y="88" width="190" height="108" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.3"/>
-  <text x="48" y="108" font-size="12" font-weight="bold" fill="#0c4a6e">Stage 1: make_token()</text>
-  <text x="48" y="127" font-size="11" fill="#334155">POSIX ERE 顺序匹配:</text>
-  <text x="48" y="144" font-size="10" fill="#475569">0[xX].. 优先于十进制 [0-9]+</text>
-  <text x="48" y="160" font-size="10" fill="#475569">== / != / &amp;&amp; 双字符算符</text>
-  <text x="48" y="176" font-size="10" fill="#475569">容量保护: tokens[65536]</text>
-
-  <rect x="256" y="88" width="200" height="108" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.3"/>
-  <text x="266" y="108" font-size="12" font-weight="bold" fill="#0c4a6e">Stage 2: 单双目上下文消歧</text>
-  <text x="266" y="127" font-size="11" fill="#334155">扫描 i = 0 .. nr_token-1:</text>
-  <text x="266" y="144" font-size="10" fill="#475569">若 i==0 或 prev 非值终结符</text>
-  <text x="266" y="160" font-size="10" fill="#475569">(非 DEC / HEX / REG / ')')</text>
-  <text x="266" y="178" font-size="10" fill="#b91c1c">'*' -&gt; TK_DEREF | '-' -&gt; TK_NEG</text>
-
-  <rect x="484" y="88" width="212" height="108" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.3"/>
-  <text x="494" y="108" font-size="12" font-weight="bold" fill="#0c4a6e">Stage 3: 主算符定位</text>
-  <text x="494" y="127" font-size="11" fill="#334155">check_parentheses 过滤假包围</text>
-  <text x="494" y="144" font-size="10" fill="#475569">优先级: &amp;&amp;(1) &lt; ==,!=(2) &lt; +,-(3)</text>
-  <text x="494" y="160" font-size="10" fill="#475569">        &lt; *,/(4) &lt; NEG,DEREF(5)</text>
-  <text x="494" y="178" font-size="10" fill="#0369a1">双目左结合取最右 | 单目右结合取最左</text>
-
-  <rect x="724" y="88" width="156" height="108" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.3"/>
-  <text x="734" y="108" font-size="12" font-weight="bold" fill="#0c4a6e">Stage 4: 递归求值</text>
-  <text x="734" y="127" font-size="10" fill="#334155">- uint32_t 模 2^32 算术</text>
-  <text x="734" y="144" font-size="10" fill="#b91c1c">- lhs==0 短路跳过 &amp;&amp; 右支</text>
-  <text x="734" y="161" font-size="10" fill="#334155">- 除零拦截 (*success=false)</text>
-  <text x="734" y="178" font-size="10" fill="#334155">- DEREF 物理地址边界检查</text>
-
-  <line x1="228" y1="142" x2="256" y2="142" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
-  <line x1="456" y1="142" x2="484" y2="142" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
-  <line x1="696" y1="142" x2="724" y2="142" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
-
-  <!-- Bottom Row: Differential Fuzzing Oracle -->
-  <rect x="24" y="232" width="872" height="136" rx="4" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
-  <text x="38" y="255" font-size="13" font-weight="bold" fill="#14532d">随机差分验证闭环 (Oracle: tools/gen-expr + GCC Native Execution)</text>
-
-  <rect x="38" y="270" width="246" height="82" rx="3" fill="#ffffff" stroke="#16a34a" stroke-width="1.2"/>
-  <text x="50" y="290" font-size="11.5" font-weight="bold" fill="#14532d">1. 双缓冲生成 gen_rand_expr_rec</text>
-  <text x="50" y="309" font-size="10" fill="#334155">- buf(NEMU纯数字) / c_buf(GCC带u后缀)</text>
-  <text x="50" y="325" font-size="10" fill="#334155">- 深度 &lt;= 8 且 buf_len &lt;= 1000 限长</text>
-  <text x="50" y="341" font-size="10" fill="#334155">- 随机注入空白符与括号检验词法解析</text>
-
-  <rect x="314" y="270" width="286" height="82" rx="3" fill="#ffffff" stroke="#16a34a" stroke-width="1.2"/>
-  <text x="326" y="290" font-size="11.5" font-weight="bold" fill="#14532d">2. 宿主 GCC 编译执行过滤除零</text>
-  <text x="326" y="309" font-size="10" fill="#334155">- 写入 /tmp/.code.c 拼装 unsigned 求值程序</text>
-  <text x="326" y="325" font-size="10" fill="#334155">- gcc -Werror=div-by-zero 拒编译期除零</text>
-  <text x="326" y="341" font-size="10" fill="#334155">- popen 检查 pclose!=0 筛除运行期 SIGFPE</text>
-
-  <rect x="630" y="270" width="250" height="82" rx="3" fill="#ffffff" stroke="#15803d" stroke-width="1.4"/>
-  <text x="642" y="290" font-size="11.5" font-weight="bold" fill="#14532d">3. 逐行差分对账 (PA1 实测)</text>
-  <text x="642" y="309" font-size="10.5" fill="#334155">随机表达式灌入 NEMU p 命令对拍</text>
-  <text x="642" y="327" font-size="10.5" fill="#15803d" font-weight="bold">正式仓 100/100 PASS (0 误差)</text>
-  <text x="642" y="343" font-size="10" fill="#64748b">参考仓扩至 10,000/10,000 PASS 验证一致</text>
-
-  <line x1="284" y1="311" x2="314" y2="311" stroke="#15803d" stroke-width="1.5" marker-end="url(#arr-ok)"/>
-  <line x1="600" y1="311" x2="630" y2="311" stroke="#15803d" stroke-width="1.5" marker-end="url(#arr-ok)"/>
-  <line x1="802" y1="196" x2="802" y2="270" stroke="#15803d" stroke-width="1.5" marker-end="url(#arr-ok)"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="604" viewBox="0 0 900 604" role="img">
+<title>从表达式到求值结果</title>
+<desc>expr.c    /    按 token 区间递归，图中展示调用关系</desc>
+<defs>
+<marker id="tip" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3">
+<path d="M0 0L6 3L0 6Z" fill="#61778a"/>
+</marker>
+</defs>
+<rect width="900" height="100%" fill="#fafaf9"/>
+<rect x="26" y="22" width="42" height="32" rx="8" fill="#e5f4ef" stroke="#13695f" stroke-opacity=".26"/>
+<text x="47" y="44" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="16" fill="#13695f" text-anchor="middle" font-weight="650">03</text>
+<text x="82" y="44" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="18" fill="#203449" text-anchor="start" font-weight="650">从表达式到求值结果</text>
+<text x="873" y="43" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="end" font-weight="400">expr.c    /    按 token 区间递归，图中展示调用关系</text>
+<path d="M26 70H874" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" />
+<rect x="26" y="92" width="238" height="64" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
+<text x="145" y="118" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#365e87" text-anchor="middle" font-weight="650">输入    p 2 + 3 * 4</text>
+<text x="145" y="140" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="middle" font-weight="400">命令处理器传入表达式</text>
+<path d="M264 124H313" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="313" y="92" width="561" height="64" rx="8" fill="#ffffff" stroke="#203449" stroke-opacity=".26"/>
+<text x="332" y="129" font-family="Consolas,Microsoft YaHei, sans-serif" font-size="14" fill="#365e87" text-anchor="start" font-weight="650">make_token()</text>
+<rect x="466" y="104" width="64" height="40" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
+<text x="498" y="130" font-family="Consolas,Microsoft YaHei, sans-serif" font-size="18" fill="#203449" text-anchor="middle" font-weight="650">2</text>
+<rect x="545" y="104" width="64" height="40" rx="8" fill="#fff2dd" stroke="#945516" stroke-opacity=".26"/>
+<text x="577" y="130" font-family="Consolas,Microsoft YaHei, sans-serif" font-size="18" fill="#203449" text-anchor="middle" font-weight="650">+</text>
+<rect x="624" y="104" width="64" height="40" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
+<text x="656" y="130" font-family="Consolas,Microsoft YaHei, sans-serif" font-size="18" fill="#203449" text-anchor="middle" font-weight="650">3</text>
+<rect x="703" y="104" width="64" height="40" rx="8" fill="#fff2dd" stroke="#945516" stroke-opacity=".26"/>
+<text x="735" y="130" font-family="Consolas,Microsoft YaHei, sans-serif" font-size="18" fill="#203449" text-anchor="middle" font-weight="650">*</text>
+<rect x="782" y="104" width="64" height="40" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
+<text x="814" y="130" font-family="Consolas,Microsoft YaHei, sans-serif" font-size="18" fill="#203449" text-anchor="middle" font-weight="650">4</text>
+<text x="26" y="193" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#365e87" text-anchor="start" font-weight="650">01    决定运算顺序</text>
+<text x="501" y="193" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#365e87" text-anchor="start" font-weight="650">02    判断运算符的含义</text>
+<path d="M465 180V416" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" />
+<path d="M218 253L105 295" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M246 253L337 295" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M337 333L259 372" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M337 333L402 372" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="177" y="215" width="108" height="38" rx="8" fill="#e5f4ef" stroke="#13695f" stroke-opacity=".26"/>
+<text x="231" y="239" font-family="Consolas,Microsoft YaHei, sans-serif" font-size="15" fill="#13695f" text-anchor="middle" font-weight="650">+  = 14</text>
+<rect x="51" y="295" width="108" height="38" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
+<text x="105" y="319" font-family="Consolas,Microsoft YaHei, sans-serif" font-size="15" fill="#365e87" text-anchor="middle" font-weight="650">2</text>
+<rect x="283" y="295" width="108" height="38" rx="8" fill="#fff2dd" stroke="#945516" stroke-opacity=".26"/>
+<text x="337" y="319" font-family="Consolas,Microsoft YaHei, sans-serif" font-size="15" fill="#945516" text-anchor="middle" font-weight="650">*  = 12</text>
+<rect x="205" y="372" width="108" height="38" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
+<text x="259" y="396" font-family="Consolas,Microsoft YaHei, sans-serif" font-size="15" fill="#365e87" text-anchor="middle" font-weight="650">3</text>
+<rect x="348" y="372" width="108" height="38" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
+<text x="402" y="396" font-family="Consolas,Microsoft YaHei, sans-serif" font-size="15" fill="#365e87" text-anchor="middle" font-weight="650">4</text>
+<rect x="501" y="215" width="373" height="64" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
+<text x="687.5" y="241" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#365e87" text-anchor="middle" font-weight="650">3 * 4    乘法</text>
+<text x="687.5" y="263" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="middle" font-weight="400">左侧是一个数，* 连接两个操作数。</text>
+<rect x="501" y="293" width="373" height="64" rx="8" fill="#e5f4ef" stroke="#13695f" stroke-opacity=".26"/>
+<text x="687.5" y="319" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#13695f" text-anchor="middle" font-weight="650">*0x80000010    解引用</text>
+<text x="687.5" y="341" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="middle" font-weight="400">位于开头，检查地址后读取 4 字节。</text>
+<text x="501" y="390" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="14" fill="#506476" text-anchor="start" font-weight="400">同样的规则把减号区分为减法和取负。</text>
+<path d="M26 441H874" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" />
+<text x="26" y="474" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#365e87" text-anchor="start" font-weight="650">03    随机算术表达式对拍</text>
+<rect x="26" y="501" width="200" height="64" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
+<text x="126" y="527" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#365e87" text-anchor="middle" font-weight="650">gen-expr</text>
+<text x="126" y="549" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="middle" font-weight="400">生成同一组输入</text>
+<path d="M226 533H256V505H299" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M256 533V561H299" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="299" y="485" width="288" height="40" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
+<text x="443" y="511" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="14" fill="#203449" text-anchor="middle" font-weight="400">宿主 C 编译执行    →    期望值</text>
+<rect x="299" y="541" width="288" height="40" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
+<text x="443" y="567" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="14" fill="#203449" text-anchor="middle" font-weight="400">NEMU 表达式求值    →    实际值</text>
+<path d="M587 505H630V533H671" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M587 561H630V533" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" />
+<rect x="671" y="501" width="203" height="64" rx="8" fill="#e5f4ef" stroke="#13695f" stroke-opacity=".26"/>
+<text x="772.5" y="527" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#13695f" text-anchor="middle" font-weight="650">逐项比较</text>
+<text x="772.5" y="549" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="middle" font-weight="400">PA1 记录    100 / 100</text>
 </svg>

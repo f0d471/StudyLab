@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620" role="img">
+<title>同一段程序，两个执行目标</title>
+<desc>系统演进图    /    实线为软件路径，虚线为规划接口</desc>
+<defs>
+<marker id="tip" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3">
+<path d="M0 0L6 3L0 6Z" fill="#61778a"/>
+</marker>
+</defs>
+<rect width="900" height="100%" fill="#fafaf9"/>
+<rect x="26" y="22" width="42" height="32" rx="8" fill="#e5f4ef" stroke="#13695f" stroke-opacity=".26"/>
+<text x="47" y="44" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="16" fill="#13695f" text-anchor="middle" font-weight="650">01</text>
+<text x="82" y="44" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="18" fill="#203449" text-anchor="start" font-weight="650">同一段程序，两个执行目标</text>
+<text x="873" y="43" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="end" font-weight="400">系统演进图    /    实线为软件路径，虚线为规划接口</text>
+<path d="M26 70H874" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" />
+<rect x="26" y="92" width="258" height="64" rx="8" fill="#e5f4ef" stroke="#13695f" stroke-opacity=".26"/>
+<text x="155" y="118" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#13695f" text-anchor="middle" font-weight="650">cpu-tests</text>
+<text x="155" y="140" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="middle" font-weight="400">36 个测试源文件</text>
+<rect x="320" y="92" width="260" height="64" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
+<text x="450" y="118" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#365e87" text-anchor="middle" font-weight="650">Abstract Machine</text>
+<text x="450" y="140" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="middle" font-weight="400">启动代码、运行时与 klib</text>
+<rect x="616" y="92" width="258" height="64" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
+<text x="745" y="118" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#365e87" text-anchor="middle" font-weight="650">RISC-V 程序镜像</text>
+<text x="745" y="140" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="middle" font-weight="400">按平台选择 ISA 与 ABI</text>
+<path d="M284 124H320" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M580 124H616" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M745 156V185" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="26" y="185" width="848" height="52" rx="8" fill="#ffffff" stroke="#203449" stroke-opacity=".26"/>
+<text x="450" y="217" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#203449" text-anchor="middle" font-weight="650">体系结构接口      PC    /    通用寄存器    /    指令语义    /    内存与设备地址</text>
+<path d="M222 237V275" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M676 237V275" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)" stroke-dasharray="5 5"/>
+<rect x="26" y="275" width="392" height="64" rx="8" fill="#e5f4ef" stroke="#13695f" stroke-opacity=".26"/>
+<text x="222" y="301" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#13695f" text-anchor="middle" font-weight="650">NEMU    软件模型</text>
+<text x="222" y="323" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="middle" font-weight="400">现有 4 条指令    →    D3 目标 RV32IM</text>
+<rect x="482" y="275" width="392" height="64" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
+<text x="678" y="301" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#365e87" text-anchor="middle" font-weight="650">NPC    硬件处理器  ·  规划</text>
+<text x="678" y="323" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="middle" font-weight="400">RV32E 起步    /    取指、译码、执行、访存与写回</text>
+<path d="M222 339V374" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M678 339V374" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)" stroke-dasharray="5 5"/>
+<rect x="26" y="374" width="392" height="64" rx="8" fill="#e5f4ef" stroke="#13695f" stroke-opacity=".26"/>
+<text x="222" y="400" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#13695f" text-anchor="middle" font-weight="650">SDB    已接入</text>
+<text x="222" y="422" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="middle" font-weight="400">单步、寄存器、内存、表达式与监视点</text>
+<rect x="482" y="374" width="392" height="64" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
+<text x="678" y="400" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#365e87" text-anchor="middle" font-weight="650">ysyxSoC    AXI 总线  ·  规划</text>
+<text x="678" y="422" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="middle" font-weight="400">MROM、Flash、PSRAM、SDRAM 与外设</text>
+<path d="M418 307H439V478H298V498" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)" stroke-dasharray="5 5"/>
+<path d="M482 307H461V478H602V498" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)" stroke-dasharray="5 5"/>
+<rect x="26" y="498" width="848" height="96" rx="8" fill="#fff2dd" stroke="#945516" stroke-opacity=".26"/>
+<text x="450" y="526" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="16" fill="#945516" text-anchor="middle" font-weight="650">Trace 与 DiffTest    /    规划</text>
+<text x="450" y="552" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="14" fill="#203449" text-anchor="middle" font-weight="400">在共同支持的 ISA 和运行环境下，逐条比对提交后的 PC 与寄存器状态。</text>
+<text x="450" y="576" font-family="Consolas,Microsoft YaHei, sans-serif" font-size="14" fill="#506476" text-anchor="middle" font-weight="400">REF   libnemu.so                              DUT   NPC</text>
+</svg>
