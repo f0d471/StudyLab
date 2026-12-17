@@ -62,6 +62,7 @@ __pycache__/
 /projects/ysyx-ref/*
 !/projects/ysyx-ref/project.json
 !/projects/ysyx-ref/README.md
+!/projects/ysyx-ref/ysyx-workbench-ref/
 
 $RECYCLE.BIN/
 System Volume Information/

@@ -1,6 +1,6 @@
 # ysyx-ref：讲义任务线的参考工程
 
-本目录是沙箱项目 ysyx-ref，存放讲义任务线使用的参考工程 ysyx-workbench-ref。参考工程由 AI 按讲义要求直接搭建。它和 `projects/ysyx` 里的正式工程是两份独立的仓库：正式工程由用户亲手实现，本项目不向它写入任何内容。约定见[学习与项目路线](../ysyx/docs/topics/Engineering/Todo/学习与项目路线.md) 的「讲义任务线」一节；E4 任务清单见 [E4-仿真与验证](../ysyx/docs/topics/Engineering/Todo/E4-仿真与验证.md) 的「讲义任务清单」节。
+本目录是沙箱项目 ysyx-ref，存放讲义任务线使用的参考工程 ysyx-workbench-ref。参考工程已并入 StudyLab 主仓统一跟踪纯源码，与 `projects/ysyx/ysyx-workbench`（独立仓库）物理隔离，不向正式工程写入任何内容。约定见 [学习与项目路线](../ysyx/docs/topics/Engineering/Todo/学习与项目路线.md) 的「讲义任务线」一节；E4 任务清单见 [E4-仿真与验证](../ysyx/docs/topics/Engineering/Todo/E4-仿真与验证.md) 的「讲义任务清单」节。
 
 ## 项目文件
 
@@ -27,7 +27,7 @@
 
 | 部件 | 来源 | 提交 |
 | --- | --- | --- |
-| ysyx-workbench-ref | 本地克隆 projects/ysyx/ysyx-workbench 的 master，对象独立复制，克隆后删除 remote | 0e7bd5b |
+| ysyx-workbench-ref | 最初离线克隆自正式工程 `ysyx-workbench` master（`0e7bd5b`），演进至 `5b37d5f` 后移除内层 `.git` 并入 StudyLab 统一跟踪纯源码，并禁用参考工程 `Makefile` 中的 `git_commit` | 0e7bd5b -> 5b37d5f（并入 StudyLab） |
 | nvboard | 本地克隆正式工程内的 NVBoard 仓库，克隆后删除 remote | b5f49b6 |
 | nemu/tools/capstone/repo | 原样复制正式工程内的上游 Capstone 及其编译产物；该目录被 NEMU 的 .gitignore 挡在主仓之外 | 5.0.6（accf4df） |
 | am-kernels | 本地离线独立克隆正式工程内的 am-kernels（`--no-hardlinks`），检出后删除 remote；由根 `.gitignore` 忽略 | ics2026（9c433f7） |
@@ -80,5 +80,5 @@
 5. tools/first-run.py 的 Verilator 部分写死了 ysyx 项目的工具链路径 /workspace/tools/verilator-5.052，在本项目只能用 --component nemu。Verilator 官方示例本轮用同等命令手动跑通。
 6. 复制 Capstone 时，tests/libcapstone.so 原本是符号链接，在本工程是普通文件副本。NEMU 链接的是 repo/libcapstone.so.5，不受影响。
 7. NVBoard 示例被 timeout 终止后，返回值这次是 0 而不是 124，原因没有查。
-8. 工程没有 remote，未做异地备份。
+8. `ysyx-workbench-ref` 纯源码（356 文件，约 0.97 MB）已并入 StudyLab 统一跟踪；`nvboard`、`am-kernels` 与 `nemu/tools/capstone/repo` 及各类构建产物仍由 `.gitignore` 排除在云端之外，更换环境后按上方「来源版本」表重新拉取或构建即可。
 9. fceux-am、navy-apps 等其余讲义依赖尚未初始化，到用到的阶段再处理。

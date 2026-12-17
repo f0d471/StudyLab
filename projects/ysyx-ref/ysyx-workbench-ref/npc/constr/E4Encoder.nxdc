@@ -1,0 +1,7 @@
+top=E4Encoder
+input_bits (SW7, SW6, SW5, SW4, SW3, SW2, SW1, SW0)
+enable SW8
+decode_sel (SW11, SW10, SW9)
+decoded (LD15, LD14, LD13, LD12, LD11, LD10, LD9, LD8)
+result (LD4, LD3, LD2, LD1, LD0)
+seg0 (SEG0A, SEG0B, SEG0C, SEG0D, SEG0E, SEG0F, SEG0G, DEC0P)

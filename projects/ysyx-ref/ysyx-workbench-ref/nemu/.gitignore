@@ -1,0 +1,17 @@
+*.*
+*
+!*/
+!Makefile
+!*.mk
+!*.[cSh]
+!*.cc
+!*.sh
+!*.py
+!*.S
+!.gitignore
+!LICENSE
+!README.md
+!Kconfig
+!/src/isa/riscv64
+include/config
+include/generated
