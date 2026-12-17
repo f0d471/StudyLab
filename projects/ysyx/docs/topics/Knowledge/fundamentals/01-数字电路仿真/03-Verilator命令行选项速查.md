@@ -6,22 +6,7 @@
                 SUMMARY 节，共 259 行选项）；行为探针为本篇 labs 实测。在线指南是 5.054，
                 与所装版本不一致时以 man 页与实测为准
 
-**读前须知**：这是清单型篇目，供查不供读。按组分表，组名点出这组管什么，个别组开头
-另有一句补充。表格里每个选项的作用按 man 页转述，选项名都存在于所装版本的
-man 页。第 3 节的五条行为探针是实测，不是转述。想系统地走一遍选项怎么用，读教程
-E/04 各章，本篇是它们背后的案头手册。
-
-## 典型使用场景
-
-1. 教程各章的命令行：--cc/--exe/--build/--top-module 的语义在教程第 01 章，本篇是全量
-2. lint 报错要关某类警告、或要把某类升级为错误时，查第 2.4 组
-3. 读别人的 Makefile（如 nvboard 的 example）时见到陌生选项，来对表
-
-## 这篇要回答的问题
-
-1. 所装版本的选项总表在哪，怎么查才不被在线文档的新版本带偏？
-2. 各组选项分别管什么？
-3. 几条容易拿不准的行为（默认致命、-Wno 的效力、--Mdir），实测是什么样？
+复现一条命令以前，先确认当前可执行文件的版本与实际搜索到的 man 页。构建入口、警告和运行期参数作用在不同阶段，给最终模型传编译选项不会改变已经生成的 C++。第 2 节按用途检索，第 3 节用五条行为探针核对关键差异。
 
 ## 1 怎么查本机的 man 页
 
@@ -51,7 +36,7 @@ E/04 各章，本篇是它们背后的案头手册。
 | `--main` | 自动生成 C++ 的 main() 文件 |
 | `-o <executable>` | 最终可执行文件的名字 |
 | `--Mdir <directory>` | 产物目录名（默认 obj_dir，出处见依据表） |
-| `--prefix <topname>` | 顶层类名（类名与文件名不一致的 DECLFILENAME 互动见教程第 01 章） |
+| `--prefix <topname>` | 顶层类名（可在生成目录核对） |
 | `-j <jobs>` | 构建并行度（管 --build-jobs 与 --verilate-jobs） |
 | `--build-jobs <jobs>` | 本地编译阶段的并行度 |
 | `--verilate-jobs` | Verilation（生成模型）阶段的并行度 |
@@ -148,7 +133,7 @@ DiffTest 要从 C++ 侧读寄存器堆时用到这一组（教程后段再见）
 | --- | --- |
 | `--quiet` | 最小化附加打印 |
 | `--quiet-build` | 不打印构建进度 |
-| `--runtime-debug` | 打开模型运行期调试（构建多 -ggdb、-fsanitize 等选项，运行期检查生效；实测见教程第 01 章第 4.5 节） |
+| `--runtime-debug` | 打开模型运行期调试（构建多 -ggdb、-fsanitize 等选项，运行期检查生效；实测见教程第 01 章第 4 节） |
 | `--stats` | 生成统计文件 |
 | `--threads <threads>` | 模型多线程 |
 | `--converge-limit <loops>` | 组合收敛上限（默认 10000，见本目录第 00 篇） |
@@ -179,6 +164,6 @@ DiffTest 要从 C++ 侧读寄存器堆时用到这一组（教程后段再见）
 | --Mdir、--trace-fst 行为 | 探针 4、5 实测 |
 | --Mdir 默认 obj_dir | 在线指南 obj_dir 说明（5.054 版"If not specified, obj_dir is used"）；教程第 01 章产物同目录名 |
 | --pins-bv 的转述边界 | man 页该行原文仅"Specify types for top-level ports"一句；默认端口类型映射见 fundamentals/01-数字电路仿真/02 第 2 节 |
-| --runtime-debug 与 --prefix | man 页 ARGUMENT SUMMARY 两行；运行期检查的实测在教程第 01 章第 4.5 节 |
+| --runtime-debug 与 --prefix | man 页 ARGUMENT SUMMARY 两行；运行期检查的实测在教程第 01 章第 4 节 |
 | --assert-unroll-limit 的版本分歧 | 在线指南 5.054 标注 Deprecated and has no effect；5.052 man 页仅 Max SVA assertion repetition before erroring，5.052 行为未实测 |
 | 覆盖率分项 | man 页；展开见 fundamentals/03-数字系统验证/00 第 2 节 |

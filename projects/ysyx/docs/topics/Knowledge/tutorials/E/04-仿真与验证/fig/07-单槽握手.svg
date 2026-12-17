@@ -1,0 +1,52 @@
+<svg width="870" height="430" viewBox="0 0 870 430" xmlns="http://www.w3.org/2000/svg">
+<title>单槽缓存在五个上升沿的交付与写入</title>
+<rect width="870" height="430" fill="#fafaf9"/>
+<text x="26" y="33" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#203144" text-anchor="start">为什么第 3 号边沿交付的是 5？</text>
+<text x="842" y="33" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#596573" text-anchor="end">上升沿左侧采样，右侧观察更新</text>
+<rect x="446" y="54" width="78" height="309" rx="8" fill="#e0f3ec"/>
+<text x="205" y="73" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#156359" text-anchor="middle">边沿 1</text>
+<path d="M205 83V350" fill="none" stroke="#b0cfc9" stroke-width="1"/>
+<path d="M135 120h70v-24h70v24" fill="none" stroke="#386483" stroke-width="2"/>
+<text x="205" y="382" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#12655e" text-anchor="middle">装入 5</text>
+<text x="345" y="73" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#156359" text-anchor="middle">边沿 2</text>
+<path d="M345 83V350" fill="none" stroke="#b0cfc9" stroke-width="1"/>
+<path d="M275 120h70v-24h70v24" fill="none" stroke="#386483" stroke-width="2"/>
+<text x="345" y="382" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#12655e" text-anchor="middle">保留 5</text>
+<text x="485" y="73" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#156359" text-anchor="middle">边沿 3</text>
+<path d="M485 83V350" fill="none" stroke="#b0cfc9" stroke-width="1"/>
+<path d="M415 120h70v-24h70v24" fill="none" stroke="#386483" stroke-width="2"/>
+<text x="485" y="382" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#12655e" text-anchor="middle">送 5  存 3</text>
+<text x="625" y="73" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#156359" text-anchor="middle">边沿 4</text>
+<path d="M625 83V350" fill="none" stroke="#b0cfc9" stroke-width="1"/>
+<path d="M555 120h70v-24h70v24" fill="none" stroke="#386483" stroke-width="2"/>
+<text x="625" y="382" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#12655e" text-anchor="middle">送 3</text>
+<text x="765" y="73" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#156359" text-anchor="middle">边沿 5</text>
+<path d="M765 83V350" fill="none" stroke="#b0cfc9" stroke-width="1"/>
+<path d="M695 120h70v-24h70v24" fill="none" stroke="#386483" stroke-width="2"/>
+<text x="765" y="382" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#12655e" text-anchor="middle">无交付</text>
+<text x="25" y="114" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#16374a" text-anchor="start">clk</text>
+<text x="25" y="170" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#16374a" text-anchor="start">offer / din</text>
+<text x="25" y="229" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#16374a" text-anchor="start">take</text>
+<text x="25" y="299" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#16374a" text-anchor="start">valid / dout</text>
+<text x="25" y="382" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#16374a" text-anchor="start">本拍动作</text>
+<path d="M135 145l8 16 -8 17h140l-8 -17 8 -16Z" fill="none" stroke="#526d8c" stroke-width="1.3"/>
+<text x="205" y="166" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#213443" text-anchor="middle">1 / 5</text>
+<path d="M275 145l8 16 -8 17h140l-8 -17 8 -16Z" fill="none" stroke="#526d8c" stroke-width="1.3"/>
+<text x="345" y="166" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#213443" text-anchor="middle">1 / 3</text>
+<path d="M415 145l8 16 -8 17h140l-8 -17 8 -16Z" fill="none" stroke="#526d8c" stroke-width="1.3"/>
+<text x="485" y="166" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#213443" text-anchor="middle">1 / 3</text>
+<path d="M555 145l8 16 -8 17h140l-8 -17 8 -16Z" fill="none" stroke="#526d8c" stroke-width="1.3"/>
+<text x="625" y="166" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#213443" text-anchor="middle">0 / —</text>
+<path d="M695 145l8 16 -8 17h140l-8 -17 8 -16Z" fill="none" stroke="#526d8c" stroke-width="1.3"/>
+<text x="765" y="166" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#213443" text-anchor="middle">0 / —</text>
+<path d="M135 236H415V212H835" fill="none" stroke="#386483" stroke-width="2"/>
+<path d="M135 294l7 -18H198L205 294l-7 18H142Z" fill="none" stroke="#176f63" stroke-width="1.6"/>
+<text x="170" y="299" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#12645d" text-anchor="middle">0 / —</text>
+<path d="M205 294l7 -18H478L485 294l-7 18H212Z" fill="none" stroke="#176f63" stroke-width="1.6"/>
+<text x="345" y="299" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#12645d" text-anchor="middle">1 / 5</text>
+<path d="M485 294l7 -18H618L625 294l-7 18H492Z" fill="none" stroke="#176f63" stroke-width="1.6"/>
+<text x="555" y="299" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#12645d" text-anchor="middle">1 / 3</text>
+<path d="M625 294l7 -18H828L835 294l-7 18H632Z" fill="none" stroke="#176f63" stroke-width="1.6"/>
+<text x="730" y="299" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#12645d" text-anchor="middle">0 / —</text>
+<text x="435" y="414" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#4d5e6e" text-anchor="middle">横轴按周期示意。空槽的 dout 可以保留旧值，用 — 表示该值无效。</text>
+</svg>

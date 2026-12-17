@@ -42,8 +42,7 @@ check "lex rejects unknown token '@' with position 4" grep -q '^lex error at pos
 
 echo "=== 3. Parenthesis matching cases (paren_cases.c) ==="
 check "compile paren_cases" gcc -O0 -Wall -Wextra paren_cases.c -o build/paren_cases
-./build/paren_cases > build/paren.out
-check "paren_cases distinguishes wrapped, not-wrapped, bad" bash -c 'grep -q "wrapped" build/paren.out && grep -q "not-wrapped" build/paren.out && grep -q "bad" build/paren.out'
+check "each input has exact expected category" bash -c './build/paren_cases > build/paren.out && test "$(wc -l < build/paren.out)" = 5'
 
 echo "=== 4. Recursive-descent evaluator & unary disambiguation (rd_eval.c) ==="
 check "compile rd_eval" gcc -O0 -Wall -Wextra rd_eval.c -o build/rd_eval

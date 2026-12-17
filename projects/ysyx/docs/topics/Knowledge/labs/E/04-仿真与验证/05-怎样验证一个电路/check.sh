@@ -33,7 +33,7 @@ echo "=== 2. Coverage gap detection (add_only vs exhaustive) ==="
 ./build/obj_alu/Valu4 add_only build/cov_add.dat > build/add.out
 verilator_coverage --annotate build/ann_add build/cov_add.dat > build/cov_add.summary 2>&1
 check "add_only leaves sub/xor/and case arms uncovered (%000000)" \
-  grep -q '%000000.*2'\''b01:' build/ann_add/alu4.v
+  bash -c 'for op in 01 10 11; do grep -q "%000000.*2.b${op}:" build/ann_add/alu4.v || exit 1; done'
 
 verilator_coverage --annotate build/ann_full build/cov_full.dat > build/cov_full.summary 2>&1
 check "exhaustive run reaches 100.0% line coverage" \

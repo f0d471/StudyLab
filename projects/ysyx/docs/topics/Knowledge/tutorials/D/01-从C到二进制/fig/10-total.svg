@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="330" viewBox="0 0 850 330" role="img"><title>累计器的三份目标文件</title>
+<defs><marker id="a" orient="auto" markerWidth="8" markerHeight="8" refX="7" refY="4"><path fill="#476781" d="M0 0 L7 4 0 8Z"/></marker></defs>
+<rect width="850" height="330" fill="#fafaf9"/>
+<g font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="15" fill="#273644">
+<text x="31" y="35" font-size="18" font-weight="bold">从未定义引用到唯一的定义</text>
+<g stroke="#9bb3c4" fill="#edf4f9"><rect x="30" y="64" width="205" height="174" rx="9"/><rect x="313" y="64" width="205" height="174" rx="9"/><rect x="595" y="64" width="224" height="174" rx="9" fill="#e8f4ef"/></g>
+<g text-anchor="middle" font-family="Consolas,monospace" font-size="17">
+<text x="132" y="98">main.o</text><text x="415" y="98">calc.o</text><text x="707" y="98">data.o</text>
+<text x="132" y="151">U mix_step</text><text x="415" y="151">T mix_step</text>
+<text x="132" y="206">U total</text><text x="415" y="206">U total</text><text x="707" y="206">D total</text>
+<text x="707" y="151" fill="#166952">2a 00 00 00</text></g>
+<g fill="none" stroke="#476781" stroke-width="2" marker-end="url(#a)"><path d="M201 145H345"/><path d="M473 201H637"/><path d="M132 216V265H707V216"/></g>
+<text x="31" y="305">U  等待解析的引用</text><text x="313" y="305">T  代码中的定义</text><text x="595" y="305">D  已初始化的数据</text></g></svg>

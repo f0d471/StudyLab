@@ -465,8 +465,7 @@ done
 sec() { awk '/^real/{split($2,a,"m"); sub("s","",a[2]); print a[1]*60+a[2]}' "$1"; }
 T0="$(sec build/perf_O0.time)"; T1="$(sec build/perf_O1.time)"; T2="$(sec build/perf_O2.time)"
 printf 'O0=%s O1=%s O2=%s\n' "$T0" "$T1" "$T2" > build/perf_times.log
-if awk -v a="$T0" -v b="$T1" 'BEGIN{exit !(a > 3*b)}'; then ok "-O0 用时超过 -O1 的 3 倍 (实得 ${T0}s / ${T1}s)"; else no "-O0 用时超过 -O1 的 3 倍" "实得 ${T0}s / ${T1}s"; fi
-if awk -v b="$T1" -v c="$T2" 'BEGIN{exit !(c < 1.5*b && b < 1.5*c)}'; then ok "-O1 与 -O2 用时相差不到 1.5 倍 (实得 ${T1}s / ${T2}s)"; else no "-O1 与 -O2 用时相差不到 1.5 倍" "实得 ${T1}s / ${T2}s"; fi
+echo "  INFO  elapsed seconds (single sample) $(cat build/perf_times.log)"
 has "-O0 循环体把累加和写回栈内存" "$(cat build/perf_O0.sum_to.dis)" $'\tadd +%rax,-0x10\\(%rbp\\)$'
 has "-O1 循环体在寄存器里累加" "$(cat build/perf_O1.sum_to.dis)" $'\tadd +%rax,%rdx$'
 hasnt "-O1 循环体不访问栈" "$(cat build/perf_O1.sum_to.dis)" "%rbp"

@@ -44,5 +44,7 @@ run_mut "04-conv-neg-minus2" fail sed -i 's/take_u64(-1)/take_u64(-2)/' conv_neg
 run_mut "05-cfg-disable-CONFIG_A" fail sed -i '/#define CONFIG_A 1/d' check.sh
 run_mut "06-proc-wrong-maps-path" fail sed -i 's|/proc/self/maps|/proc/self/nonexistent|' proc_state.c
 
+run_mut "07-compare-updated-pc" fail sed -i 's/in.target == old_pc/in.target == s.pc/' trm_sim.c
+grep -q 'FAIL  jmp from 5' build/mut/07-compare-updated-pc/mut.log || exit 1
 echo "MUTATE SUMMARY: $OK OK, $BAD BAD"
 test "$BAD" -eq 0

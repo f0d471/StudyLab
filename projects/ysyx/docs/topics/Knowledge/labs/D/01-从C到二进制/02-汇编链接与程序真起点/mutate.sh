@@ -28,7 +28,16 @@ mut() {
   fi
 
   local got
-  got="$(bash "$d/check.sh" 2>/dev/null | grep '^  FAIL  ' | sed 's/^  FAIL  //' | sed -E 's/ \(实得 [^)]*\)$//' | tr '\n' '|' | sed 's/|$//')"
+  local rc=0 expected_rc=0
+  bash "$d/check.sh" >"$d/check.log" 2>&1 || rc=$?
+  if [ -n "$expect" ]; then expected_rc=1; fi
+  if [ "$rc" != "$expected_rc" ] || ! tail -1 "$d/check.log" | grep -Eq '^(PASS=[0-9]+ FAIL=[0-9]+ SKIP=0|[0-9]+ PASS / [0-9]+ FAIL / 0 SKIP)$'; then
+    echo "  BAD   $name (rc=$rc, inspect $d/check.log)"
+    tail -3 "$d/check.log"
+    BAD=$((BAD+1))
+    return
+  fi
+  got="$(cat "$d/check.log" | grep '^  FAIL  ' | sed 's/^  FAIL  //' | sed -E 's/ \(实得 [^)]*\)$//' | tr '\n' '|' | sed 's/|$//')"
   if [ "$got" = "$expect" ]; then
     echo "  OK    $name"
     OK=$((OK+1))
@@ -74,7 +83,7 @@ mut "08-汇编时不关松弛" \
   "check.sh" 's/ -mno-relax -c/ -c/'
 
 mut "09-三个优化等级都用O0" \
-  "-O0 用时超过 -O1 的 3 倍|-O1 循环体在寄存器里累加|-O1 循环体不访问栈|-O2 循环每次加两项|-O2 循环变量每次加 2" \
+  "-O1 循环体在寄存器里累加|-O1 循环体不访问栈|-O2 循环每次加两项|-O2 循环变量每次加 2" \
   "check.sh" 's/gcc -O\$o perf_sum\.c/gcc -O0 perf_sum.c/'
 
 mut "10-e_machine保持x86-64" \

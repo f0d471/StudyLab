@@ -3,7 +3,7 @@
 
 /* Fault / Error / Failure 链：讲义的调试学模型，用它的经典例子。
  * fault：把比较写成了赋值 if (p = NULL)，实现错误；
- * error：p 在此处被悄悄改写成空指针，执行状态偏离预期；
+ * error：key=7 时 p 原本为空，但赋值表达式为假，错误地跳过了返回分支；
  * failure：直到后面的解引用才段错误，观测点离 fault 很远。
  * 编译时加 -DUSE_ASSERT 在解引用之前插一道闸（p 为 NULL 即中止）；加 -DFIXED 用 == 修复。
  */

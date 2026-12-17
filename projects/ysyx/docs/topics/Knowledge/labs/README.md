@@ -13,9 +13,9 @@ labs/fundamentals/01-数字电路仿真/02-Verilator模型与eval/
 ## 实验目录里有什么
 
 1. **实验源码**（`.v` `.sv` `.c` `.cpp` `.h` `Makefile`）：为讲解写的演示代码，正文贴出的版本与这里逐字一致。它们不是讲义作业的答案，不进 ysyx-workbench。
-2. **check.sh**：从源码重建全部产物，逐条核对正文里每个可观测的说法，并自己构建改坏的副本，确认判据能变红。末尾打印 `N PASS / N FAIL / N SKIP`，有 FAIL 时退出码非 0。写法见[生产指南](../生产指南.md)第 3 节。
-3. **mutate.sh**：核对正文"注错见红"的说法。每一项把实验文件复制到 `build/mut/<项名>/`，改坏一处，跑副本的 check.sh，确认变红的判据恰好是正文写的那几条。第一项"原样"不改动，作对照。末尾打印 `N OK / N BAD`。写法见生产指南第 3 节第 11 条。
-4. **build/**：check.sh 与 mutate.sh 的产物，check.sh 每次运行先清空，被 .gitignore 挡住。两个脚本共用它，不要同时跑。
+2. **check.sh** 从本篇目录构建示例并核对关键观察。每篇的通过项按本地脚本计数，某些条目还包含一整组向量。
+3. **mutate.sh** 在隔离副本里引入改动，确认原本通过的实验能报错。部分脚本比对具体失败项，另一些只查非零退出。原样对照有的计入 OK，有的单列。参见[逐篇记录](验证记录.md)。
+4. **build/**：check.sh 与 mutate.sh 的产物，重新运行可能清空或覆盖本篇产物，被 .gitignore 挡住。两个脚本共用它，不要同时跑。
 
 学员在 ysyx-workbench 里做的实验，代码留在主工程，这里只放一份 `.md` 记录，例如 [E/04-仿真与验证/00-环境四查.md](E/04-仿真与验证/00-环境四查.md)。记录写清输入、命令、预期、实际结果与限制。
 
@@ -24,10 +24,10 @@ labs/fundamentals/01-数字电路仿真/02-Verilator模型与eval/
 从 Workspace 根目录执行，以第 01 章为例：
 
 ```powershell
-& .\Tools\wsl-sandbox\sandbox.ps1 -Action Run -Project ysyx -Command @('bash', '-lc', "bash '/workspace/docs/topics/Knowledge/labs/E/04-仿真与验证/01-电路怎样在计算机中运行/check.sh'")
+& .\Tools\wsl-sandbox\sandbox.ps1 -Action Run -Project ysyx -Command @('bash', '-lc', "cd '/workspace/docs/topics/Knowledge/labs/E/04-仿真与验证/01-电路怎样在计算机中运行' && bash check.sh && bash mutate.sh")
 ```
 
-沙箱 Run 任务里 `/workspace` 就是 `projects/ysyx`，每次运行的完整标准输出与错误日志会自动写入 `StudyLab/logs/ysyx/*.stdout.log`。跑 mutate.sh 把命令里的 `check.sh` 换成 `mutate.sh`。各篇定稿状态与实验基线统一登记在 [tutorials README](../tutorials/README.md)、[fundamentals README](../fundamentals/README.md) 与[项目 README](../../../../README.md) 当前进度节，本页不重复维护第二份基线表。
+沙箱 Run 任务里 `/workspace` 就是 `projects/ysyx`，每次运行的完整标准输出与错误日志会自动写入 `StudyLab/logs/ysyx/*.stdout.log`。请先切换到选中实验的目录。两个脚本共用本篇 build，依次运行。各篇定稿状态与实验基线统一登记在 [tutorials README](../tutorials/README.md)、[fundamentals README](../fundamentals/README.md) 与[项目 README](../../../../README.md) 当前进度节，本页不重复维护第二份基线表。
 
 ## 规则
 

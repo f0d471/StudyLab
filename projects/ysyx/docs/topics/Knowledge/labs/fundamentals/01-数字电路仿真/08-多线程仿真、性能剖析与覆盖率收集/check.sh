@@ -34,7 +34,7 @@ check "single run en1 leaves else-hold branch uncovered (%000000)" grep -q '%000
 
 check "merge en1 + en0 coverage files" verilator_coverage --write build/cov_merged.dat build/cov_en1.dat build/cov_en0.dat
 check "annotate merged coverage" verilator_coverage --annotate build/ann_merged build/cov_merged.dat
-check "merged coverage covers else-hold branch (no %000000 on else)" bash -c '! grep -q "%000000.*else         cnt <= cnt;" build/ann_merged/cov_cnt.sv'
+check "merged else-hold has positive execution count" grep -Eq '[1-9][0-9]*[[:space:]]+else[[:space:]]+cnt <= cnt;' build/ann_merged/cov_cnt.sv
 
 echo "=== 2. Model snapshot save/restore (--savable) and incompatibility with --coverage ==="
 verilator --cc --coverage --savable --Mdir build/obj_bad cov_cnt.sv > build/cov_save_err.out 2>&1

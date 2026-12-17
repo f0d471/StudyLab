@@ -44,11 +44,12 @@ int main(void) {
   int steps = 0;
   printf("initial (PC, r1, r2) = (%d, %d, %d)\n", s.pc, s.r[0], s.r[1]);
   for (;;) {
-    inst in = mem[s.pc];
+    int old_pc = s.pc;
+    inst in = mem[old_pc];
     int next = s.pc + 1;
     switch (in.op) {
       case 0: s.r[in.rd] = in.imm; break;
-      case 1: s.r[in.rd] = s.r[in.rd] + in.imm; break;
+      case 1: s.r[in.rd] = s.r[in.rs] + in.imm; break;
       case 2: s.r[in.rd] = s.r[in.rd] + s.r[in.rs]; break;
       case 3:
         if (s.r[in.rs] < in.imm) next = in.target;
@@ -65,7 +66,7 @@ int main(void) {
       printf("...\n");
     }
     /* jmp 跳到自己：状态不再变化，计算已经结束 */
-    if (in.op == 4 && in.target == s.pc) {
+    if (in.op == 4 && in.target == old_pc) {
       printf("self-jump at PC=%d, state fixed\n", s.pc);
       printf("1+2+...+100 = r1 = %d, after %d instructions\n", s.r[0], steps);
       return s.r[0] == 5050 ? 0 : 1;

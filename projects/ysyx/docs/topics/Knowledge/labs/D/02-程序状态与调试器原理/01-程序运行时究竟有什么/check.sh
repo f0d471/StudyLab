@@ -24,6 +24,9 @@ check "trm initial state (0, -1, -1)" grep -q 'initial (PC, r1, r2) = (0, -1, -1
 check "trm stops at self-jump PC=5" grep -q 'self-jump at PC=5, state fixed' build/trm.out
 check "trm computes 5050 in 303 instructions" grep -q '1+2+...+100 = r1 = 5050, after 303 instructions' build/trm.out
 
+sed 's/{4, 0, 0, 0, 5}/{4, 0, 0, 0, 0}/' trm_sim.c > build/back.c
+check "jmp from 5 to 0 must reach step limit" bash -c 'gcc -O0 build/back.c -o build/back || exit 1; ./build/back > build/back.out; test "$?" = 3 && grep -q "step limit reached" build/back.out'
+
 echo "=== 2. Linux process virtual memory vs simulator flat pmem ==="
 check "compile proc_state" gcc -O0 -Wall -Wextra proc_state.c -o build/proc_state
 ./build/proc_state > build/proc.out

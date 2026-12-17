@@ -20,11 +20,10 @@ test -d /workspace/ysyx-workbench/nvboard/scripts || { echo "nvboard missing"; e
 
 rm -rf build && mkdir -p build
 
-NV=/tmp/e4-ch06-nvboard
+NV="${E4_NV_CACHE:-$PWD/build/nv-cache}"
 if [ "${E4_CH06_REUSE_NV:-0}" = "1" ] && [ -f "$NV/build/nvboard.a" ]; then
   cp -r "$NV" build/nvboard
 else
-  rm -rf "$NV"
   cp -r /workspace/ysyx-workbench/nvboard build/nvboard
   rm -rf build/nvboard/build build/nvboard/example/build
 fi
@@ -51,8 +50,8 @@ check "first cycle shifts led to 0002" grep -q '^cycle1 led=0002 count=1$' build
 check "every 5000001 cycles shifts led left: 0004 then 0008" \
   bash -c 'grep -q "^step1 led=0004 count=1$" build/light.out && grep -q "^step2 led=0008 count=1$" build/light.out'
 ./build/obj_light/Vlight noreset > build/light_noreset.out
-check "without reset led stays dark (0000)" \
-  bash -c 'grep -q "^no_reset led=0000 " build/light_noreset.out && ! grep -q "led=000[1-9a-f]" build/light_noreset.out'
+check "without reset four samples are dark" \
+  diff -u <(printf "%s led=0000\n" no_reset cycle1 step1 step2) <(cut -d" " -f1,2 build/light_noreset.out)
 
 check "build light with NVBoard Makefile.nv" \
   bash -c 'make -f Makefile.nv TOPNAME=light NXDC=light.nxdc VSRC=light.v CSRC=main_light.cpp > build/lt.log 2>&1'
@@ -65,11 +64,10 @@ check "build dpi_dev with DPI-C ROM model" \
   bash -c 'verilator --cc --exe --build -Wall -j 2 --Mdir build/obj_dpi dpi_dev.sv tb_dpi_dev.cpp > build/dpi_build.log 2>&1'
 ./build/obj_dpi/Vdpi_dev > build/dpi.out
 check "DPI-C device returns 4 ROM words across addresses 0x0..0xc" \
-  bash -c 'grep -q "^addr=0x0 rdata=0x11110000$" build/dpi.out && grep -q "^addr=0xc rdata=0x44440003$" build/dpi.out'
+  diff -u <(printf '%s\n' 'addr=0x0 rdata=0x11110000' 'addr=0x4 rdata=0x22220001' 'addr=0x8 rdata=0x33330002' 'addr=0xc rdata=0x44440003') build/dpi.out
 
 if [ "${E4_CH06_REUSE_NV:-0}" = "1" ]; then
-  rm -rf "$NV"
-  cp -r build/nvboard "$NV" 2>/dev/null
+  if [ ! -e "$NV" ]; then cp -r build/nvboard "$NV" || exit 1; fi
 fi
 
 echo "SUMMARY: $PASS PASS, $FAIL FAIL, 0 SKIP"

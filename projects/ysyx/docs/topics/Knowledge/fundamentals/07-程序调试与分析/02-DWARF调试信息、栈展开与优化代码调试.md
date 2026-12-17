@@ -1,5 +1,7 @@
 # 02 DWARF 调试信息、栈展开与优化代码调试
 
+[实验目录](../../labs/fundamentals/07-程序调试与分析/02-DWARF调试信息、栈展开与优化代码调试/) · [沙箱与工具版本](../../labs/验证记录.md) · Linux x86-64、GCC 与 GDB
+
     实验    labs/fundamentals/07-程序调试与分析/02-DWARF调试信息、栈展开与优化代码调试/
     环境    WSL2 沙箱：Ubuntu 26.04 LTS，内核 6.6.114.1-microsoft-standard-WSL2
             gcc 15.2.0、riscv64-linux-gnu-gcc 15.2.0、GNU Binutils 2.46、GNU gdb 17.1
@@ -69,7 +71,7 @@ mid = <optimized out>
 
 ### 2.1 地址与源码行如何双向映射
 
-`.debug_line` 并不是一张直接按地址枚举的巨大数组，而是一套面向字节码状态机的压缩程序：它只记录相邻指令之间的地址增量（`address += delta`）与行号增量（`line += delta`）。用 `readelf --debug-dump=decodedline build/dwarf_o0` 还原该状态机，得到精确的对应关系：
+`.debug_line` 中的行表程序维护地址、文件、行、列和 is_stmt 等状态。常用指令按增量更新，也可以直接设置地址或切换文件。copy 和特殊操作码可生成行记录，end_sequence 结束一段序列。多条机器指令可共用一条记录。运行 `readelf --debug-dump=decodedline build/dwarf_o0` 得到下面的对应关系。
 
 ```text
 dwarf_demo.c:
@@ -145,6 +147,8 @@ dwarf_demo.c                              14              0x1194               x
 2. **函数内联与虚拟帧（`DW_TAG_inlined_subroutine`）**：`dwarf_o2` 中 `helper_mul` 已被完全内联进 `leaf_work`，机器指令中不再有 `call helper_mul`。实测 `readelf --debug-dump=info build/dwarf_o2` 可以看到编译器专门生成了 `DW_TAG_inlined_subroutine` 条目，记录内联代码的地址区间与抽象原点；当停在内联代码内部时，GDB 会据此合成一个虚拟栈帧，但在机器层面它并不占用独立的调用栈空间。
 3. **入口值追踪（`a=a@entry=5`）**：在 `dwarf_o2` 中，`main` 的调试信息记录了 `DW_TAG_call_site` 与 `DW_TAG_call_site_parameter`，`leaf_work` 的形参 `a`/`b` 位于 `rdi`/`rsi`，GDB 将调用点实参记录与当前入口值结合显示为 `a=a@entry=5`；如果后续代码覆写了参数寄存器，编译器还会借助 `DW_OP_entry_value` 指示 GDB 回溯调用点获取入口值。
 4. **单步时源码行号乱跳与断点偏移**：公共子表达式消除、循环不变量外提和指令调度会把同一行源码拆成几段互不相邻的机器指令，或把多行源码合并为一条指令。因此 `-O2` 下按行单步（`next`）会反复前后跳转；在需要逐行对照源码排查问题时，通常优先使用 `-Og`（保留调试体验的轻量优化）或 `-O0 -g`。
+
+带着当前 PC 到[从运行地址还原栈帧与变量](06-从运行地址还原栈帧与变量.md)手算一次映像偏移，再用[用内存快照重建一次错误](07-用内存快照重建一次错误.md)检查离线仍能恢复哪些值。
 
 ## 5 依据
 

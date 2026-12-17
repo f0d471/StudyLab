@@ -84,7 +84,16 @@ check "assert prints stop message" grep -q 'stop before the deref' build/fef_ass
 
 check "compile fef_chain fixed (-DFIXED)" gcc -O0 -g -Wall -Werror -DFIXED fef_chain.c -o build/fef_fixed
 ./build/fef_fixed > build/fef_fixed.out 2>&1
-check "fixed fef_chain exits 0 cleanly" grep -q 'key not found, nothing to write' build/fef_fixed.out
+check "fixed exit status" test "$?" -eq 0
+check "fixed fef_chain handles missing key" grep -q 'key not found, nothing to write' build/fef_fixed.out
+
+line=$(grep -n 'if (p = NULL).*fault' fef_chain.c | cut -d: -f1)
+gdb -nx -batch build/fef_raw -ex "break fef_chain.c:$line" -ex run \
+  -ex 'printf "before_null=%d\n",p==0' -ex next \
+  -ex 'printf "after_null=%d\n",p==0' -ex 'frame' >build/fef_step.out 2>&1
+check "key absent before assignment" grep -qx 'before_null=1' build/fef_step.out
+check "assignment still leaves p null" grep -qx 'after_null=1' build/fef_step.out
+check "wrong branch reaches store" grep -Fq '*p = 42;' build/fef_step.out
 
 echo "SUMMARY: $PASS PASS, $FAIL FAIL, 0 SKIP"
 test "$FAIL" -eq 0

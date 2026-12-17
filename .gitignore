@@ -24,6 +24,8 @@
 !/projects/ysyx/docs/topics/Knowledge/labs/**/*.S
 !/projects/ysyx/docs/topics/Knowledge/labs/**/*.h
 !/projects/ysyx/docs/topics/Knowledge/labs/**/*.sh
+!/projects/ysyx/docs/topics/Knowledge/labs/**/*.py
+!/projects/ysyx/docs/topics/Knowledge/labs/**/*.gdb
 !/projects/ysyx/docs/topics/Knowledge/labs/**/*.nxdc
 !/projects/ysyx/docs/topics/Knowledge/labs/**/Makefile
 !/projects/ysyx/docs/topics/Knowledge/labs/**/Makefile.nv

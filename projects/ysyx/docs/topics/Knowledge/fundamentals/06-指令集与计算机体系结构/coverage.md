@@ -1,6 +1,7 @@
 # 06-指令集与计算机体系结构：原始资料覆盖审查
 
-    审查日期    2026-12-13
+    首次审查    2026-12-13
+    本轮复核    2026-12-18
     学科定位    研究指令集架构（ISA）的软硬件契约、编程模型、编码规则、调用约定与 ABI、
                 内存一致性模型、特权级与异常/中断/虚拟内存机制，以 RISC-V 为主研究对象并对照 x86-64
     实测基准    WSL2 沙箱 riscv64-linux-gnu-gcc 15.2.0（`-march=rv32i`/`rv32im` `-mabi=ilp32` 与 RV64）、
@@ -53,6 +54,15 @@
 | Ch.4 & Appendix A | C/C++ type sizes, alignments, representations, `va_list`, Linux-specific ABI | 教程 D/01 第 03 章、[01-调用约定与psABI](01-调用约定与psABI.md) | 已消化入正文 | 数据模型（ILP32/LP64）与对齐已覆盖；`va_list` 机制留待 D5 实现 `printf` |
 | Ch.5–9 | Code models、Dynamic linking、ELF 文件头/重定位、Linker Relaxation | [05-编译链接与构建系统/coverage.md](../05-编译链接与构建系统/coverage.md) | 归属其他学科 | ELF 与链接器松弛归入编译链接学科统筹 |
 | Ch.10–11 | RISC-V DWARF Debugging Format & DWARF Register Numbers | [07-程序调试与分析/coverage.md](../07-程序调试与分析/coverage.md) | 归属其他学科 | DWARF 寄存器编号映射归入程序调试与分析学科 |
+
+### D1 新实验的覆盖边界
+
+大类仍有未讲内容时保留待深入状态。下表列出可以单独复核的子项。
+
+| 依据 | 子问题 | 正文 | 证据范围 |
+| --- | --- | --- | --- |
+| psABI §2.1 | 整数聚合返回、隐含地址 | [从结构体传参到隐藏返回地址](02-从结构体传参到隐藏返回地址.md) | 两字段与三字段结果经 RV32 程序检查，寄存器位置按规范与反汇编对照。 |
+| psABI §2.1 | 栈传参 | 同篇 §3 | 十参数总和与末项注错，参数顺序还要结合调用点检查。 |
 
 ## 4 缺口汇总与 D3 直接衔接队列
 

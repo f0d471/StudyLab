@@ -1,8 +1,8 @@
 #!/bin/bash
 # check.sh 的注错自检
 #
-# 用法：在沙箱里 bash mutate.sh（每种注错完整跑一遍 check.sh，本机共约 9 分钟）
-# 正文各节 [判] 块末尾的"注错见红"写了改坏哪里、哪几条判据变红。本脚本把每一种改坏
+# 用法：在沙箱里 bash mutate.sh（每种注错完整跑一遍 check.sh，时间依赖编译缓存）
+# 保留改动的源码和 run.log；成功的副本释放可重建的编译产物，避免临时空间被占满。
 # 做在一份副本上，跑副本的 check.sh，核对变红的判据恰好是正文写的那几条，不多也不少。
 # 变红判据里用 eq 比较的，副本给出的实际值也一并打印（"期望 ...，实得 ..."）。
 # 第一项"原样"是对照：副本不做改动，一条都不能变红。
@@ -21,17 +21,25 @@ mut() {
 	local name=$1 file=$2 expr=$3; shift 3
 	local d=$M/$name got want
 	mkdir -p "$d"
-	cp ./*.v ./*.cpp check.sh "$d/"
+	cp ./*.v ./*.cpp check.sh "$d/" || exit 2
 	if [ -n "$expr" ]; then
 		sed -i -e "$expr" "$d/$file"
 		if cmp -s "$file" "$d/$file"; then
 			BAD=$((BAD+1)); printf '  BAD   %s：sed 没有改动 %s\n' "$name" "$file"; return
 		fi
 	fi
-	( cd "$d" && bash check.sh > run.log 2>&1 )
+	local rc=0 expected=0
+	if [ "$#" -ne 0 ]; then expected=1; fi
+	( cd "$d" && bash check.sh > run.log 2>&1 ) || rc=$?
+	if [ "$rc" -ne "$expected" ] || ! grep -q '0 SKIP（用时' "$d/run.log"; then
+		BAD=$((BAD+1)); echo "  BAD   $name (rc=$rc)"
+		tail -4 "$d/run.log"
+		return
+	fi
 	got=$(grep '^  FAIL  ' "$d/run.log" | sed 's/^  FAIL  //' | sort)
 	if [ $# -eq 0 ]; then want=""; else want=$(printf '%s\n' "$@" | sort); fi
 	if [ "$got" = "$want" ]; then
+		rm -rf -- "$d/build" || exit 2
 		GOOD=$((GOOD+1)); printf '  OK    %s：变红 %d 条，与正文一致\n' "$name" "$#"
 		grep '^        期望 ' "$d/run.log" | sed 's/^        /        /'
 	else

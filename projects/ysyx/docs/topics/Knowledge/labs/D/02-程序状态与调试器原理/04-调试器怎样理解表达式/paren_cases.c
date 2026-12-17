@@ -49,6 +49,7 @@ static presult run(const char *expr) {
   if (!make_tokens(expr, tokens, &nr, &err_pos)) {
     return P_BAD;
   }
+  if (!nr) return P_BAD;
   return check_paren(tokens, 0, nr - 1);
 }
 
@@ -72,6 +73,10 @@ int main(void) {
   }
   for (size_t i = 0; i < NCASES; i++) {
     presult got = run(cases[i].expr);
+    if (got != cases[i].want) {
+      fprintf(stderr, "CLASS[%zu]: expected %s, saw %s\n", i, p_name(cases[i].want), p_name(got));
+      return 1;
+    }
     printf("case %zu %-22s -> %s\n", i + 1, cases[i].expr, p_name(got));
   }
   return 0;

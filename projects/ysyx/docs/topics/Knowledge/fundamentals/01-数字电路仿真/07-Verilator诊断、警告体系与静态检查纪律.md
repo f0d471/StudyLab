@@ -7,7 +7,7 @@
 
 ---
 
-**读前须知**：先阅读 [03-Verilator命令行选项速查](03-Verilator命令行选项速查.md) 与 [04-Verilator编译管线、内部优化与语言边界](04-Verilator编译管线、内部优化与语言边界.md)，熟悉 `--lint-only`、`-Wall` 以及 `.vlt` 控制文件的基本用法。很多人在初学 RTL 时把 Verilator 警告当作编译障碍，习惯性加上 `-Wno-fatal` 甚至 `-Wno-WIDTH` 一关了之，结果把组合环、隐式锁存器、截断丢失高位和仿真竞争原封不动地带进处理器流水线。本篇把 Verilator 的告警体系按硬件语义风险重构为四级模型，回答三个问题：
+先阅读 [03-Verilator命令行选项速查](03-Verilator命令行选项速查.md) 与 [04-Verilator编译管线、内部优化与语言边界](04-Verilator编译管线、内部优化与语言边界.md)，熟悉 `--lint-only`、`-Wall` 以及 `.vlt` 控制文件的基本用法。很多人在初学 RTL 时把 Verilator 警告当作编译障碍，习惯性加上 `-Wno-fatal` 甚至 `-Wno-WIDTH` 一关了之，结果把组合环、隐式锁存器、截断丢失高位和仿真竞争原封不动地带进处理器流水线。本篇把 Verilator 的告警体系按硬件语义风险重构为四级模型，回答三个问题：
 
 1. Verilator 的每条警告在硬件综合或仿真语义上到底对应哪类缺陷，哪些绝对不能豁免、哪些可经评审局部豁免（第 1 节）。
 2. 如何在同一组最小反例上实测 `WIDTHTRUNC`、`LATCH`、`BLKSEQ`、`UNDRIVEN`、`UNOPTFLAT`、`CASEINCOMPLETE`、`COMBDLY` 与 `DECLFILENAME` 八类高频警告的真实输出（第 2 节）。

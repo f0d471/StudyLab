@@ -29,7 +29,16 @@ mut() {
   fi
 
   local got
-  got="$(bash "$d/check.sh" 2>/dev/null | grep '^  FAIL  ' | sed 's/^  FAIL  //' | tr '\n' '|' | sed 's/|$//')"
+  local rc=0 expected_rc=0
+  bash "$d/check.sh" >"$d/check.log" 2>&1 || rc=$?
+  if [ -n "$expect" ]; then expected_rc=1; fi
+  if [ "$rc" != "$expected_rc" ] || ! tail -1 "$d/check.log" | grep -Eq '^(PASS=[0-9]+ FAIL=[0-9]+ SKIP=0|[0-9]+ PASS / [0-9]+ FAIL / 0 SKIP)$'; then
+    echo "  BAD   $name (rc=$rc, inspect $d/check.log)"
+    tail -3 "$d/check.log"
+    BAD=$((BAD+1))
+    return
+  fi
+  got="$(cat "$d/check.log" | grep '^  FAIL  ' | sed 's/^  FAIL  //' | tr '\n' '|' | sed 's/|$//')"
   if [ "$got" = "$expect" ]; then
     echo "  OK    $name"
     OK=$((OK+1))
@@ -40,6 +49,8 @@ mut() {
 }
 
 rm -rf "$MUT_ROOT"
+export MUT_PDF_CACHE="$MUT_ROOT/pdf"
+mkdir -p "$MUT_PDF_CACHE" || exit 2
 mut "00-原样对照" ""
 
 mut "01-两个实参拆成常量" \

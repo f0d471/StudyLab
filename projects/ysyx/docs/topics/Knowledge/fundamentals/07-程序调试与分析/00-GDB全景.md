@@ -1,5 +1,7 @@
 # 00 GDB 全景
 
+[实验目录](../../labs/fundamentals/07-程序调试与分析/00-GDB全景/) · [沙箱与工具版本](../../labs/验证记录.md) · Linux x86-64、GCC 与 GDB
+
     实验    labs/fundamentals/07-程序调试与分析/00-GDB全景/
     环境    WSL2 沙箱：Ubuntu 26.04 LTS，GNU gdb 17.1、gdb-multiarch、
             riscv64-linux-gnu-gcc 15.2.0、qemu-riscv32 用户模式模拟器
@@ -39,7 +41,7 @@ Breakpoint 1, accumulate (n=3) at dbg_target.c:13
 
 断点自带编号（Breakpoint 1），`info breakpoints` 列出全部断点的编号、类型、处置与启用状态（`keep y`：处置为保持、启用为是）与命中计数（`breakpoint already hit 1 time`）。目标程序的局部变量与参数用 `info locals` 与 `print n` 就地可查（`$1 = 3`；GDB 把每次求值结果存进历史，`$1`、`$2` 递增编号）。
 
-契约要点：断点停在**函数体第一条语句之前**，此时参数已由调用方传入（`n=3` 可见），函数体尚未执行。断点按"文件：行号"或函数名设置；`D/02` 03 章的对照实验用的是符号形式 `break compute` 与地址形式 `break *compute` 两种。
+这一版未优化构建中，按函数名设置的断点停在**第一条可定位的源码语句之前**，此时参数已由调用方传入（`n=3` 可见），函数体尚未执行。断点按"文件：行号"或函数名设置；`D/02` 03 章的对照实验用的是符号形式 `break compute` 与地址形式 `break *compute` 两种。
 
 ## 2 单步
 
@@ -79,7 +81,7 @@ accumulate (n=3) at dbg_target.c:16
 #2  0x0000555555555220 in main () at dbg_target.c:24
 ```
 
-每帧有编号。`frame 1` 切换到 accumulate 的帧，之后 `info args`（`n = 3`）与 `info locals`（`buf = {1, 2, 3, 4}`）显示的是**那一帧**的参数与局部变量。同一个变量名在不同帧里值不同，切换帧就是切换视角。契约要点：`bt` 的帧顺序是从最内层（正在执行的函数）到最外层（main）；非当前帧一律带地址前缀，strip 之后连函数名也没有。
+每帧有编号。`frame 1` 切换到 accumulate 的帧，之后 `info args`（`n = 3`）与 `info locals`（`buf = {1, 2, 3, 4}`）显示的是**那一帧**的参数与局部变量。同一个变量名在不同帧里值不同，切换帧就是切换视角。契约要点：`bt` 的帧顺序是从最内层（正在执行的函数）到最外层（main）；本次非当前帧显示了返回地址和函数名。
 
 ## 5 表达式与类型
 
@@ -141,7 +143,7 @@ gdb-multiarch -q -batch -nx \
   build/rv_target
 ```
 
-（-q 静默不显示横幅，-batch 批处理模式跑完即退，-nx 不读初始化文件，让脚本输出只含命令结果。）实测输出：断点命中 `rv_target.c:6`（`int x = 0x1234` 的赋值行），`print x` 得 0（断点停在该语句之前，赋值尚未发生）；`break rv_target.c:8` 再 `continue` 后 `print x` 得 4661（行 7 的加法已执行，0x1234+1=0x1235=4661），`x/1xw &x` 读得 `0x00001235`，`info registers pc` 走 remote 协议读取，`detach` 干净脱开。这条链正是 NEMU 之后调试 RV32 的工业形态：**qemu 提供 gdbstub，multiarch GDB 提供前端**，与 SDB 完全运行在目标进程内部的形态互为对照。RV32 远程调试需要支持多架构或交叉的 GDB 构建（本沙箱用 gdb-multiarch）。
+（-q 静默不显示横幅，-batch 批处理模式跑完即退，-nx 不读初始化文件，让脚本输出只含命令结果。）实测输出：断点命中 `rv_target.c:6`（`int x = 0x1234` 的赋值行），`print x` 得 0（断点停在该语句之前，赋值尚未发生，这次读到的 0 不具有初始化保证）；`break rv_target.c:8` 再 `continue` 后 `print x` 得 4661（行 7 的加法已执行，0x1234+1=0x1235=4661），`x/1xw &x` 读得 `0x00001235`，`info registers pc` 走 remote 协议读取，`detach` 干净脱开。这条链正是 NEMU 之后调试 RV32 的工业形态：**qemu 提供 gdbstub，multiarch GDB 提供前端**，与 SDB 完全运行在目标进程内部的形态互为对照。RV32 远程调试需要支持多架构或交叉的 GDB 构建（本沙箱用 gdb-multiarch）。
 
 `detach` 与 `kill` 的差别：detach 让目标脱离调试器继续运行，kill 则终止目标。
 
@@ -154,20 +156,22 @@ gdb-multiarch -q -batch -nx \
 | 内存 | `x N EXPR` | `x/Nxw EXPR` | 格式串支持格式字母与大小字母 |
 | 求值 | `p EXPR` | `print EXPR` | GDB 带求值历史 `$1/$2` 与类型查询 |
 | 断点 | 无（讲义未要求） | `break` + `info breakpoints` | GDB 断点走 `int3` 覆写（详见 `D/02` 第 03 章与 `01-调试控制机制`） |
-| 监视点 | `w EXPR`（软件重求值） | `watch EXPR`（本实测为硬件监视点） | 机制不同、契约相同 |
+| 监视点 | `w EXPR`（软件重求值） | `watch EXPR`（本实测为硬件监视点） | 都能观察值变化，采样时机与作用域不同 |
 | 调用栈 | 无（PA1 未要求） | `bt` / `frame N` | GDB 依赖帧指针/调试信息 |
 | 远程 | 不适用（SDB 无远程形态） | `target remote` | SDB 在目标进程内部运行，GDB 可远程挂接 |
 
-SDB 的每个命令在 GDB 里都有对应物，且 GDB 的能力面（断点、栈帧、远程）远大于 PA1 的要求范围。讲义先安排 SDB 再对照 GDB，正是为了让最小集的每一条命令都能在全景表上找到位置。
+使用上表时，先写清楚当前调试目标。GDB 的 si 可能推进一条宿主指令，SDB 的 si 推进一条客户指令。用 gdb-multiarch 连接客户机 stub 后，前端仍是 GDB，推进的对象却变成了客户机。
 
 ## 10 已知的坑
 
-- **断点停在语句之前**。`break rv_target.c:6` 命中时打印该行变量，读到的还是赋值前的值（实测 `print x` 得 0，行内容却是 `int x = 0x1234`）；要看赋值后的值，`next` 过一行再 print。
+- **先核对停点对应的机器指令**。`break rv_target.c:6` 命中时打印该行变量，读到的还是赋值前的值（实测 `print x` 得 0，行内容却是 `int x = 0x1234`）；要看赋值后的值，`next` 过一行再 print。
 - **print 结果进历史**。`$1`、`$2` 是 GDB 的求值历史编号，每条 print 递增；编号会随会话漂移，用变量名而非 `$n` 定位更稳。
 - **`li` 大常量展开成两条**。源码一条 `li s0, 0x4444`，反汇编是 `lui` 加 `addi` 两条（展开规则见本主题章 `06-指令集与计算机体系结构/00` 第 5 节，`0x4444` 实例见 `06-指令集与计算机体系结构/01` 第 1 节）；在 GDB 里单步"一行源码"可能走过两条机器指令。
-- **strip 过的二进制 bt 只报地址**。非当前帧一律带地址前缀，strip 之后连函数名也没有（本章实测的 `#1` 是"地址加函数名"并存，因目标带 `-g`）；要看名字就得用带 `-g` 的构建。
+- **还能看到函数名，为什么找不到源行？** `--strip-debug` 去掉调试信息后，普通符号表或动态符号表仍可能提供名字。查 `nm`、`nm -D`、独立调试文件和行表。栈能否展开还取决于调用帧信息或平台回溯规则。
 - **RV32 远程调试需要 multiarch 或交叉构建，且 gdbstub 要先就绪**。本沙箱用 gdb-multiarch；gdbstub 所在进程未起来时 `target remote` 连接失败（拒绝或超时，视环境而定）。测试脚本里先 `sleep 1` 等 stub、用完 `kill` stub。
-- **qemu 被 kill 时以 SIGSEGV 退出**。测试脚本 kill 掉 gdbstub 进程时报段错误，这是 qemu 自身的退出路径，与被调试程序无关；全部检查项取自 kill 之前的会话输出，段错误发生在会话结束之后，不影响任何检查项。
+- **会话结束时的异常**。早期一次回收 QEMU 进程时观察到 SIGSEGV，原因未确认。该记录发生在取值之后，不能据此推断客户程序崩溃或 QEMU 的正常退出行为。
+
+先用 [D2 的错误总和](../../tutorials/D/02-程序状态与调试器原理/07-从错误总和追到第一条多余的访存.md)练习选择观察点，再试 [信号、系统调用与进程切换](05-信号、系统调用与进程切换.md)。
 
 ## 11 依据
 
@@ -185,6 +189,6 @@ SDB 的每个命令在 GDB 里都有对应物，且 GDB 的能力面（断点、
 | remote 协议/gdbstub/multiarch/detach | 8 | RV32 远程实测（`build/remote.log`）；qemu gdbstub 为 qemu 文档行为 |
 | SDB 命令表 | 9 | `D/02` 第 06 章第 1 节 |
 | li 展开两条 | 10 | `f06/00` 第 5 节实测 |
-| 非当前帧地址前缀（strip 后无函数名为 gdb 文档行为） | 10 | 本章带 `-g` 实测（`build/frame.log`，`#1` 帧地址与函数名并存） |
+| 本次回溯的地址与名称 | 10 | 本章带 `-g` 实测（`build/frame.log`，`#1` 帧地址与函数名并存） |
 
 实测环境与工具版本：GNU gdb 17.1、gdb-multiarch、riscv64-linux-gnu-gcc 15.2.0、qemu-riscv32（Ubuntu 26.04 沙箱）。全部工件在实验目录 `build/` 下，完整运行日志归档于 `cache/asset-scratch/`（`f0700-*.log`）。

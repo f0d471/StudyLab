@@ -2,6 +2,8 @@
 set -u
 export LC_ALL=C
 
+mkdir -p build
+export E4_NV_CACHE="$(mktemp -d "$PWD/build/nv-cache.XXXXXX")/nvboard"
 OK=0
 BAD=0
 
@@ -30,7 +32,7 @@ run_mut "00-baseline" pass true
 run_mut "01-drop-pin-from-nxdc" fail sed -i '/^b SW1/d' top.nxdc
 run_mut "02-break-light-reset-val" fail sed -i 's/led   <= 16'\''d1;/led   <= 16'\''d0;/' light.v
 run_mut "03-break-light-divider" fail sed -i 's/5000000/1000000/' light.v
-run_mut "04-break-dpi-rom-word" fail sed -i 's/0x44440003/0xdeadbeef/' tb_dpi_dev.cpp
+run_mut "04-break-dpi-rom-word" fail sed -i 's/0x22220001/0xdeadbeef/' tb_dpi_dev.cpp
 run_mut "05-skip-nvboard-init" fail sed -i 's/nvboard_init();//' main_sw.cpp
 
 echo "MUTATE SUMMARY: $OK OK, $BAD BAD"

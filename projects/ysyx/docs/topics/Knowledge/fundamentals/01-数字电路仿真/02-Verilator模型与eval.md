@@ -3,12 +3,12 @@
     实验    labs/fundamentals/01-数字电路仿真/02-Verilator模型与eval/
     环境    WSL2 沙箱：Ubuntu 26.04 LTS，内核 6.6.114.1-microsoft-standard-WSL2
             Verilator 5.052 2026-09-05 rev 5.052-983a06a，g++ 15.2.0，GNU Make 4.4.1
-            本篇的输出与生成代码均为 2026-11-13 在沙箱里实跑
+            初次取样 2026-11-13，本轮复查见 labs/验证记录.md
     被引用  tutorials/E/04-仿真与验证/01 第 2–3 节、02 第 1–2 节、06 第 1 节
 
 ---
 
-**读前须知**：先读完 [tutorials/E/04-仿真与验证/01](../../tutorials/E/04-仿真与验证/01-电路怎样在计算机中运行.md) 与 [02](../../tutorials/E/04-仿真与验证/02-求值、时间与时钟.md)。本篇默认读者已经知道这几件事：`verilator --cc --exe --build` 做了哪四步；端口是模型类里的引用，绑定在根对象 `TOP` 的同名成员上；`eval` 在运行库里按区循环；ico 区靠"和上次记下的值比较"决定要不要重算。本篇从这些结论往下挖一层，回答下面八个问题。
+先读完 [tutorials/E/04-仿真与验证/01](../../tutorials/E/04-仿真与验证/01-电路怎样在计算机中运行.md) 与 [02](../../tutorials/E/04-仿真与验证/02-求值、时间与时钟.md)。本篇默认读者已经知道这几件事：`verilator --cc --exe --build` 做了哪四步；端口是模型类里的引用，绑定在根对象 `TOP` 的同名成员上；`eval` 在运行库里按区循环；ico 区靠"和上次记下的值比较"决定要不要重算。本篇从这些结论往下挖一层，回答下面八个问题。
 
 1. testbench 写 `new Vtop{contextp}` 时，构造出来的是哪几个对象，它们怎样连在一起（第 1 节）
 2. 端口的 C++ 类型怎样随位宽变化，超过 64 位怎么存（第 2 节）
@@ -33,7 +33,7 @@ bash check.sh
 
 ## 1 模型的三层对象
 
-教程第 2.1 节列过 `--cc` 产出的 13 个文件。这一节的问题：testbench 写 `new Vtop{contextp}` 时，这些文件里的哪些类被构造出来，它们之间怎样连接。
+查看本节生成目录时，先沿构造函数追踪对象关系。testbench 写 `new Vtop{contextp}` 时，这些文件里的哪些类被构造出来，它们之间怎样连接。
 
 ### 1.1 产物清单
 
@@ -75,7 +75,7 @@ Vtop_classes.mk
 | `V..._chain_pub.h` 与三个 `V..._chain_pub*.cpp` | 没有被并进根类的模块，单独成一个类 | 信号上有 `/*verilator public*/` 时（第 5 节） |
 | `V...__Dpi.h`、`V...__Dpi.cpp` | DPI 的声明与包装 | 信号上有 `public` 或 `public_flat` 标记时（第 5 节） |
 | `V...__main.cpp` | 生成的 `main()` | 加 `--main` 或 `--binary` 时（第 8 节） |
-| `V...__ALL.cpp`、`.o`、`.a`、`.d` 和可执行文件 | 编译产物 | 加 `--build` 以后（教程 2.2 节） |
+| `V...__ALL.cpp`、`.o`、`.a`、`.d` 和可执行文件 | 编译产物 | 加 `--build` 以后 |
 
 ### 1.2 三个类
 
@@ -100,7 +100,7 @@ Vtop::Vtop(VerilatedContext* _vcontextp__, const char* _vcname__)
 
 1. `vlSymsp{new Vtop__Syms(...)}`：再 `new` 一个符号表对象 `Vtop__Syms`，把指针存进 `vlSymsp`。
 2. `m_evalLoop{*this, 10000}`：构造求值循环对象，告诉它属于哪个模型、收敛上限是 10000（第 6 节）。
-3. `a{vlSymsp->TOP.a}` 三行：把端口引用 `a`、`b`、`f` 绑定到符号表里 `TOP` 的同名成员（教程 3.1 节）。
+3. `a{vlSymsp->TOP.a}` 三行：把端口引用 `a`、`b`、`f` 绑定到符号表里 `TOP` 的同名成员。
 4. `rootp{&(vlSymsp->TOP)}`：`rootp` 存的是 `TOP` 的地址。
 
 `TOP` 是什么，看 `build/cc/Vtop__Syms.h` 第 20 至 28 行：
@@ -133,7 +133,7 @@ class alignas(VL_CACHE_LINE_BYTES) Vtop__Syms final : public VerilatedSyms {
     VlUnpacked<QData/*63:0*/, 2> __VicoTriggered;
 ```
 
-这里的 `VL_IN8(a,0,0)` 没有 `&`，展开成 `CData a;`，是真正存放端口值的字节。`Vtop.h` 第 34 行的 `VL_IN8(&a,0,0)` 带 `&`，是引用。后五个成员是教程 4.2 节见过的触发记录：上次记下的 `a`、`b`，"ico 区是否第一次调用"的标志，以及 Settle 区和 ico 区的触发位。`VlUnpacked<QData/*63:0*/, 2>` 是运行库的数组类型，读作"2 个 64 位无符号数"：触发位最多 128 个，第 0 至 63 位在第一个字里，第 64 位是第二个字的最低位。
+这里的 `VL_IN8(a,0,0)` 没有 `&`，展开成 `CData a;`，是真正存放端口值的字节。`Vtop.h` 第 34 行的 `VL_IN8(&a,0,0)` 带 `&`，是引用。后五个成员是模型内部的触发记录：上次记下的 `a`、`b`，"ico 区是否第一次调用"的标志，以及 Settle 区和 ico 区的触发位。`VlUnpacked<QData/*63:0*/, 2>` 是运行库的数组类型，读作"2 个 64 位无符号数"：触发位最多 128 个，第 0 至 63 位在第一个字里，第 64 位是第二个字的最低位。
 
 三者的关系：
 
@@ -152,7 +152,7 @@ Vtop (new Vtop{contextp})          Vtop__Syms (new in Vtop ctor)
 
 ### 1.3 eval 怎样从运行库回到生成代码
 
-`Vtop` 的声明以 `class ... Vtop VL_NOT_FINAL : public VerilatedModel` 开头（`Vtop.h` 第 17 行），意思是 `Vtop` 继承自运行库的通用类 `VerilatedModel`。运行库的求值循环 `VerilatedEvalLoop` 只认识 `VerilatedModel` 这个通用接口，接口里声明了 `evalIco`、`evalAct` 等函数；`Vtop` 为本设计填上它们的实现（`Vtop.h` 第 91 至 110 行带 `override` 的那一组）。这里的机制是 C++ 的虚函数：基类 `VerilatedModel` 把 `evalIco`、`evalAct` 这些函数声明成虚函数，`Vtop` 用 `override` 提供自己的实现；`VerilatedEvalLoop` 手里的 `m_model` 是基类引用 `VerilatedModel&`，通过基类引用调用虚函数时，执行的是实际对象（`Vtop`）的那一份实现。教程 4.2 节的调用链因此是一个来回：
+`Vtop` 的声明以 `class ... Vtop VL_NOT_FINAL : public VerilatedModel` 开头（`Vtop.h` 第 17 行），意思是 `Vtop` 继承自运行库的通用类 `VerilatedModel`。运行库的求值循环 `VerilatedEvalLoop` 只认识 `VerilatedModel` 这个通用接口，接口里声明了 `evalIco`、`evalAct` 等函数；`Vtop` 为本设计填上它们的实现（`Vtop.h` 第 91 至 110 行带 `override` 的那一组）。这里的机制是 C++ 的虚函数：基类 `VerilatedModel` 把 `evalIco`、`evalAct` 这些函数声明成虚函数，`Vtop` 用 `override` 提供自己的实现；`VerilatedEvalLoop` 手里的 `m_model` 是基类引用 `VerilatedModel&`，通过基类引用调用虚函数时，执行的是实际对象（`Vtop`）的那一份实现。本篇生成代码与运行轨迹的调用链因此是一个来回：
 
 ```text
 top->eval()                         Vtop.h:61          generated
@@ -174,7 +174,7 @@ top->eval()                         Vtop.h:61          generated
 
 后两个在第 8 节有延迟的设计里会变样。
 
-最后一个名字：`___024root` 里的 `024` 是十六进制数，`$` 的 ASCII 码是 0x24，`___024root` 就是 `$root`（教程 2.1 节）。
+最后一个名字：`___024root` 里的 `024` 是十六进制数，`$` 的 ASCII 码是 0x24，`___024root` 就是 `$root`。
 
 小结：`new Vtop` 构造出三层对象。`Vtop` 是对外的接口，`Vtop__Syms` 持有根对象 `TOP`，`TOP` 里存着设计的全部状态；端口引用和 `rootp` 都指向 `TOP`。运行库的 `evalImpl()` 通过 `VerilatedModel` 接口回调生成代码里的各区函数。接下来的问题：`TOP` 里的成员用什么 C++ 类型存放。
 
@@ -281,7 +281,7 @@ struct VlWide final {
 
 字数怎么算：`verilatedos.h` 第 488 行 `#define VL_WORDS_I(nbits) (((nbits) + (VL_EDATASIZE - 1)) >> VL_EDATASIZE_LOG2)`，其中 `VL_EDATASIZE` 是 32、`VL_EDATASIZE_LOG2` 是 5（第 477、478 行）。右移 5 位就是除以 32，加 31 是为了向上取整。65 位：(65 + 31) / 32 = 96 / 32 = 3 个字。
 
-三个字里哪一个装最高位，看调试构建的宽度检查（教程 4.5 节）。`build/w/Vwidths___024root__0.cpp` 第 215 至 217 行：
+三个字里哪一个装最高位，看调试构建的宽度检查（教程第 01 篇第 4 节）。`build/w/Vwidths___024root__0.cpp` 第 215 至 217 行：
 
 ```cpp
     if (VL_UNLIKELY(((vlSelfRef.w65[2U] & 0xfffffffeU)))) {
@@ -394,7 +394,7 @@ int main(int argc, char** argv) {
 ```
 
 ```bash
-verilator --cc --exe --build -j 0 -Wall --Mdir build/hr tb_hier.cpp hier.v sub.v
+verilator --cc --exe --build -j 1 -Wall --Mdir build/hr tb_hier.cpp hier.v sub.v
 build/hr/Vhier
 ```
 
@@ -420,7 +420,7 @@ incomplete type 指的就是只有提前声明、看不到成员的类型。
 
 ## 4 一次 eval 的逐行轨迹
 
-教程 4.2 节从源码推出了 ico 区的循环。这一节换一种办法：让运行库把一次 `eval` 里调用的每个函数都打印出来，逐行对照。
+下面从运行轨迹重建 ico 区的循环。这一节换一种办法：让运行库把一次 `eval` 里调用的每个函数都打印出来，逐行对照。
 
 ### 4.1 调试打印的两个开关
 
@@ -450,7 +450,7 @@ incomplete type 指的就是只有提前声明、看不到成员的类型。
 1. 编译时定义了 `VL_DEBUG`：展开成"调试级别非 0 时执行这句打印"。
 2. 没有定义：展开成空循环，打印语句根本不进程序。
 
-所以要两个开关同时打开。编译时加 Verilator 的 `--runtime-debug`，它让 g++ 带上 `-DVL_DEBUG`（教程 4.5 节）；运行时加参数 `+verilator+debug`，由 `contextp->commandArgs` 交给运行库，把调试级别设成非 0（man 页第 343 行）。只开第二个时，运行库会提示 `Verilated::debug attempted, but compiled without VL_DEBUG, so messages suppressed.`（`verilated.cpp` 第 3836 至 3839 行）。
+所以要两个开关同时打开。编译时加 Verilator 的 `--runtime-debug`，它让 g++ 带上 `-DVL_DEBUG`（教程第 01 篇第 4 节）；运行时加参数 `+verilator+debug`，由 `contextp->commandArgs` 交给运行库，把调试级别设成非 0（man 页第 343 行）。只开第二个时，运行库会提示 `Verilated::debug attempted, but compiled without VL_DEBUG, so messages suppressed.`（`verilated.cpp` 第 3836 至 3839 行）。
 
 `VL_DBG_MSGF` 在 `verilated.cpp` 第 365 至 379 行，最后一句是：
 
@@ -505,7 +505,7 @@ int main(int argc, char** argv) {
 3. 每次 `eval` 之后打印一次 `f`，以 `after` 开头。
 
 ```bash
-verilator --cc --exe --build -j 0 -Wall --runtime-debug --Mdir build/tr tb_trace.cpp top.v
+verilator --cc --exe --build -j 1 -Wall --runtime-debug --Mdir build/tr tb_trace.cpp top.v
 build/tr/Vtop +verilator+debug > build/trace.txt 2>&1; echo "exit=$?"
 ```
 
@@ -557,18 +557,18 @@ after E1: f=1
 ### 4.3 逐段读 E1
 
 1. 第 1 行：`commandArgs` 读到 `+verilator+debug`，运行库宣布调试打开（`verilated.cpp` 第 3834、3835 行）。
-2. 第 2 行 `ctor_var_reset`：`new Vtop` 时给所有变量赋初值（教程 4.4 节），在 E1 的标记之前。
+2. 第 2 行 `ctor_var_reset`：`new Vtop` 时给所有变量赋初值，在 E1 的标记之前。
 3. `+++++TOP Evaluate Vtop::eval_step` 与 `+ Eval`：分别来自 `Vtop.cpp` 第 60 行和 `verilated.cpp` 第 4056 行，一次 `eval` 开始。
 4. `eval_debug_assertions`：`evalBegin()`（`Vtop.cpp` 第 64 至 70 行）在调试构建里调用它，检查输入有没有超出宽度的位（第 2.3 节）。
 5. `+ Initial`、`eval_static`、`eval_initial`：只在第一次 `eval` 出现的初始化（`verilated.cpp` 第 4067 至 4079 行）。`eval_static` 的函数体只有两句（`build/tr/Vtop___024root__0__Slow.cpp` 第 12、13 行），把此刻的 `a`、`b` 记成"上次的值"。testbench 在 E1 之前已经写了 `a=1`、`b=0`，所以记下的就是 1 和 0。
 6. 两次 `eval_stl`：Settle 区。它在初始化之后用初值把组合逻辑算一遍。本设计的 Settle 区只有一个触发位，就是"本轮第一次调用"的内部位，编号 0（`build/tr/Vtop___024root__0__Slow.cpp` 第 34 至 36 行），函数体是 `f = a ^ b`（第 46 至 51 行）。第一次调用内部位为 1，执行并返回真；第二次没有任何触发，返回假，Settle 结束。
 7. `eval_sample`：每次 `eval` 一次。
-8. 两次 `eval_ico`：第一次调用时三个触发位为 1。按比较算，第 0、1 位本该是 0：`eval_static` 刚把 `a=1`、`b=0` 记成上次的值，`a`、`b` 都没变。它们为 1，是因为这是模型的第一次 ico 调用，标志 `__VicoDidInit` 还是 0，生成代码在比较之后把这两位强制置 1，同时把标志置 1（`build/tr/Vtop___024root__0.cpp` 第 30 至 42 行，教程 4.2 节第 4 点）。函数体因此执行一次 `f = a ^ b`，结果和 Settle 区算出的相同。第 64 位是 `__VicoTriggered[1]` 的最低位，即"本轮第一次调用"的内部位（64 加 0）。第二次调用没有触发，返回假。
-9. `eval_act` 到 `eval_react` 各一次：本设计在这些区里没有逻辑，函数直接返回假（教程 4.2 节），各循环转一圈就退出。`eval_postponed` 也在末尾被调用一次，但它是 `void` 函数，没有返回值，不在任何循环里，由运行库直接调用（`verilated.cpp` 第 4129、4130 行）。
+8. 两次 `eval_ico`：第一次调用时三个触发位为 1。按比较算，第 0、1 位本该是 0：`eval_static` 刚把 `a=1`、`b=0` 记成上次的值，`a`、`b` 都没变。它们为 1，是因为这是模型的第一次 ico 调用，标志 `__VicoDidInit` 还是 0，生成代码在比较之后把这两位强制置 1，同时把标志置 1（`build/tr/Vtop___024root__0.cpp` 第 30 至 42 行）。函数体因此执行一次 `f = a ^ b`，结果和 Settle 区算出的相同。第 64 位是 `__VicoTriggered[1]` 的最低位，即"本轮第一次调用"的内部位（64 加 0）。第二次调用没有触发，返回假。
+9. `eval_act` 到 `eval_react` 各一次：本设计在这些区里没有逻辑，函数直接返回假，各循环转一圈就退出。`eval_postponed` 也在末尾被调用一次，但它是 `void` 函数，没有返回值，不在任何循环里，由运行库直接调用（`verilated.cpp` 第 4129、4130 行）。
 10. `End-of-eval cleanup`：`evalEnd()`（`Vtop.cpp` 第 72 至 75 行）调用 `Verilated::endOfEval`，打印这一行（`verilated.cpp` 第 4029 行）。
 11. `after E1: f=1`：testbench 自己的打印，1 ^ 0 = 1。
 
-每次调用 `eval_ico` 后面都跟着 `dump_triggers__ico` 和两次 `trigger_anySet__ico`。`dump_triggers__ico` 是调试打印本身，它先调用一次 `trigger_anySet__ico` 决定要不要打印 `No 'ico' region triggers active`（`build/tr/Vtop___024root__0__Slow.cpp` 第 146 行），然后逐位打印；第二次 `trigger_anySet__ico` 才是 `eval_ico` 自己用来决定执不执行函数体的那次（教程 4.2 节第 5 点）。
+每次调用 `eval_ico` 后面都跟着 `dump_triggers__ico` 和两次 `trigger_anySet__ico`。`dump_triggers__ico` 是调试打印本身，它先调用一次 `trigger_anySet__ico` 决定要不要打印 `No 'ico' region triggers active`（`build/tr/Vtop___024root__0__Slow.cpp` 第 146 行），然后逐位打印；第二次 `trigger_anySet__ico` 才是 `eval_ico` 自己用来决定执不执行函数体的那次。
 
 把每段里的区名按出现顺序抽出来，去掉 `dump_triggers` 与 `trigger_anySet` 这些辅助调用。E1 和 E2 抽出来是：
 
@@ -598,7 +598,7 @@ after E4: f=7
 after E5: f=1
 ```
 
-E3 说明本设计的 ico 区每次 `eval` 都调用两次：内部位让第一次调用总是返回真，但 `f = a ^ b` 外面那个 `if` 只看第 0、1 位（`build/tr/Vtop___024root__0.cpp` 第 53 行，教程 4.2 节第 6 点），这两位为 0 时函数体不执行。"两次"取决于设计：第 7 节的 `seq` 在 ico 区没有要算的东西，它的 `eval_ico` 无条件返回假，每次 `eval` 只调用一次。
+E3 说明本设计的 ico 区每次 `eval` 都调用两次：内部位让第一次调用总是返回真，但 `f = a ^ b` 外面那个 `if` 只看第 0、1 位（`build/tr/Vtop___024root__0.cpp` 第 53 行），这两位为 0 时函数体不执行。"两次"取决于设计：第 7 节的 `seq` 在 ico 区没有要算的东西，它的 `eval_ico` 无条件返回假，每次 `eval` 只调用一次。
 
 E4 说明 `eval` 判断要不要重算，只看输入有没有变，不看输出对不对。`f` 只是 `TOP` 里的一个字节，testbench 往里写 7，它就是 7；输入没变，`eval` 不会去纠正它，直到 E5 的 `a` 变了才重算。testbench 不应该写输出端口。
 
@@ -686,7 +686,7 @@ int main(int argc, char** argv) {
 ```
 
 ```bash
-verilator --cc --exe --build -j 0 -Wall --Mdir build/ch tb_chain.cpp chain.v
+verilator --cc --exe --build -j 1 -Wall --Mdir build/ch tb_chain.cpp chain.v
 build/ch/Vchain
 ```
 
@@ -713,7 +713,7 @@ a=1 b=1 f=1
 
 `t1`、`t2` 的消失是编译时两件事的结果，一是排序，二是代入。
 
-1. **排序**：Verilator 在编译时分析每条赋值读哪些信号、写哪个信号，按依赖关系排出固定的顺序，被依赖的先算（教程 8.1 节）。源码里的书写顺序不参与决定。
+1. **排序**：Verilator 在编译时分析每条赋值读哪些信号、写哪个信号，按依赖关系排出固定的顺序，被依赖的先算。源码里的书写顺序不参与决定。
 2. **代入**：`t1`、`t2` 只被用了一次，Verilator 把它们的表达式直接代进 `f` 的式子，中间线就不再需要存储。
 
 所以 Verilog 里的 `assign` 描述的是连线关系，写的先后不影响结果。代价是中间线从模型里消失了，C++ 读不到 `t1`。
@@ -795,7 +795,7 @@ int main(int argc, char** argv) {
 ```
 
 ```bash
-verilator --cc --exe --build -j 0 -Wall --Mdir build/cpr tb_pub.cpp chain_pub.v
+verilator --cc --exe --build -j 1 -Wall --Mdir build/cpr tb_pub.cpp chain_pub.v
 build/cpr/Vchain_pub
 ```
 
@@ -825,7 +825,7 @@ t1=1 f=0
 `tb_flat.cpp` 由 `tb_pub.cpp` 改三处得到：`Vchain_pub` 都换成 `Vchain_flat`；第三行改为包含根类头文件 `Vchain_flat___024root.h`；`printf` 里读 `top->rootp->chain_flat__DOT__t1`。
 
 ```bash
-verilator --cc --exe --build -j 0 -Wall --Mdir build/cfr tb_flat.cpp chain_flat.v
+verilator --cc --exe --build -j 1 -Wall --Mdir build/cfr tb_flat.cpp chain_flat.v
 build/cfr/Vchain_flat
 ```
 
@@ -841,11 +841,11 @@ t1=1 f=0
 
 ## 6 收敛上限
 
-教程第 8 节的组合环在第二次 `eval` 里报 `Input combinational region did not converge after '--converge-limit' of 10000 tries`。这一节的问题：10000 从哪里来，能不能改；报错里的区名为什么是 Input combinational。
+教程第 02 篇第 2 节的组合环在第二次 `eval` 里报 `Input combinational region did not converge after '--converge-limit' of 10000 tries`。这一节的问题：10000 从哪里来，能不能改；报错里的区名为什么是 Input combinational。
 
 ### 6.1 把上限改成 50，一开始就闭合环
 
-`loop.v` 与教程第 8 节相同：
+`loop.v` 与教程第 02 篇第 2 节相同：
 
 ```verilog
 module loop(
@@ -879,10 +879,10 @@ int main(int argc, char** argv) {
 }
 ```
 
-这个设计里有一个组合环，`x` 的表达式用到 `x` 自己，构建时 Verilator 会报 UNOPTFLAT 警告；警告默认是致命的，所以加 `-Wno-UNOPTFLAT` 单独关掉它（教程 8.1 节）。环本身并没有被修好，只是推迟到运行时才暴露。另一个选项是 `--converge-limit 50`：
+这个设计里有一个组合环，`x` 的表达式用到 `x` 自己，构建时 Verilator 会报 UNOPTFLAT 警告；警告默认是致命的，所以加 `-Wno-UNOPTFLAT` 单独关掉它。环本身并没有被修好，只是推迟到运行时才暴露。另一个选项是 `--converge-limit 50`：
 
 ```bash
-verilator --cc --exe --build -j 0 -Wall -Wno-UNOPTFLAT --converge-limit 50 --Mdir build/lp tb_loop.cpp loop.v
+verilator --cc --exe --build -j 1 -Wall -Wno-UNOPTFLAT --converge-limit 50 --Mdir build/lp tb_loop.cpp loop.v
 build/lp/Vloop; echo "exit=$?"
 ```
 
@@ -927,11 +927,11 @@ exit=1
 
 `checkConvergence`（`verilated.h` 第 408 至 411 行）在圈数大于上限时调用 `didNotConverge`，后者把这个名字拼进报错（`verilated.cpp` 第 4044 至 4052 行）。
 
-教程第 8 节先用 `en=0` 做了第一次 `eval`：Settle 区收敛，然后 `en=1` 的第二次 `eval` 里环在 ico 区闭合，所以报 Input combinational。本节在第一次 `eval` 之前就设了 `en=1`，环在 Settle 区就闭合了。Settle 区的函数体 `build/lp/Vloop___024root__0__Slow.cpp` 第 58 至 67 行和 ico 区一样是 `x = ~f & en; f = x;`。函数体执行的条件是"本轮第一次调用"的内部位为 1，或者 `f` 和上次记下的值不同（第 35 至 42 行、第 58、59 行）。`en=1` 时每执行一次 `f` 就翻转一次，第二个条件永远成立。
+教程第 02 篇第 2 节先用 `en=0` 做了第一次 `eval`：Settle 区收敛，然后 `en=1` 的第二次 `eval` 里环在 ico 区闭合，所以报 Input combinational。本节在第一次 `eval` 之前就设了 `en=1`，环在 Settle 区就闭合了。Settle 区的函数体 `build/lp/Vloop___024root__0__Slow.cpp` 第 58 至 67 行和 ico 区一样是 `x = ~f & en; f = x;`。函数体执行的条件是"本轮第一次调用"的内部位为 1，或者 `f` 和上次记下的值不同（第 35 至 42 行、第 58、59 行）。`en=1` 时每执行一次 `f` 就翻转一次，第二个条件永远成立。
 
-圈数怎样数：`++stlIterCount` 先加一再检查，检查通过才调用 `evalStl`。第 1 至 50 圈的检查都通过，`evalStl` 执行了 50 次；第 51 圈时 51 大于 50，报错退出。退出码 1 的来由见教程 4.5 节（`vl_fatal` 调用 `exit(1)`）。
+圈数怎样数：`++stlIterCount` 先加一再检查，检查通过才调用 `evalStl`。第 1 至 50 圈的检查都通过，`evalStl` 执行了 50 次；第 51 圈时 51 大于 50，报错退出。退出码 1 的来由见教程第 01 篇第 4 节（`vl_fatal` 调用 `exit(1)`）。
 
-上限只决定"多久以后放弃"。真的组合环在任何上限下都不会收敛，正确的做法是把环拆掉（教程第 8 节）。
+上限只决定"多久以后放弃"。真的组合环在任何上限下都不会收敛，正确的做法是把环拆掉（教程第 02 篇第 2 节）。
 
 小结：收敛上限是生成代码时写进模型构造函数的常数，默认 10000，用 `--converge-limit` 改。报错里的区名告诉你环是在哪个区闭合的：第一次 `eval` 里就闭合是 Settle，之后才闭合是 Input combinational。接下来的问题：有寄存器时，act 区和 NBA 区怎样工作，输入和时钟同时变化会怎样。
 
@@ -939,7 +939,7 @@ exit=1
 
 ## 7 输入和时钟在同一次 eval 里变
 
-时钟在 Verilator 的模型里就是又一个输入（教程 4.3 节）。这一节的问题：testbench 在同一次 `eval` 之前同时改了数据输入和时钟，寄存器取到的是改之前还是改之后的数据。
+时钟在 Verilator 的模型里就是又一个输入。这一节的问题：testbench 在同一次 `eval` 之前同时改了数据输入和时钟，寄存器取到的是改之前还是改之后的数据。
 
 ### 7.1 两种写法
 
@@ -997,7 +997,7 @@ int main(int argc, char** argv) {
 3. `mark` 和第 4 节的一样，打印以 `==` 开头的标记，7.3 节看轨迹时用。不开调试时，标记只是多出来的几行打印。
 
 ```bash
-verilator --cc --exe --build -j 0 -Wall --Mdir build/sq tb_seq.cpp seq.v
+verilator --cc --exe --build -j 1 -Wall --Mdir build/sq tb_seq.cpp seq.v
 build/sq/Vseq
 ```
 
@@ -1048,7 +1048,7 @@ NBA 区（第 86 至 107 行）在触发时执行寄存器的更新：
 用第 4 节的办法看 act 区和 NBA 区怎样转。带 `--runtime-debug` 再构建一份：
 
 ```bash
-verilator --cc --exe --build -j 0 -Wall --runtime-debug --Mdir build/sqd tb_seq.cpp seq.v
+verilator --cc --exe --build -j 1 -Wall --runtime-debug --Mdir build/sqd tb_seq.cpp seq.v
 build/sqd/Vseq +verilator+debug > build/seqtrace.txt 2>&1; echo "exit=$?"
 ```
 
@@ -1122,7 +1122,7 @@ testbench 的写法由此确定：改数据输入和给上升沿放在两次 `ev
 
 ## 8 延迟：--timing、--no-timing 与 --binary
 
-仿真时间由 testbench 调用 `timeInc` 推进，`eval` 自己不推进时间（教程 4.3 节）。这一节的问题：设计里写了 `#10` 这样的延迟，Verilator 怎样处理。
+仿真时间由 testbench 调用 `timeInc` 推进，`eval` 自己不推进时间。这一节的问题：设计里写了 `#10` 这样的延迟，Verilator 怎样处理。
 
 ### 8.1 四种构建
 
@@ -1177,7 +1177,7 @@ verilator --cc --no-timing --Mdir build/d2 dly.v
 第三种，`--binary`：
 
 ```bash
-verilator --binary -j 0 -Wall --Mdir build/d dly.v
+verilator --binary -j 1 -Wall --Mdir build/d dly.v
 build/d/Vdly; echo "exit=$?"
 ```
 
@@ -1197,7 +1197,7 @@ exit=0
 第四种，在 `--binary` 后面再加 `--no-timing`，并用 `-Wno-STMTDLY` 关掉那条警告：
 
 ```bash
-verilator --binary -j 0 -Wall --no-timing -Wno-STMTDLY --Mdir build/d3 dly.v
+verilator --binary -j 1 -Wall --no-timing -Wno-STMTDLY --Mdir build/d3 dly.v
 build/d3/Vdly
 ```
 
@@ -1263,10 +1263,10 @@ VlCoroutine Vdly___024root___eval_initial__TOP__Vtiming__0(Vdly___024root* vlSel
 
 1. 时刻 0，第一次 `eval`：初始化时启动 `initial` 协程，执行到 `co_await` 登记 10 时刻并挂起，`eval` 返回。
 2. `eventsPending()` 为真，`nextTimeSlot()` 返回 10，仿真时间设成 10。
-3. 时刻 10 的 `eval`：act 区的触发条件是调度器里有等待当前时刻的协程（`Vdly___024root__0.cpp` 第 58 行），成立，于是调用 `__VdlySched.resume()`（第 73 行）恢复协程。协程打印 `t=10 hello`，执行 `$finish`，`gotFinish` 立起来（教程 2.3 节）。
+3. 时刻 10 的 `eval`：act 区的触发条件是调度器里有等待当前时刻的协程（`Vdly___024root__0.cpp` 第 58 行），成立，于是调用 `__VdlySched.resume()`（第 73 行）恢复协程。协程打印 `t=10 hello`，执行 `$finish`，`gotFinish` 立起来。
 4. 循环条件不再成立，退出循环，调用 `final()`，再调用 `statsPrintSummary()` 打印 Simulation Report 那三行（`Vdly__main.cpp` 第 32 至 36 行）。
 
-本课程的电路由 C++ testbench 驱动，时间由 testbench 推进（教程 4.3 节），设计本身是可综合的 RTL，不写 `#` 延迟。`#` 延迟出现在用 Verilog 写的 testbench 里，读到这样的代码时，用 `--timing` 或 `--binary` 构建。
+本课程的电路由 C++ testbench 驱动，时间由 testbench 推进，设计本身是可综合的 RTL，不写 `#` 延迟。`#` 延迟出现在用 Verilog 写的 testbench 里，读到这样的代码时，用 `--timing` 或 `--binary` 构建。
 
 小结：Verilator 遇到延迟必须明确选择：`--no-timing` 忽略延迟，所有延迟都当 0，构建时还要再加 `-Wno-STMTDLY` 关掉警告，或者用 `-Wno-fatal` 让警告不致命；`--timing` 把带延迟的过程编译成协程，由延迟调度器在到点时恢复。时间由 `main()` 的循环用 `eventsPending()` 和 `nextTimeSlot()` 推进，`--binary` 会生成这个循环。没有延迟的设计里，推进时间是 testbench 的事。
 
@@ -1314,7 +1314,7 @@ VlCoroutine Vdly___024root___eval_initial__TOP__Vtiming__0(Vdly___024root* vlSel
     5. E3 什么都没改，为什么 eval_ico 仍被调用两次？seq 为什么每次只调用一次？(4.4 7.3)
     6. tb_hier.cpp 不包含 Vhier___024root.h 会怎样？Vhier.h 里的提前声明为什么不够？(3.3)
     7. 把 chain.v 的三条 assign 改回正序，生成代码会变吗？                    (5.2)
-    8. 教程第 8 节报 Input combinational，本篇第 6 节报 Settle，差别从哪里来？ (6.3)
+    8. 教程第 02 篇第 2 节报 Input combinational，本篇第 6 节报 Settle，差别从哪里来？ (6.3)
     9. 上升沿那次 eval 里，act、inact、nba 为什么各出现两次？                 (7.3)
     10. 时序电路的 testbench 为什么不能在 clk 从 0 改成 1 的同一次 eval 前改数据？(7.4)
     11. 只加 --no-timing 为什么构建失败？忽略延迟以后 dly.v 打印什么？         (8.1)
@@ -1363,7 +1363,7 @@ VlCoroutine Vdly___024root___eval_initial__TOP__Vtiming__0(Vdly___024root* vlSel
 | 4.4 | `final()` 调用 `eval_final` | `Vtop.cpp` 第 168 至 172 行 |
 | 5.1 | chain 的真值表 | `build/ch/Vchain` 的输出 |
 | 5.2 | 三条 `assign` 并成一条表达式，`t1`、`t2` 消失 | `build/ch/Vchain___024root__0.cpp` 第 56 至 58 行；`build/ch/Vchain___024root.h` 第 16 至 24 行 |
-| 5.2 | 编译时按依赖排序 | 教程 8.1 节；指南 14.3 节 UNOPTFLAT（第 6227 至 6241 行） |
+| 5.2 | 编译时按依赖排序 | 指南 14.3 节 UNOPTFLAT（第 6227 至 6241 行） |
 | 5.3 | `public` 拆出模块类、`public_flat` 留在根类 | `build/cp/Vchain_pub_chain_pub.h` 第 13 至 20 行、`Vchain_pub___024root.h` 第 17 行、`Vchain_pub.h` 第 44 行；`build/cf/Vchain_flat___024root.h` 第 20 行 |
 | 5.3 | 变量上的 `public` 连带模块变成 public，否则用 `public_flat` | 指南 `/*verilator public*/ (on variable)` 一条（第 2600 至 2603 行） |
 | 5.3 | `tb_pub`、`tb_flat` 读到 `t1=1 f=0`；`Vchain_pub.h` 只提前声明模块类 | `build/cp/Vchain_pub.h` 第 16 行 |

@@ -9,7 +9,7 @@
 
 ---
 
-**读前须知**：先阅读 [02-Verilator模型与eval](02-Verilator模型与eval.md) 与 [04-Verilator编译管线、内部优化与语言边界](04-Verilator编译管线、内部优化与语言边界.md)，掌握 Verilator 的三层模型对象、端口访问方式与 `public_flat_rd` 可见性标注。当仿真对象从简单组合电路成长为处理器核（如 NPC）或 SoC 时，单靠顶层端口驱动已经不够：RTL 内部需要在访存、停机指令（`ebreak`）或 DiffTest 同步点直接与 C/C++ 侧的内存模型、设备模型、调试器交互。本篇解答三个核心问题：
+先阅读 [02-Verilator模型与eval](02-Verilator模型与eval.md) 与 [04-Verilator编译管线、内部优化与语言边界](04-Verilator编译管线、内部优化与语言边界.md)，掌握 Verilator 的三层模型对象、端口访问方式与 `public_flat_rd` 可见性标注。当仿真对象从简单组合电路成长为处理器核（如 NPC）或 SoC 时，单靠顶层端口驱动已经不够：RTL 内部需要在访存、停机指令（`ebreak`）或 DiffTest 同步点直接与 C/C++ 侧的内存模型、设备模型、调试器交互。本篇解答三个核心问题：
 
 1. DPI-C 如何通过编译期静态绑定实现 RTL 与 C/C++ 的零胶水双向调用，调用开销为什么能低到普通 C 函数级别（第 1 节）。
 2. C++ 调用 SystemVerilog `export "DPI-C"` 函数时，为什么要先通过 `svGetScopeFromName` 与 `svSetScope` 设定当前实例作用域（第 2 节）。

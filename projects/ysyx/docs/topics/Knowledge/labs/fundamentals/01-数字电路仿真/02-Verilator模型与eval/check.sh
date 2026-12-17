@@ -32,7 +32,7 @@ func() { awk -v f="$2(" 'index($0, f) && /^[A-Za-z]/ { on = 1 } on { print } on 
 
 command -v verilator >/dev/null 2>&1 || { echo "找不到 verilator：本脚本要在沙箱里运行"; exit 1; }
 
-VL="verilator --cc --exe --build -j 0 -Wall"
+VL="verilator --cc --exe --build -j 1 -Wall"
 B=build
 rm -rf "$B" && mkdir -p "$B"
 INC="$(verilator --getenv VERILATOR_ROOT)/include"
@@ -56,7 +56,7 @@ verilator --cc -Wall --Mdir $B/cf chain_flat.v         > $B/cf.log 2>&1  || die 
 $VL -Wno-UNOPTFLAT --converge-limit 50 --Mdir $B/lp tb_loop.cpp loop.v > $B/lp.log 2>&1 || die "loop 构建失败"
 $VL --Mdir $B/sq tb_seq.cpp seq.v                     > $B/sq.log 2>&1  || die "seq 构建失败"
 $VL --runtime-debug --Mdir $B/sqd tb_seq.cpp seq.v    > $B/sqd.log 2>&1 || die "seq 轨迹版构建失败"
-verilator --binary -j 0 -Wall --Mdir $B/d dly.v        > $B/d.log 2>&1   || die "dly.v --binary 失败"
+verilator --binary -j 1 -Wall --Mdir $B/d dly.v        > $B/d.log 2>&1   || die "dly.v --binary 失败"
 echo "  完成"
 echo
 
@@ -189,7 +189,7 @@ verilator --cc --no-timing --Mdir $B/d2 dly.v > $B/d2.log 2>&1; RC=$?
 if [ "$RC" -ne 0 ]; then ok "--no-timing 不加 -Wall：构建照样失败（退出码 $RC）"; else no "--no-timing 不加 -Wall 应失败" "退出码 0"; fi
 has "原因是 STMTDLY 警告，警告让 Verilator 以错误退出" "$(cat $B/d2.log)" '%Warning-STMTDLY: dly\.v:3:5: Ignoring delay on this statement due to --no-timing'
 has "d2.log 的最后一行：Exiting due to 1 warning(s)" "$(tail -1 $B/d2.log)" '^%Error: Exiting due to 1 warning\(s\)$'
-verilator --binary -j 0 -Wall --no-timing -Wno-STMTDLY --Mdir $B/d3 dly.v > $B/d3.log 2>&1; RC=$?
+verilator --binary -j 1 -Wall --no-timing -Wno-STMTDLY --Mdir $B/d3 dly.v > $B/d3.log 2>&1; RC=$?
 eq "--binary --no-timing -Wno-STMTDLY：构建成功" "$RC" "0"
 has "--no-timing 时 VM_TIMING = 0" "$(cat $B/d3/Vdly_classes.mk 2>&1)" '^VM_TIMING = 0$'
 $B/d3/Vdly > $B/d3.txt 2>&1

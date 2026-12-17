@@ -1,6 +1,7 @@
 # 05-编译链接与构建系统：原始资料覆盖审查
 
-    审查日期    2026-12-13
+    首次审查    2026-12-13
+    本轮复核    2026-12-18
     学科定位    研究源码如何经编译驱动、前端、中端优化、后端代码生成、汇编器、链接器、装载器与构建系统
                 （GNU Make / Kconfig）转化为可运行二进制镜像，覆盖 GCC/Binutils 工具链、ELF 格式与链接脚本
     实测基准    WSL2 沙箱 Ubuntu 26.04 LTS、gcc 15.2.0、riscv64-linux-gnu-gcc 15.2.0、GNU Binutils 2.46、GNU Make 4.4.1
@@ -30,6 +31,16 @@
 | GLIBC + LINUX `binfmt_elf.c` | `execve` 装载、初始栈（`argc`/`argv`/`envp`/`auxv`）、`crt*.o`、`_start -> main -> exit_group` | 教程 D/01 第 02 章 | 已消化入正文 | 226 PASS 实测覆盖启动与退出全链；独立 ELF 格式与动态链接器深拆归入 C1 专题 |
 | PSABI Ch.5–9 (ELF & Relaxation) | 代码模型（`medlow`/`medany`）、ELF 节/段/重定位类型、链接器松弛（Call/GP/LUI） | 教程 D/01 第 02 章（部分）、规划专题：ELF 格式、重定位与链接脚本 | 已立索引待深入 | 已实测 `R_RISCV_CALL_PLT` 松弛；完整重定位计算与链接脚本在 C1 展开 |
 | GNU Make Manual & Linux Kconfig | Make 变量求值（`=`/`:=`/`?=`）、隐式规则、依赖追踪与增量构建；Kconfig 配置树与 `autoconf.h` | 规划专题：GNU Make 与 Kconfig 构建系统 | 已立索引待深入 | D3 立项单已登记；归档原始手册后在 D3 阶段优先开篇 |
+
+### D1 新实验的覆盖边界
+
+大类仍有未讲内容时保留待深入状态。下表列出可以单独复核的子项。
+
+| 依据 | 子问题 | 正文 | 证据范围 |
+| --- | --- | --- | --- |
+| ELF gABI §7.1 | PT_LOAD 段内地址换算 | [手工定位 ELF 中的变量](01-手工定位ELF中的变量.md) | ELF64 小端非 PIE 的文件初值和段尾补零已验证，重定位加载与自定义脚本另列。 |
+| GNU Make §4.14、GCC Preprocessor Options | 自动依赖与增量构建 | [重建依赖与静态库选择](02-重建依赖与静态库选择.md) §1–2 | 单头文件变化和未依赖对象复用已验证。Kconfig、递归工程尚未展开。 |
+| GNU ld Options | 归档按需抽取 | 同篇 §3 | 两种输入顺序，单个归档。多库循环仅解释。 |
 
 ## 3 缺口汇总与后续补齐规划
 

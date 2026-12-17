@@ -44,5 +44,7 @@ run_mut "04-gdb-drop-g-flag" fail sed -i 's/-O0 -g -Wall -Wextra gdb_expr.c/-O0 
 run_mut "05-stack-sub-to-add" fail sed -i 's/a - b/a + b/' gen_diff.c
 run_mut "06-unary-not-broken" fail sed -i 's/(uint32_t)~v/(uint32_t)v/' rd_eval.c
 
+run_mut "07-wrapped-collapse" fail sed -i 's/? P_WRAPPED : P_NOT_WRAPPED/? P_NOT_WRAPPED : P_NOT_WRAPPED/' paren_cases.c
+grep -q 'expected wrapped, saw not-wrapped' build/mut/07-wrapped-collapse/mut.log || exit 1
 echo "MUTATE SUMMARY: $OK OK, $BAD BAD"
 test "$BAD" -eq 0

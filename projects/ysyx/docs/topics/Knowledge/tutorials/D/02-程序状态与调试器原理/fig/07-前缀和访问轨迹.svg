@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="365" viewBox="0 0 880 365" role="img">
+<title>循环入口与前缀和</title>
+<rect width="880" height="365" fill="#fafaf9"/>
+<g font-family="Microsoft YaHei, sans-serif" text-anchor="middle" fill="#25374a">
+<text x="440" y="35" font-size="18" fill="#25374a">循环体停在加法之前，最后一次停机已经超出前四项</text>
+<text x="79" y="86" font-size="14" fill="#25374a">下标 i</text>
+<text x="79" y="128" font-size="14" fill="#25374a">相对地址</text>
+<text x="79" y="170" font-size="14" fill="#25374a">本轮取值</text>
+<text x="79" y="212" font-size="14" fill="#25374a">加法前</text>
+<text x="79" y="254" font-size="14" fill="#25374a">加法后</text>
+<rect x="154" y="58" width="116" height="210" rx="8" fill="#e0f1eb"/>
+<text x="212" y="86" font-size="16" fill="#25374a">0</text>
+<text x="212" y="128" font-size="16" fill="#25374a">+0</text>
+<text x="212" y="170" font-size="16" fill="#25374a">10</text>
+<text x="212" y="212" font-size="16" fill="#25374a">0</text>
+<text x="212" y="254" font-size="16" fill="#25374a">10</text>
+<path d="M270 246 l23 -42 m-7 5 l7 -5 l-1 9" stroke="#69839b" stroke-width="1.6" fill="none"/>
+<rect x="293" y="58" width="116" height="210" rx="8" fill="#e0f1eb"/>
+<text x="351" y="86" font-size="16" fill="#25374a">1</text>
+<text x="351" y="128" font-size="16" fill="#25374a">+4</text>
+<text x="351" y="170" font-size="16" fill="#25374a">20</text>
+<text x="351" y="212" font-size="16" fill="#25374a">10</text>
+<text x="351" y="254" font-size="16" fill="#25374a">30</text>
+<path d="M409 246 l23 -42 m-7 5 l7 -5 l-1 9" stroke="#69839b" stroke-width="1.6" fill="none"/>
+<rect x="432" y="58" width="116" height="210" rx="8" fill="#e0f1eb"/>
+<text x="490" y="86" font-size="16" fill="#25374a">2</text>
+<text x="490" y="128" font-size="16" fill="#25374a">+8</text>
+<text x="490" y="170" font-size="16" fill="#25374a">30</text>
+<text x="490" y="212" font-size="16" fill="#25374a">30</text>
+<text x="490" y="254" font-size="16" fill="#25374a">60</text>
+<path d="M548 246 l23 -42 m-7 5 l7 -5 l-1 9" stroke="#69839b" stroke-width="1.6" fill="none"/>
+<rect x="571" y="58" width="116" height="210" rx="8" fill="#e0f1eb"/>
+<text x="629" y="86" font-size="16" fill="#25374a">3</text>
+<text x="629" y="128" font-size="16" fill="#25374a">+12</text>
+<text x="629" y="170" font-size="16" fill="#25374a">40</text>
+<text x="629" y="212" font-size="16" fill="#25374a">60</text>
+<text x="629" y="254" font-size="16" fill="#25374a">100</text>
+<path d="M687 246 l23 -42 m-7 5 l7 -5 l-1 9" stroke="#69839b" stroke-width="1.6" fill="none"/>
+<rect x="710" y="58" width="116" height="210" rx="8" fill="#f9e6c9"/>
+<text x="768" y="86" font-size="16" fill="#25374a">4</text>
+<text x="768" y="128" font-size="16" fill="#25374a">+16</text>
+<text x="768" y="170" font-size="16" fill="#25374a">77</text>
+<text x="768" y="212" font-size="16" fill="#25374a">100</text>
+<text x="768" y="254" font-size="16" fill="#25374a">177</text>
+<path d="M154 281v10h533v-10M710 281v10h116v-10" stroke="#47647e" fill="none"/>
+<text x="420" y="316" font-size="15" fill="#18645a">i &lt; n 和 i &lt;= n 都访问这四项</text>
+<text x="768" y="316" font-size="15" fill="#905112">仅 i &lt;= n 访问</text>
+<text x="440" y="349" font-size="14" fill="#25374a">若第五项换为 0，错误版仍会进入第五次循环，但最终总和也会是 100。</text>
+</g>
+</svg>

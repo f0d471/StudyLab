@@ -212,7 +212,7 @@ eq  "贯穿程序 trace_prog.c 原始行数为 20" "$TRACE_SRC_LINES" "20"
 has "trace_prog.i 将宏 FACTOR 展开为字面量 3" "$(tail -n 20 build/trace_prog.i)" "return p \+ 3;"
 gcc -O2 -fdump-tree-ssa -S trace_prog.c -o build/trace_prog_o2.s -dumpbase build/trace_prog
 has "trace_prog SSA 中保留 mix_step 条件分支与 PHI 汇合" "$(cat build/trace_prog.*.ssa)" "PHI <"
-has "trace_prog -O2 汇编中 mix_step 使用 imul 与条件传送" "$(sed -n '/^mix_step:/,/\.size\s\+mix_step/p' build/trace_prog_o2.s)" "imull"
+has "trace_prog -O2 汇编中 mix_step 使用 imull" "$(sed -n '/^mix_step:/,/\.size\s\+mix_step/p' build/trace_prog_o2.s)" "imull"
 
 echo ""
 echo "${PASS} PASS / ${FAIL} FAIL / ${SKIP} SKIP"
