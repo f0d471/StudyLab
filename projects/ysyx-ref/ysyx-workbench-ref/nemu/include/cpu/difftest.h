@@ -24,6 +24,8 @@ void difftest_skip_ref();
 void difftest_skip_dut(int nr_ref, int nr_dut);
 void difftest_set_patch(void (*fn)(void *arg), void *arg);
 void difftest_step(vaddr_t pc, vaddr_t npc);
+bool difftest_check_ebreak(vaddr_t pc);
+void difftest_finalize(void);
 void difftest_detach();
 void difftest_attach();
 #else
@@ -31,6 +33,8 @@ static inline void difftest_skip_ref() {}
 static inline void difftest_skip_dut(int nr_ref, int nr_dut) {}
 static inline void difftest_set_patch(void (*fn)(void *arg), void *arg) {}
 static inline void difftest_step(vaddr_t pc, vaddr_t npc) {}
+static inline bool difftest_check_ebreak(vaddr_t pc) { (void)pc; return true; }
+static inline void difftest_finalize(void) {}
 static inline void difftest_detach() {}
 static inline void difftest_attach() {}
 #endif

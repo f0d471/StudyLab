@@ -17,6 +17,7 @@
 #include <memory/paddr.h>
 #include <device/mmio.h>
 #include <isa.h>
+#include "../utils/trace.h"
 
 #if   defined(CONFIG_PMEM_MALLOC)
 static uint8_t *pmem = NULL;
@@ -50,15 +51,50 @@ void init_mem() {
   Log("physical memory area [" FMT_PADDR ", " FMT_PADDR "]", PMEM_LEFT, PMEM_RIGHT);
 }
 
+static inline bool in_pmem_len(paddr_t addr, int len) {
+  return len > 0 && in_pmem(addr) && (uint32_t)(PMEM_RIGHT - addr) >= (uint32_t)(len - 1);
+}
+
+/* Instruction fetch path: never emits mtrace or triggers device side effects. */
+word_t paddr_ifetch(paddr_t addr, int len) {
+  if (likely(in_pmem_len(addr, len))) return pmem_read(addr, len);
+  out_of_bound(addr);
+  return 0;
+}
+
+/* Side-effect-free debugger / watchpoint / DiffTest peek path. */
+bool paddr_peek(paddr_t addr, int len, word_t *out) {
+  if (!in_pmem_len(addr, len)) return false;
+  if (out != NULL) *out = pmem_read(addr, len);
+  return true;
+}
+
 word_t paddr_read(paddr_t addr, int len) {
-  if (likely(in_pmem(addr))) return pmem_read(addr, len);
-  IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
+  if (likely(in_pmem(addr))) {
+    word_t ret = pmem_read(addr, len);
+    trace_mtrace_record(false, addr, len, ret);
+    return ret;
+  }
+  IFDEF(CONFIG_DEVICE, {
+    word_t ret = mmio_read(addr, len);
+    trace_mtrace_record(false, addr, len, ret);
+    return ret;
+  });
   out_of_bound(addr);
   return 0;
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
-  if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
-  IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
+  if (likely(in_pmem(addr))) {
+    pmem_write(addr, len, data);
+    trace_mtrace_record(true, addr, len, data);
+    trace_record_last_store(addr, len, data);
+    return;
+  }
+  IFDEF(CONFIG_DEVICE, {
+    mmio_write(addr, len, data);
+    trace_mtrace_record(true, addr, len, data);
+    return;
+  });
   out_of_bound(addr);
 }

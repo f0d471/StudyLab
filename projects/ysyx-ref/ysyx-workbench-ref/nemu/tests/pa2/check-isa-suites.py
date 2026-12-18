@@ -78,6 +78,7 @@ def build_and_run_case(
     ref_so: str | None = None,
     npc_sim: str | None = None,
     audit_script: str | None = None,
+    nemu_bin_override: str | None = None,
 ):
     am_home = wb_dir / "abstract-machine"
     mk_fd, mk_name = tempfile.mkstemp(prefix=f"mk-{name}-", suffix=".mk", dir=str(suite_dir))
@@ -152,15 +153,18 @@ def build_and_run_case(
                 return ("SKIP", r.returncode, f"unimplemented insn: {dis_hit}", str(run_log), sha256_file(bin_path))
             return ("FAIL", r.returncode, f"unexpected rc={r.returncode} tail={(out.strip().splitlines() or [''])[-1][:120]}", str(run_log), sha256_file(bin_path))
         else:
-            nemu_bin = str(wb_dir / "nemu" / "build" / "riscv32-nemu-interpreter")
+            nemu_bin = nemu_bin_override or str(wb_dir / "nemu" / "build" / "riscv32-nemu-interpreter")
             cmd = [nemu_bin, "-b", f"--log={nemu_log}"]
             if ref_so:
-                cmd += [f"--diff={ref_so}"]
+                cmd += ["--no-itrace", f"--diff={ref_so}"]
             cmd.append(str(bin_path))
             r = subprocess.run(cmd, cwd=str(wb_dir / "nemu"), capture_output=True, text=True, timeout=timeout_sec)
             run_log.write_text(r.stdout + r.stderr)
             out = r.stdout + r.stderr
+            nemu_txt = nemu_log.read_text(errors="replace") if nemu_log.is_file() else ""
             if r.returncode == 0 and "HIT GOOD TRAP" in out and "ABORT" not in out:
+                if ref_so and not re.search(r"DIFFTEST: compared=[1-9]", nemu_txt):
+                    return ("FAIL", 1, "DiffTest enabled but compared==0", str(run_log), sha256_file(bin_path))
                 m = re.search(r"total guest instructions = ([0-9,]+)", out)
                 insts = m.group(1) if m else "?"
                 return ("PASS", 0, f"HIT GOOD TRAP insts={insts}", str(run_log), sha256_file(bin_path))
@@ -180,6 +184,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--ev-dir", required=True)
     ap.add_argument("--ref-so", default=None)
+    ap.add_argument("--nemu-bin", default=None)
     ap.add_argument("--npc-sim", default=None)
     ap.add_argument("--audit-script", default=None)
     ap.add_argument("--timeout", type=int, default=30)
@@ -223,7 +228,7 @@ def main():
                     inc = [str(rt_dir / "env" / "p"), str(rt_dir / "isa" / "macros" / "scalar")]
                     st, rc, obs, lp, h = build_and_run_case(
                         rt_dir, inc, s, f"{d.name}_{s.stem}", args.arch, wb_dir, ev_dir,
-                        args.timeout, args.ref_so, args.npc_sim, args.audit_script,
+                        args.timeout, args.ref_so, args.npc_sim, args.audit_script, args.nemu_bin,
                     )
                     # Also handle upstream EXCLUDE_TEST name mapping
                     if st == "FAIL" and s.stem in ("fence_i", "ma_data"):
@@ -281,7 +286,7 @@ def main():
                     inc = [str(suite_root / "env")]
                     st, rc, obs, lp, h = build_and_run_case(
                         at_dir, inc, s, f"{sdir.name}_{ext_dir.name}_{s.stem}", args.arch, wb_dir, ev_dir,
-                        args.timeout, args.ref_so, args.npc_sim, args.audit_script,
+                        args.timeout, args.ref_so, args.npc_sim, args.audit_script, args.nemu_bin,
                     )
                     counts[st] += 1
                     print(f"  [{st:13s}] riscv-arch-test/{sdir.name}/{ext_dir.name}/{s.stem}: {obs}")

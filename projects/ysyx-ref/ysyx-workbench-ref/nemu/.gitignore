@@ -15,3 +15,8 @@
 !/src/isa/riscv64
 include/config
 include/generated
+/build
+/build-diff
+/build-so
+/tools/spike-diff/repo
+/tools/spike-diff/build

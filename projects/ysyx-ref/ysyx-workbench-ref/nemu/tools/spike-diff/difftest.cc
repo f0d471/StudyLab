@@ -77,13 +77,20 @@ void sim_t::diff_memcpy(reg_t dest, void* src, size_t n) {
   }
 }
 
+static void spike_memcpy_to_dut(reg_t src, void* dest, size_t n) {
+  mmu_t* mmu = p->get_mmu();
+  for (size_t i = 0; i < n; i++) {
+    *((uint8_t*)dest + i) = mmu->load<uint8_t>(src + i);
+  }
+}
+
 extern "C" {
 
 __EXPORT void difftest_memcpy(paddr_t addr, void *buf, size_t n, bool direction) {
   if (direction == DIFFTEST_TO_REF) {
     s->diff_memcpy(addr, buf, n);
   } else {
-    assert(0);
+    spike_memcpy_to_dut(addr, buf, n);
   }
 }
 

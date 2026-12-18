@@ -143,7 +143,12 @@ static int cmd_x(char *args) {
              addr, PMEM_LEFT, PMEM_RIGHT);
       return 0;
     }
-    word_t val = vaddr_read(addr, 4);
+    word_t val = 0;
+    if (!paddr_peek(addr, 4, &val)) {
+      printf("Address " FMT_PADDR " is out of physical memory bounds [" FMT_PADDR ", " FMT_PADDR "]\n",
+             addr, PMEM_LEFT, PMEM_RIGHT);
+      return 0;
+    }
     printf(FMT_PADDR ": " FMT_WORD "\n", addr, val);
   }
   return 0;

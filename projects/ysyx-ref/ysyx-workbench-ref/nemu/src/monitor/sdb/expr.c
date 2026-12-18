@@ -288,7 +288,13 @@ static word_t eval(int p, int q, bool *ok, bool dry_run) {
       *ok = false;
       return 0;
     }
-    return vaddr_read(addr, sizeof(word_t));
+    word_t dval = 0;
+    if (!paddr_peek(addr, sizeof(word_t), &dval)) {
+      printf("Dereference address " FMT_PADDR " out of physical memory bounds\n", addr);
+      *ok = false;
+      return 0;
+    }
+    return dval;
   }
 
   if (op == p || op == q) {
