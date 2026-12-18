@@ -61,7 +61,9 @@ void *malloc(size_t size) {
 void *calloc(size_t nmemb, size_t size) {
   size *= nmemb;
   void *ret = malloc(size);
-  memset(ret, 0, size);
+  if (ret != NULL) {
+    memset(ret, 0, size);
+  }
   return ret;
 }
 
@@ -80,8 +82,10 @@ void *realloc(void *ptr, size_t size) {
 void free(void *ptr) {
 }
 
+#if !(defined(__ISA_NATIVE__) && defined(__NATIVE_USE_KLIB__))
 void exit(int status) {
   halt(status);
 }
+#endif
 
 #endif

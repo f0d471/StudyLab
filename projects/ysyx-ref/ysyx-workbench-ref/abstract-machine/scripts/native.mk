@@ -12,6 +12,9 @@ AM_SRCS := native/trm.c \
            native/ioe/audio.c \
            native/ioe/disk.c \
 
+ifeq ($(NATIVE_USE_KLIB),1)
+CFLAGS  += -D__NATIVE_USE_KLIB__
+endif
 CFLAGS  += -fpie $(shell sdl2-config --cflags)
 ASFLAGS += -fpie -pie
 comma = ,

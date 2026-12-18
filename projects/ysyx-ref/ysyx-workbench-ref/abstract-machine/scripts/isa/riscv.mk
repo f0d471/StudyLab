@@ -1,5 +1,11 @@
-CROSS_COMPILE := riscv64-linux-gnu-
-COMMON_CFLAGS := -fno-pic -march=rv64g -mcmodel=medany -mstrict-align
+ifeq ($(origin CROSS_COMPILE), undefined)
+  ifneq ($(shell command -v riscv64-unknown-elf-gcc 2>/dev/null),)
+    CROSS_COMPILE := riscv64-unknown-elf-
+  else
+    CROSS_COMPILE := riscv64-linux-gnu-
+  endif
+endif
+COMMON_CFLAGS := -fno-pic -march=rv64g -mcmodel=medany -mstrict-align -ffreestanding
 CFLAGS        += $(COMMON_CFLAGS) -static
 ASFLAGS       += $(COMMON_CFLAGS) -O0
 LDFLAGS       += -melf64lriscv

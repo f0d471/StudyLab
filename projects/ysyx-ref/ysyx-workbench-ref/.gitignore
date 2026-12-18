@@ -13,6 +13,9 @@
 /fceux-am
 /nvboard
 /am-kernels
+/riscv-tests
+/riscv-arch-test
+/archbench
 !.gitattributes
 !.editorconfig
 !/.vscode/settings.json
@@ -21,3 +24,12 @@
 !/tools/*.sh
 !/tools/*.py
 !/tools/README.md
+!/tests/
+!/tests/d4-abi/
+!/tests/d4-abi/**
+!/tests/klib-tests/
+!/tests/klib-tests/**
+/tests/d4-abi/build/
+/tests/d4-abi/build/**
+/tests/klib-tests/build/
+/tests/klib-tests/build/**

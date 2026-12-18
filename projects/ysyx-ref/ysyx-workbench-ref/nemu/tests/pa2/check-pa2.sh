@@ -19,7 +19,14 @@ CPU_TESTS_DIR="$WB_DIR/am-kernels/tests/cpu-tests"
 IMG_DIR="${PA2_IMG_DIR:-$CPU_TESTS_DIR/build}"
 BIN="$NEMU_DIR/build/riscv32-nemu-interpreter"
 TIMEOUT_SEC="${PA2_TIMEOUT_SEC:-30}"
-STAGE="${1:-all}"
+PRE_KLIB="${PA2_PRE_KLIB:-0}"
+STAGE="all"
+for arg in "$@"; do
+  case "$arg" in
+    --pre-klib) PRE_KLIB=1 ;;
+    *) STAGE="$arg" ;;
+  esac
+done
 
 TMP_DIR="$(mktemp -d /tmp/nemu-pa2-check.XXXXXX)"
 trap 'rm -rf "$TMP_DIR"' EXIT
@@ -224,8 +231,13 @@ run_t5() {
         run_case_wrong
         ;;
       string|hello-str)
-        defer_cnt=$((defer_cnt + 1))
-        defer "cpu-test[$name]" "PA 2.2 deferred pending D5 klib implementation"
+        if [ "$PRE_KLIB" -eq 1 ]; then
+          defer_cnt=$((defer_cnt + 1))
+          defer "cpu-test[$name]" "PA 2.2 deferred pending D5 klib implementation (--pre-klib)"
+        else
+          good_cnt=$((good_cnt + 1))
+          run_case_good "$name"
+        fi
         ;;
       *)
         good_cnt=$((good_cnt + 1))
@@ -234,10 +246,18 @@ run_t5() {
     esac
   done
 
-  if [ "$good_cnt" -eq 33 ] && [ "$wrong_cnt" -eq 1 ] && [ "$defer_cnt" -eq 2 ]; then
-    ok "Batch partition verified: 33 positive + 1 expected-fail (wrong) + 2 deferred (string, hello-str) = 36"
+  if [ "$PRE_KLIB" -eq 1 ]; then
+    if [ "$good_cnt" -eq 33 ] && [ "$wrong_cnt" -eq 1 ] && [ "$defer_cnt" -eq 2 ]; then
+      ok "Batch partition verified (--pre-klib): 33 positive + 1 expected-fail (wrong) + 2 deferred (string, hello-str) = 36"
+    else
+      bad "Batch partition verified (--pre-klib): 33 positive + 1 expected-fail + 2 deferred = 36" "got good=$good_cnt wrong=$wrong_cnt defer=$defer_cnt"
+    fi
   else
-    bad "Batch partition verified: 33 positive + 1 expected-fail + 2 deferred = 36" "got good=$good_cnt wrong=$wrong_cnt defer=$defer_cnt"
+    if [ "$good_cnt" -eq 35 ] && [ "$wrong_cnt" -eq 1 ] && [ "$defer_cnt" -eq 0 ]; then
+      ok "Batch partition verified: 35 positive + 1 expected-fail (wrong) + 0 deferred = 36"
+    else
+      bad "Batch partition verified: 35 positive + 1 expected-fail + 0 deferred = 36" "got good=$good_cnt wrong=$wrong_cnt defer=$defer_cnt"
+    fi
   fi
 }
 
