@@ -17,6 +17,7 @@ public:
   bool init(const NpcOptions &opts, const MemAndDevices &mem, uint32_t init_pc, std::string &err);
   bool step_and_check(
       const CommitSnap &snap,
+      const MmioEvent &mmio,
       const uint32_t post_gpr[16],
       uint32_t post_pc,
       const MemAndDevices &mem,

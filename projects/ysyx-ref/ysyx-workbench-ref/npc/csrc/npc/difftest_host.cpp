@@ -153,6 +153,7 @@ bool DiffTestHost::init(const NpcOptions &opts, const MemAndDevices &mem, uint32
 
 bool DiffTestHost::step_and_check(
     const CommitSnap &snap,
+    const MmioEvent &mmio,
     const uint32_t post_gpr[16],
     uint32_t post_pc,
     const MemAndDevices &mem,
@@ -164,8 +165,6 @@ bool DiffTestHost::step_and_check(
     // Deliberate test-only mutation hook for V10 (zero comparison rejection)
     return true;
   }
-
-  const MmioEvent &mmio = mem.last_mmio();
 
   if (mode_ == RefMode::MINIRV) {
     cur_mmio_ = mmio;

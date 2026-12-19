@@ -367,16 +367,19 @@ int main(int argc, char **argv) {
 
     uint64_t cid = cycle_id++;
     mem.begin_cycle(cid, non_reset_cycles);
+    mem.set_side_effect_eval(true);
     top.cycleId = cid;
 
-    // 1. Pre-edge settle (clock = 0)
+    // 1. Pre-edge settle (clock = 0): cycleId increment forces SimMemBridge combinational re-eval
     top.clock = 0;
     top.eval();
     tick_time();
 
-    // Capture immutable pre-edge Commit v1 candidate snapshot
+    // Capture immutable pre-edge Commit v1 candidate snapshot and pre-edge MMIO read event
     CommitSnap snap = read_commit(&top);
+    MmioEvent pre_mmio = (snap.valid && snap.mem_valid && !snap.mem_write) ? mem.last_mmio() : MmioEvent{};
     uint64_t w_before = g_dpi_write_calls;
+    mem.set_side_effect_eval(false);
 
     // 2. Single rising clock edge (sole architectural & memory/device update)
     top.clock = 1;
@@ -384,9 +387,9 @@ int main(int argc, char **argv) {
     tick_time();
 
     uint64_t w_delta = g_dpi_write_calls - w_before;
+    MmioEvent committed_mmio = (snap.valid && snap.mem_valid && snap.mem_write) ? mem.last_mmio() : pre_mmio;
 
-    // 3. Post-edge settle (observe updated PC & GPRs)
-    // Note: advance cycleId ONLY on the next cycle; re-eval at same cid stays latched.
+    // 3. Post-edge settle (observe updated PC & GPRs with side_effect_eval_ == false)
     top.clock = 0;
     top.eval();
     tick_time();
@@ -488,7 +491,7 @@ int main(int argc, char **argv) {
     retired++;
 
     std::string diff_diag;
-    if (!difftest.step_and_check(snap, post_gpr, post_pc, mem, diff_diag)) {
+    if (!difftest.step_and_check(snap, committed_mmio, post_gpr, post_pc, mem, diff_diag)) {
       stop = StopState::DIFFTEST_FAIL;
       stop_pc = snap.pc;
       stop_diag = diff_diag;

@@ -1,3 +1,4 @@
 #!/bin/bash
 
-bash minirv-common.sh g++ $@
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+bash "$SCRIPT_DIR/minirv-common.sh" g++ "$@"

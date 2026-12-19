@@ -1,10 +1,20 @@
 #include <am.h>
+#include <stdint.h>
+
+#define RTC_LO_ADDR 0x20000000u
+#define RTC_HI_ADDR 0x20000004u
 
 void __am_timer_init() {
 }
 
 void __am_timer_uptime(AM_TIMER_UPTIME_T *uptime) {
-  uptime->us = 0;
+  uint32_t hi1, lo, hi2;
+  do {
+    hi1 = *(volatile uint32_t *)RTC_HI_ADDR;
+    lo  = *(volatile uint32_t *)RTC_LO_ADDR;
+    hi2 = *(volatile uint32_t *)RTC_HI_ADDR;
+  } while (hi1 != hi2);
+  uptime->us = ((uint64_t)hi1 << 32) | (uint64_t)lo;
 }
 
 void __am_timer_rtc(AM_TIMER_RTC_T *rtc) {

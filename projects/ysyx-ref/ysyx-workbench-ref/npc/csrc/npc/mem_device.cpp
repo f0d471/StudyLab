@@ -86,6 +86,7 @@ bool MemAndDevices::load_image(const std::string &path, uint32_t addr, size_t &l
 }
 
 void MemAndDevices::reset_cycle_state() {
+  side_effect_eval_ = false;
   latched_uart_cycle_ = UINT64_MAX;
   latched_timer_cycle_ = UINT64_MAX;
   last_mmio_ = MmioEvent{};
@@ -208,6 +209,9 @@ uint32_t MemAndDevices::dmem_read(uint32_t word_addr, uint8_t mask, uint64_t cyc
       return 0;
     }
     fault = 0;
+    if (!side_effect_eval_) {
+      return 0;
+    }
     uint32_t v = read_uart_status_latched(cycle_id);
     last_mmio_ = MmioEvent{true, false, word_addr, mask, v, cycle_id};
     return v;
@@ -218,6 +222,9 @@ uint32_t MemAndDevices::dmem_read(uint32_t word_addr, uint8_t mask, uint64_t cyc
       return 0;
     }
     fault = 0;
+    if (!side_effect_eval_) {
+      return 0;
+    }
     uint64_t t = read_timer_latched(cycle_id);
     uint32_t v = (word_addr == kTimerLoAddr) ? (uint32_t)(t & 0xffffffffULL) : (uint32_t)(t >> 32);
     last_mmio_ = MmioEvent{true, false, word_addr, mask, v, cycle_id};

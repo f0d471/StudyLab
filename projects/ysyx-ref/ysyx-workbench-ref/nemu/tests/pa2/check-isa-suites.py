@@ -79,6 +79,7 @@ def build_and_run_case(
     npc_sim: str | None = None,
     audit_script: str | None = None,
     nemu_bin_override: str | None = None,
+    audit_extra_arg: str | None = None,
 ):
     am_home = wb_dir / "abstract-machine"
     mk_fd, mk_name = tempfile.mkstemp(prefix=f"mk-{name}-", suffix=".mk", dir=str(suite_dir))
@@ -126,8 +127,12 @@ def build_and_run_case(
 
         # Audit ELF if requested (minirv / rv32e)
         if audit_script:
+            acmd = ["python3", audit_script]
+            if audit_extra_arg:
+                acmd.append(audit_extra_arg)
+            acmd.append(str(elf_path))
             ar = subprocess.run(
-                ["python3", audit_script, str(elf_path)],
+                acmd,
                 capture_output=True,
                 text=True,
                 timeout=60,
@@ -187,6 +192,7 @@ def main():
     ap.add_argument("--nemu-bin", default=None)
     ap.add_argument("--npc-sim", default=None)
     ap.add_argument("--audit-script", default=None)
+    ap.add_argument("--audit-extra-arg", default=None)
     ap.add_argument("--timeout", type=int, default=30)
     ap.add_argument("--skip-arch-test-run", action="store_true")
     args = ap.parse_args()
@@ -229,6 +235,7 @@ def main():
                     st, rc, obs, lp, h = build_and_run_case(
                         rt_dir, inc, s, f"{d.name}_{s.stem}", args.arch, wb_dir, ev_dir,
                         args.timeout, args.ref_so, args.npc_sim, args.audit_script, args.nemu_bin,
+                        args.audit_extra_arg,
                     )
                     # Also handle upstream EXCLUDE_TEST name mapping
                     if st == "FAIL" and s.stem in ("fence_i", "ma_data"):
@@ -287,6 +294,7 @@ def main():
                     st, rc, obs, lp, h = build_and_run_case(
                         at_dir, inc, s, f"{sdir.name}_{ext_dir.name}_{s.stem}", args.arch, wb_dir, ev_dir,
                         args.timeout, args.ref_so, args.npc_sim, args.audit_script, args.nemu_bin,
+                        args.audit_extra_arg,
                     )
                     counts[st] += 1
                     print(f"  [{st:13s}] riscv-arch-test/{sdir.name}/{ext_dir.name}/{s.stem}: {obs}")

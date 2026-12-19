@@ -28,6 +28,7 @@ public:
 
   void reset_cycle_state();
   void begin_cycle(uint64_t cycle_id, uint64_t non_reset_cycles);
+  void set_side_effect_eval(bool en) { side_effect_eval_ = en; }
 
   bool in_pmem(uint32_t addr, uint32_t len) const;
   static bool is_mmio_addr(uint32_t word_addr);
@@ -67,6 +68,7 @@ private:
   uint32_t base_addr_ = 0;
   std::vector<uint8_t> mem_;
   bool mmio_enabled_ = false;
+  bool side_effect_eval_ = false;
   bool uart_always_ready_ = false;
   bool uart_stderr_ = false;
   ClockMode clock_mode_ = ClockMode::HOST;
