@@ -10,7 +10,7 @@ class NpcCore(val cfg: CoreConfig) extends Module {
   val imem   = IO(new ImemPort)
   val dmem   = IO(new DmemPort)
   val commit = IO(new CommitV1)
-  val dbgGpr = IO(Output(Vec(16, UInt(32.W))))
+  val dbgGpr = if (cfg.exportDbgGpr) Some(IO(Output(Vec(16, UInt(32.W))))) else None
 
   val isReset = reset.asBool
 
@@ -45,7 +45,7 @@ class NpcCore(val cfg: CoreConfig) extends Module {
   rf.raddr2 := rs2Raw(3, 0)
   val rs1Val = rf.rdata1
   val rs2Val = rf.rdata2
-  dbgGpr := rf.dbgGpr
+  dbgGpr.foreach(_ := rf.dbgGpr)
 
   // 4. EXU: operand mux + parameterized ALU.
   val alu = Module(new NpcAlu(32, cfg.shareAdder))
@@ -184,7 +184,7 @@ class NpcCore(val cfg: CoreConfig) extends Module {
   commit.memWmask   := Mux(isValid && isMem, wmask, 0.U(4.W))
   commit.memWdata   := Mux(isValid && isStore, storeWdata, 0.U(32.W))
   commit.memRdata   := Mux(isValid && isLoad, dmem.rdata, 0.U(32.W))
-  commit.trapCode   := Mux(isTrap, dbgGpr(10), 0.U(32.W))
+  commit.trapCode   := Mux(isTrap, rf.dbgGpr(10), 0.U(32.W))
   commit.faultCause := Mux(isFault, faultCause, FaultCause.none)
   commit.faultAddr  := Mux(isFault, faultAddr, 0.U(32.W))
 

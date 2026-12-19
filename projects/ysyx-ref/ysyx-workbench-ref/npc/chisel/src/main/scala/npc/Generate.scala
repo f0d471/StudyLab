@@ -21,6 +21,14 @@ object Generate {
       val width = if (args.length >= 3) args(2).toInt else 32
       val share = if (args.length >= 4) args(3) == "shared" else true
       ChiselStage.emitSystemVerilogFile(new NpcAlu(width, share), stageOpts, firtoolOpts)
+    } else if (target == "core-nodbg") {
+      require(args.length >= 3, "usage: Generate core-nodbg <output-dir> <profile>")
+      val profile = args(2)
+      val cfg = CoreProfiles.byName.getOrElse(
+        profile,
+        throw new IllegalArgumentException(s"Unknown profile '$profile'")
+      ).copy(exportDbgGpr = false)
+      ChiselStage.emitSystemVerilogFile(new NpcCore(cfg), stageOpts, firtoolOpts)
     } else {
       val cfg = CoreProfiles.byName.getOrElse(
         target,

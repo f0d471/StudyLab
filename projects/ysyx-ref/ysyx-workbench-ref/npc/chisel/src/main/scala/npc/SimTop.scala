@@ -47,5 +47,5 @@ class SimTop(val cfg: CoreConfig) extends Module {
   core.dmem.fault      := bridge.io.dmem_fault
 
   commit := core.commit
-  dbgGpr := core.dbgGpr
+  dbgGpr := core.dbgGpr.getOrElse(VecInit(Seq.fill(16)(0.U(32.W))))
 }

@@ -8,7 +8,8 @@ final case class CoreConfig(
   profileName: String,
   resetPc: BigInt,
   isa: IsaMode,
-  shareAdder: Boolean = true
+  shareAdder: Boolean = true,
+  exportDbgGpr: Boolean = true
 ) {
   require(resetPc >= 0 && resetPc <= BigInt("ffffffff", 16), s"resetPc out of u32 range: $resetPc")
   require((resetPc & 3) == 0, s"resetPc must be 4-byte aligned: $resetPc")
