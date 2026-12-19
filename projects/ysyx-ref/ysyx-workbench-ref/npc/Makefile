@@ -48,4 +48,5 @@ $(BOARD_BINS): $(BOARD_DIR)/%/run: $$(BOARD_RTL_$$*) csrc/board_%.cpp $(BOARD_DI
 endif
 
 include e4/e4.mk
+include npc.mk
 include ../Makefile
