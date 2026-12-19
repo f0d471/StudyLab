@@ -30,7 +30,7 @@
 <path d="M676 237V275" stroke="#61778a" fill="none" stroke-width="1.55" stroke-linejoin="round" marker-end="url(#tip)" stroke-dasharray="5 5"/>
 <rect x="26" y="275" width="392" height="64" rx="8" fill="#e5f4ef" stroke="#13695f" stroke-opacity=".26"/>
 <text x="222" y="301" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#13695f" text-anchor="middle" font-weight="650">NEMU    软件模型</text>
-<text x="222" y="323" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="middle" font-weight="400">现有 4 条指令    →    D3 目标 RV32IM</text>
+<text x="222" y="323" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="middle" font-weight="400">D3 已验证 46 条指令（含 EBREAK）</text>
 <rect x="482" y="275" width="392" height="64" rx="8" fill="#eef3f8" stroke="#365e87" stroke-opacity=".26"/>
 <text x="678" y="301" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="15" fill="#365e87" text-anchor="middle" font-weight="650">NPC    硬件处理器  ·  规划</text>
 <text x="678" y="323" font-family="Segoe UI,Microsoft YaHei, sans-serif" font-size="13" fill="#506476" text-anchor="middle" font-weight="400">RV32E 起步    /    取指、译码、执行、访存与写回</text>

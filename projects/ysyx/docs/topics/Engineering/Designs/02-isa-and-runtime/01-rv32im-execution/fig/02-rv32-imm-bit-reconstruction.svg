@@ -22,7 +22,7 @@
 
   <rect class="bg" x="0" y="0" width="980" height="470"/>
   <text class="title" x="28" y="34">RV32 六种指令格式固定位段对齐与 B/J 立即数重排映射</text>
-  <text class="subtitle" x="28" y="55">总宽 32 位，rs1[19:15] / rs2[24:20] / rd[11:7] / opcode[6:0] 位置固定；inst[31] 恒为符号位</text>
+  <text class="subtitle" x="28" y="55">总宽 32 位，rs1[19:15] / rs2[24:20] / rd[11:7] / opcode[6:0] 按格式选用；有符号立即数取 inst[31] 符号</text>
 
   <!-- Bit scale header (864px width = 27px per bit, x starts at 88) -->
   <g transform="translate(88, 72)">
@@ -115,11 +115,11 @@
   <g transform="translate(28, 322)">
     <rect x="0" y="0" width="452" height="126" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
     <text class="b-title" x="14" y="24">inst.c 立即数重排宏（最低位隐含 0，高位符号扩展）</text>
-    <text class="code" x="14" y="48">immB(): (SEXT(BITS(i,31,31),1)&lt;&lt;12) | (BITS(i,7,7)&lt;&lt;11)</text>
-    <text class="code" x="68" y="66">| (BITS(i,30,25)&lt;&lt;5) | (BITS(i,11,8)&lt;&lt;1)</text>
+    <text class="code" x="14" y="48">b = {i[31], i[7], i[30:25], i[11:8], 0}</text>
+    <text class="code" x="68" y="66">immB = SEXT(b, 13)</text>
     <line x1="14" y1="78" x2="438" y2="78" stroke="#e2e8f0"/>
-    <text class="code" x="14" y="96">immJ(): (SEXT(BITS(i,31,31),1)&lt;&lt;20) | (BITS(i,19,12)&lt;&lt;12)</text>
-    <text class="code" x="68" y="114">| (BITS(i,20,20)&lt;&lt;11) | (BITS(i,30,21)&lt;&lt;1)</text>
+    <text class="code" x="14" y="96">j = {i[31], i[19:12], i[20], i[30:21], 0}</text>
+    <text class="code" x="68" y="114">immJ = SEXT(j, 21)</text>
   </g>
 
   <g transform="translate(498, 322)">
@@ -127,7 +127,7 @@
     <text class="b-title" x="14" y="24">dummy 实测数值推演：PC=0x80000028, inst=0xfe9ff0ef</text>
     <text class="code" x="14" y="46">bit[31]=1  bit[30:21]=0x3f4  bit[20]=1  bit[19:12]=0xff</text>
     <text class="code" x="14" y="66">rd = bit[11:7] = 1 (ra)    opcode = 1101111 (jal)</text>
-    <text class="code" x="14" y="86">immJ = 0xfff00000 | 0xff000 | 0x800 | 0x7e8 = 0xffffffe8 (-24)</text>
+    <text class="code" x="14" y="86">immJ = SEXT(0x1fffe8, 21) = 0xffffffe8 (-24)</text>
     <text class="note" x="14" y="110">dnpc = 0x80000028 + (-24) = 0x80000010 (&lt;main&gt;)，ra = 0x8000002c</text>
   </g>
 </svg>

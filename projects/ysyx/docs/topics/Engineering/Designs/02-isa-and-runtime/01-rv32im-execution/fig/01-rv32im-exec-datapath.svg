@@ -34,7 +34,7 @@
 
   <!-- Header -->
   <text class="title" x="24" y="34">NEMU RV32IM 单条指令执行数据通路与 NPC 硬件接口对偶</text>
-  <text class="subtitle" x="24" y="56">锚定 ysyx-workbench-ref (5b37d5f)：exec_once -&gt; isa_exec_once -&gt; decode_exec -&gt; trace_and_difftest</text>
+  <text class="subtitle" x="24" y="56">正式工程 1826fda / 5bbb463：exec_once -&gt; isa_exec_once -&gt; decode_exec -&gt; trace_and_difftest</text>
 
   <!-- Legend (non-overlapping on top right) -->
   <g transform="translate(618, 16)">
@@ -94,7 +94,7 @@
     <!-- Unit C: Branch / Jump -->
     <rect x="12" y="146" width="278" height="48" rx="6" fill="#ffffff" stroke="#f59e0b"/>
     <text class="box-title" x="22" y="164">分支与跳转 BRU (8 条)</text>
-    <text class="box-sub" x="22" y="182">jal/jalr(&amp;~1)写 dnpc+snpc; beq..bgeu</text>
+    <text class="box-sub" x="22" y="182">jal/jalr: rd=snpc, dnpc=目标</text>
 
     <!-- Unit D: RV32M -->
     <rect x="12" y="202" width="278" height="58" rx="6" fill="#ffffff" stroke="#fb923c"/>
@@ -151,7 +151,7 @@
   <!-- Hardware RTL Mapping Band -->
   <g transform="translate(24, 404)">
     <rect x="0" y="0" width="952" height="152" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
-    <text class="rtl-title" x="16" y="24">后续 NPC 硬件微架构对偶接口映射 (D8 / C 阶段 RTL 演进真源)</text>
+    <text class="rtl-title" x="16" y="24">后续 NPC 硬件接口规划（D8 RV32E）</text>
 
     <rect x="16" y="38" width="172" height="96" rx="6" fill="#ffffff" stroke="#7dd3fc"/>
     <text class="rtl-title" x="26" y="58">IFU 取指级</text>
@@ -166,10 +166,10 @@
     <text class="rtl-sub" x="213" y="114">对齐 INSTPAT+imm*</text>
 
     <rect x="390" y="38" width="172" height="96" rx="6" fill="#ffffff" stroke="#7dd3fc"/>
-    <text class="rtl-title" x="400" y="58">EXU / MDU 运算级</text>
+    <text class="rtl-title" x="400" y="58">EXU 运算级</text>
     <text class="rtl-sub" x="400" y="78">ALU / 桶形移位器</text>
     <text class="rtl-sub" x="400" y="96">BRU 分支比较+Mux</text>
-    <text class="rtl-sub" x="400" y="114">多周期乘除法器</text>
+    <text class="rtl-sub" x="400" y="114">RV32E 软件乘除</text>
 
     <rect x="577" y="38" width="172" height="96" rx="6" fill="#ffffff" stroke="#7dd3fc"/>
     <text class="rtl-title" x="587" y="58">LSU 访存级</text>
@@ -181,6 +181,6 @@
     <text class="rtl-title" x="774" y="58">WBU 与 DiffTest</text>
     <text class="rtl-sub" x="774" y="78">rf_wen &amp; (rd!=0)</text>
     <text class="rtl-sub" x="774" y="96">commit_pc / dnpc</text>
-    <text class="rtl-sub" x="774" y="114">逐拍比对 gpr+pc</text>
+    <text class="rtl-sub" x="774" y="114">按提交对照 x0–15、PC</text>
   </g>
 </svg>

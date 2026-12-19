@@ -1,288 +1,186 @@
-# NEMU RV32IM 指令执行与显式验证（PA2.1）开发监控与研发复盘纪实
+# D3 正式工程研发纪实 · 从第一条 ADDI 到 46 条指令的执行证据
 
-| 属性 | 内容 |
+**状态：正式工程定稿** · 2026-12-20（北京时间） · [架构与源码导读](design.md) · [立项和验收边界](../../../Todo/D3-RISC-V指令集与NEMU执行.md)
+
+## 1. 双仓基线与交接
+
+正式仓 ysyx-workbench 的 PA1 基线为 e502583。5f8d202 接入 am-kernels 9c433f7 及镜像生成脚本，1826fda 实现 R/I/S/B/U/J 译码与 RV32IM 执行，5bbb463 修正反汇编和短路检查。参考工程 5b37d5f 只提供历史对照及独立的 edge_rv32im.S 测试输入。早期参考设计、八项参考变异和开发过程可从 StudyLab 提交 50aae05 的本专题查阅，不计入下列正式工程数据。
+
+本轮在 ysyx 沙箱的独立工作副本中重建。源码与正式仓逐文件比对，未复用旧 NEMU 二进制。保留原生 Makefile 和追踪机制。参考项目的源码与运行环境不参与正式构建。宿主 GCC 15.2.0，交叉 GCC 14.2.0，RV32IM_Zicsr / ILP32，NEMU 使用 GCC -O2。下表 SHA256 用于确认被测对象。
+
+| 输入 | SHA256 |
 | --- | --- |
-| 状态 | **参考工程初稿**（完整记录参考工程 `ysyx-workbench-ref` D3 / PA2 阶段 1 调研、实现、排障、盲审加固与全量验收；正式工程尚未修改） |
-| 参考工程提交区间 | `fc97f94`（PA1 收官） -> `5b37d5f`（`2026-12-13`，主实现 `9c6c9a4` + 盲审加固 `5b37d5f`，9 个文件 `+1,064 / -3`，生产代码 `inst.c` `+65 / -2`） |
-| 正式工程对照基线 | `ysyx-workbench` `e502583`（仅完成 T0 测试源接入，本轮未向正式仓写入任何文件） |
-| 关联立项单 | [Todo/D3-RISC-V指令集与NEMU执行.md](../../../Todo/D3-RISC-V指令集与NEMU执行.md) |
-| 姊妹设计篇 | [design.md](design.md) |
+| inst.c | 7297d944fc2fa75f920019b68e4f974d7abd2d2bc9b1792558d87f245f8cd397 |
+| expr.c | af07315778c88c69f593a42a133e4223d6f426d40fc31de512ecf723824e6305 |
+| disasm.c | 0dfbc187c80ec32ba5d976bfaf55261335adc82060e6a93cd09f4f99eacb88b2 |
+| edge_rv32im.S | 01558400743231a98907147139381f012a352d00a19869b7005beb44feaa0d02 |
+| edge.bin | 42bc07e213eb86629912addedf6595a7831cc35c9bc913d14ab595845b913841 |
 
----
+## 2. 源码调查与实现选择
 
-## 1. 立项元信息与双仓基线
+从 `cpu_exec → execute → exec_once → isa_exec_once → decode_exec` 读到旧模型的限制。PA1 内置镜像用 AUIPC、SB、LBU、EBREAK 走完。切到 dummy，入口机器码 0x00000413 需要 ADDI，旧模型直接进入 INV。复盘时先对照 ELF 的地址和 bin 首四字节，再用 no-aliases 反汇编还原指令名。当前 Capstone 显示 mv s0, zero，两种写法对应同一条机器码。
 
-### 1.1 交付目标（Goals）
+| 决策 | 正式工程依据与验证 |
+| --- | --- |
+| B/J 先拼再扩 | 将 ISA 字段位置逐项写出，最后统一按 13 或 21 位扩展。dummy 的第 9 步从 0x80000028 回跳到 0x80000010，验证负偏移与原 PC 基址 |
+| 先存旧源值 | JALR 的 rd 与 rs1 可以相同，先用 src1 计算目标，链接地址取 snpc。见第 5 节的第 262 步 |
+| 显式有符号比较与算术右移 | signed_lt32 分符号比较，sra32 用无符号位移和填充掩码。避免依赖负数右移结果。DIV/REM 先检查特殊输入，保留两个小函数便于审查 |
+| 退出与观察分离 | a0 经 ebreak 表示 AM 结果，INV 表示解释器拒绝执行。两者都可能非零退出。反汇编器只能补充文字，不能接管终止 |
 
-1. **双仓隔离先行探路**：在独立参考沙箱 `ysyx-ref`（`STUDYLAB_PROJECT=ysyx-ref`）中离线独立克隆 `am-kernels`（`ics2026`，提交 `9c433f7cf4b4e05d09543bf7e269b23502d1b2b6`，克隆后移除全部 remote），完整完成 D3 / PA2 阶段 1 的 T0~T6 工程任务并留存全套沙盒 `runId` 原始证据。
-2. **补齐 RV32IM 指令执行模型与边界防护**：在 `nemu/src/isa/riscv32/inst.c` 补全 6 种格式译码（`R/I/S/B/U/J`）、`immB()`/`immJ()` 位重排及 46 条 RV32IM + `ebreak` 指令，显式隔离移位越界、64 位混合符号乘法高半部、除零与 `INT32_MIN / -1` 等宿主 C 陷阱。
-3. **建设反假绿显式验证与三清单覆盖体系**：规避上游 `cpu-tests/Makefile` 假绿管道，独立编写显式批处理回归（`check-pa2.sh`）、78 断言纯汇编定向边界微测试（`edge_rv32im.S`）、8 项带编译守卫负向变异自检（`mutate-pa2.sh`）与三清单指令覆盖审计（`coverage-audit.py`），诚实披露每条指令的覆盖状态。
+## 3. 三个排障现场
 
-### 1.2 非目标与刻意简化（Non-Goals & Simplifications）
+### 3.1 非法编码为何会使宿主崩溃
 
-- 严守双工程隔离边界：本轮不向正式工程 `ysyx-workbench` 写入任何文件，也不改动 `ysyx` 沙箱配置。
-- 不提前实现 `klib` 字符串函数（`string` 与 `hello-str` 按 PA 2.2 显式标记 `DEFERRED`，交 D5 补验）。
-- 不提前实现 `fence`、`ecall`、`Zicsr` 6 条指令及异常/特权级状态机，不提前搭建 `iringbuf` 与 DiffTest 链路（分别交后续 CTE 与 D7 阶段）。
+开启 ITRACE 后，`ff ff ff ff` 和 `01 00 01 00` 触发 disasm.c 原第 73 行断言，宿主返回 134。INV 已设置错误状态，但 exec_once 仍要生成该指令的日志。Capstone 启用 RISCVC，四个字节可能被识别为多条或仅部分解码。改为仅在 count==1 且 size==nbyte 时取助记符。否则记录原始字节和 <undecodable>，成功分配的结果照常释放。
 
----
+终验用上述两组字节及 `01 00 ff ff`，逐项要求 invalid opcode、ABORT at pc = 0x80000000、退出码 1 和日志中的占位符。关闭 ITRACE 后复核全一编码，仍由 NEMU 返回 1。单独缺少 Capstone 库属于初始化问题，须先从 nemu 目录启动，不能拿缺库断言当作非法指令测试。
 
-## 2. RTFSC 源码调研与分析
+### 3.2 短路掩盖残缺表达式
 
-动工前沿执行链路对参考仓基线 `fc97f94` 与 `am-kernels` `9c433f7` 的 6 个关键源码站点逐一解剖。以下各站的源码分析与结论构成本轮实现与测试架构的直接依据。
+原实现左值为 0 就从 eval 返回，使 `w 0 && (1 + )` 占用了监视点。改为递归传播 execute。即使右侧不执行，也检查括号、主运算符、数字范围和已知寄存器。运行时只在允许执行时读取客户内存或做除法。沿同一解析器处理 p 和 w，避免维护两套优先级。
 
-### 第一站：指令执行循环、三 PC 流转与取指步进（`cpu-exec.c:51-91`, `ifetch.h:20-24`）
-- **源码分析**：
-  ```c
-  // nemu/src/cpu/cpu-exec.c:51-55
-  static void exec_once(Decode *s, vaddr_t pc) {
-    s->pc = pc;
-    s->snpc = pc;
-    isa_exec_once(s);
-    cpu.pc = s->dnpc;
-  ```
-  ```c
-  // nemu/include/cpu/ifetch.h:20-24
-  static inline uint32_t inst_fetch(vaddr_t *pc, int len) {
-    uint32_t inst = vaddr_ifetch(*pc, len);
-    (*pc) += len;
-    return inst;
-  }
-  ```
-  在 `execute(n)`（`cpu-exec.c:82-91`）中，每拍先调用 `exec_once(&s, cpu.pc)`，接着 `g_nr_guest_inst++`，再进入 `trace_and_difftest(&s, cpu.pc)`，若 `nemu_state.state != NEMU_RUNNING` 立刻 `break`。
-- **结论**：`inst_fetch(&s->snpc, 4)` 只推进 `s->snpc` 到 `s->pc + 4`，不会修改 `s->pc`；最终更新架构程序计数器 `cpu.pc` 唯一来自 `s->dnpc`。因此顺序指令无需操作 PC，跳转和分支指令必须修改 `s->dnpc` 而不能修改 `s->snpc`（`jal`/`jalr` 仍需使用 `s->snpc` 写入链接寄存器）。
+正式回归包括 17 个有效表达式、10 个应拒绝输入、100 个由 gen-expr 与宿主 GCC 计算期望的表达式。覆盖 `0 && (1/0)`、嵌套非法寄存器、缺右操作数、越界解引用、左结合、负数及十六进制。检查错误监视点未分配、32 槽耗尽和三槽回收、PC 条件 0→1→0、内存监视 0xdeadbeef→0xdeadbe00、si/info r/x 和继续执行。
 
-### 第二站：编译期模式折叠与符号扩展原语（`decode.h:30-100`, `macro.h:86-88`）
-- **源码分析**：
-  ```c
-  // nemu/include/cpu/decode.h:90-97
-  #define INSTPAT(pattern, ...) do { \
-    uint64_t key, mask, shift; \
-    pattern_decode(pattern, STRLEN(pattern), &key, &mask, &shift); \
-    if ((((uint64_t)INSTPAT_INST(s) >> shift) & mask) == key) { \
-      INSTPAT_MATCH(s, ##__VA_ARGS__); \
-      goto *(__instpat_end); \
-    } \
-  } while (0)
-  ```
-  ```c
-  // nemu/include/macro.h:86-88
-  #define BITMASK(bits) ((1ull << (bits)) - 1)
-  #define BITS(x, hi, lo) (((x) >> (lo)) & BITMASK((hi) - (lo) + 1))
-  #define SEXT(x, len) ({ struct { int64_t n : len; } __x = { .n = x }; (uint64_t)__x.n; })
-  ```
-- **结论**：`INSTPAT` 命中后经 `goto *(__instpat_end)` 短路退出，故全通配兜底项 `inv` 必须排在末尾，且 `slli`/`srli`/`srai` 必须锁定 `bit[31:25]` 全 7 位以拦截非法 RV32 移位编码。`SEXT` 返回无符号 `uint64_t`，对其执行 `<< 12`（`immB`）与 `<< 20`（`immJ`）属于无符号左移，无 C 语言负数左移 UB，且能直接把符号位铺满高位。
+### 3.3 追踪窗口导致覆盖数据不完整
 
-### 第三站：初始 4 指令骨架与操作数译码边界（`inst.c:25-78`，基线 `fc97f94`）
-- **源码分析**：
-  ```c
-  // nemu/src/isa/riscv32/inst.c:25-34 (fc97f94, 节选)
-  enum {
-    TYPE_I, TYPE_U, TYPE_S,
-    TYPE_N, // none
-  };
-  #define immI() do { *imm = SEXT(BITS(i, 31, 20), 12); } while(0)
-  #define immU() do { *imm = SEXT(BITS(i, 31, 12), 20) << 12; } while(0)
-  #define immS() do { *imm = (SEXT(BITS(i, 31, 25), 7) << 5) | BITS(i, 11, 7); } while(0)
-  ```
-  `decode_exec()` 内仅有 `auipc`、`lbu`、`sb`、`ebreak`、`inv` 五条 `INSTPAT`，并在 `INSTPAT_END()` 后固定写有 `R(0) = 0;`（原第 70 行）。
-- **结论**：需扩展枚举补全 `TYPE_R`、`TYPE_B`、`TYPE_J`，并补齐 `immB()`、`immJ()` 宏与 `decode_operand()` 分支；`decode_operand()` 已先将 `R(rs1)` 读入局部变量 `src1`，配合 `jalr` 先算 `dnpc` 再写 `R(rd)` 可天然避免 `rd == rs1` 覆盖；末尾 `R(0) = 0` 已统一兜底 `x0` 硬连线零。
+配置为 10000 时，crc32 运行 16349 条，narcissistic 运行 10080 条。终态以 stdout、退出码和失败标志共同判断。首次只改副本 .config，生成头仍为 10000，日志对账拒收。随后执行 `tools/kconfig/build/conf --syncconfig Kconfig`、清理副本构建目录并重新编译，检查 include/generated/autoconf.h 中限制为 100000。逐份对照 trace 的 PC 行数与 total guest instructions。35 份全部一致后才汇总。正式工程配置保留原值。
 
-### 第四站：AM 编译配置与裸机启动退出链（`riscv.mk:1`, `riscv32-nemu.mk:4-5`, `start.S:5-8`, `trm.c:14-24`, `nemu.h:14`）
-- **源码分析**：
-  - `abstract-machine/scripts/isa/riscv.mk:1` 默认 `CROSS_COMPILE := riscv64-linux-gnu-`；`scripts/riscv32-nemu.mk:4-5` 将编译参数覆写为 `-march=rv32im_zicsr -mabi=ilp32` 与 `-melf32lriscv`。
-  - `abstract-machine/am/src/riscv/nemu/start.S:5-8`：`_start` 执行 `mv s0, zero`、`la sp, _stack_pointer`、`call _trm_init`。
-  - `abstract-machine/am/src/platform/nemu/trm.c:14-24` 与 `include/nemu.h:14`：`_trm_init()` 调用 `main(mainargs)` 后将返回值交给 `halt(ret)`，展开为内联汇编 `mv a0, %0; ebreak`。
-- **结论**：本机沙箱中 `riscv64-linux-gnu-gcc` 缺少 32 位 multilib 头 `gnu/stubs-ilp32.h`，单加 `-ffreestanding` 仍会在 `klib` 的 `limits.h` 报错，因此镜像构建必须统一指定 `CROSS_COMPILE=riscv64-unknown-elf-`（14.2.0）并附带 `CFLAGS=-ffreestanding`。
+## 4. 运行账本
 
-### 第五站：`dummy` 与 `wrong` 完整静态反汇编解剖（12 条指令同构路径）
-- **源码分析**（采集自 `studylab-ysyx-ref-20261213T164008-214fd2d4`）：
-  ```text
-  80000000 <_start>:
-  80000000: 00000413  li    s0,0         # addi s0, zero, 0
-  80000004: 00009117  auipc sp,0x9       # 已有
-  80000008: ffc10113  addi  sp,sp,-4     # 80009000 <_end>
-  8000000c: 00c000ef  jal   80000018     # 需 TYPE_J + immJ + jal
-  80000010 <main>:
-  80000010: 00000513  li    a0,0         # wrong 在此处为 00100513 (li a0, 1)
-  80000014: 00008067  ret                # jalr zero, 0(ra)
-  80000018 <_trm_init>:
-  80000018: ff010113  addi  sp,sp,-16
-  8000001c: 00000517  auipc a0,0x0       # 已有
-  80000020: 01c50513  addi  a0,a0,28     # 80000038 <_etext>
-  80000024: 00112623  sw    ra,12(sp)    # 需 sw
-  80000028: fe9ff0ef  jal   80000010     # 负偏移 -24 回跳 main
-  8000002c: 00050513  mv    a0,a0        # addi a0, a0, 0
-  80000030: 00100073  ebreak             # 已有 -> NEMUTRAP(0x80000030, a0)
-  ```
-- **结论**：`dummy` 与 `wrong` 共享完全相同的 13 拍动态指令轨迹，唯一差别在 `0x80000010` 装载到 `a0` 的立即数（`0` vs `1`）。T1 最短启动路径只需在骨架 4 指令上补齐 `addi`、`jal`、`jalr`、`sw` 四条指令，即可同时验证 `dummy` 的 `HIT GOOD TRAP` 与 `wrong` 的 `HIT BAD TRAP`。
+用 [设计篇的命令](design.md) 生成 36 组镜像。按独立进程设置 30 秒超时，正例要求唯一 GOOD 和 rc=0；wrong 要求唯一 BAD 和 rc=1，均不得出现 ABORT。下表末行是独立边界程序，不计入 36 组。
 
-### 第六站：上游批处理假绿陷阱与日志截断门控（`platform/nemu.mk:15,30`, `cpu-tests/Makefile:26-28`, `log.c:33-36`）
-- **源码分析**：
-  ```makefile
-  # am-kernels/tests/cpu-tests/Makefile:26-28
-  run: all
-  	@cat $(RESULT)
-  	@grep -q "FAIL" $(RESULT) | grep -v "wrong\]"; FAIL=$$?; rm $(RESULT); test $$FAIL -ne 0
-  ```
-  ```c
-  // nemu/src/utils/log.c:33-36
-  bool log_enable() {
-    return MUXDEF(CONFIG_TRACE, (g_nr_guest_inst >= CONFIG_TRACE_START) &&
-           (g_nr_guest_inst <= CONFIG_TRACE_END), false);
-  }
-  ```
-  此外 `platform/nemu.mk:15,30` 的 `NEMUFLAGS` 仅包含 `-l .../nemu-log.txt`，并未传入 `-b`。
-- **结论**：上游 `cpu-tests/Makefile:28` 的 `grep -q` 不向标准输出打印任何匹配行，导致管道右侧 `grep -v "wrong\]"` 恒空、退出码恒为 `1`、`test 1 -ne 0` 恒真，外层 `make run` 永远假绿；同时 `log.c` 在默认 `CONFIG_TRACE_END = 10000` 之后停止写入 `--log` 文件，大指令数用例的 `HIT GOOD TRAP` 只打印在 stdout。因此批处理验证必须另建显式测试脚本，逐例传 `-b` 与 `timeout`，并兼顾 `-s "$log"` 与 stdout/log 双源终止核验。
-
----
-
-## 3. 架构决策记录（ADR）
-
-| 编号 | 决策主题 | 背景约束 | 备选方案 | 最终决定与否决理由 | 代码落点 |
-| --- | --- | --- | --- | --- | --- |
-| **ADR-01** | 镜像交叉工具链选型 | `riscv.mk` 默认 `riscv64-linux-gnu-` 在沙箱中缺少 `gnu/stubs-ilp32.h`，无法编出 32 位裸机镜像 | A. 修改 `abstract-machine/scripts/isa/riscv.mk` 默认值<br>B. 保持上游 AM 脚本不动，在 `tools/cpu-images.sh` 通过命令行覆写 `CROSS_COMPILE=riscv64-unknown-elf-` 与 `CFLAGS=-ffreestanding` | **选定 B**。避免改动 AM 上游脚本造成后续阶段冲突，将工具链参数显式收敛在构建入口并打印编译器版本留痕 | `tools/cpu-images.sh:13-15, 37` |
-| **ADR-02** | 显式批处理测试架构 | 上游 `cpu-tests/Makefile:28` 存在 `grep -q` 假绿，且无法区分 `wrong` 是 `HIT BAD TRAP` 还是非法指令 `ABORT` | A. 直接修补 `am-kernels/tests/cpu-tests/Makefile`<br>B. 保持独立仓库 `am-kernels` 干净，新建 `nemu/tests/pa2/check-pa2.sh` 并挂入 `make -C nemu pa2-check` | **选定 B**。既不污染上游测试仓，又可逐项检查退出码、`timeout`、日志文件与精确陷阱类型，并支持 `PA2_IMG_DIR` 注入镜像变异 | `nemu/tests/pa2/check-pa2.sh`, `nemu/Makefile:82-85` |
-| **ADR-03** | `cpu-tests` 未覆盖指令补验方式 | 36 组 C 用例经 GCC 14.2.0 编译后从未发出 `lb`/`slti`/`ori`/`slt`/`mulhsu`，且难覆盖 `div(x,0)`、`INT32_MIN/-1`、`jalr` 奇偏移等边界 | A. 追加若干 C 测试程序祈求编译器生成目标指令<br>B. 编写 `.option norvc` 纯汇编微测试 `edge_rv32im.S`，运行前用 `objdump -d -M no-aliases` 断言 46 条指令全在位 | **选定 B**。C 编译器优化极易折叠常数或替换等价指令，纯汇编可 100% 确定性覆盖全部 46 条指令与 78 项极值断言 | `nemu/tests/pa2/edge_rv32im.S`, `check-pa2.sh:156-205` |
-| **ADR-04** | `mulh` / `mulhsu` 宿主 C 表达式 | C 标准中对负有符号整型右移属实现定义行为；`mulhsu` 若将 `src2` 误转 `int64_t` 会在高位为 1 时算错 | A. 直接对 `int64_t` 乘积做 `>> 32`<br>B. 分别按规范符号/零扩展至 64 位后在 `uint64_t` 下做逻辑右移 `>> 32` | **选定 B**。真实 64 位积完整落于 64 位补码区间内，模 $2^{64}$ 无符号积比特模式完全等价，转 `uint64_t` 右移彻底消除实现定义风险 | `nemu/src/isa/riscv32/inst.c:120-122` |
-| **ADR-05** | 长用例日志窗口截断判定口径 | `crc32`（16,349 条）与 `narcissistic`（10,080 条）超过默认 `CONFIG_TRACE_END=10000`，`--log` 末尾无 `HIT GOOD TRAP` | A. 调大 Kconfig `CONFIG_TRACE_END` 强制写全日志<br>B. 保持默认 Kconfig 不变，`check-pa2.sh` 同时校验 `-s "$log"` 非空与 stdout/log 双源终止标记 | **选定 B**。维持默认大负载配置避免日志无限膨胀，同时守住「缺日志即判失败」底线 | `nemu/tests/pa2/check-pa2.sh:68-74, 103-109` |
-| **ADR-06** | 负向变异脚本防假阳守卫 | 若某次变异意外破坏 C 语法导致 `make` 编译失败，单纯判断 `check-pa2.sh` 返回非零会被误记为 `[OK]` | A. 仅检查 `check-pa2.sh` 非零退出<br>B. 在 `expect_red_stage` 强制要求日志包含 `[PASS] NEMU builds cleanly` | **选定 B**。确保 8 项变异的每一项 `[OK]` 均是编译零警告通过后的真实运行期拦截 | `nemu/tests/pa2/mutate-pa2.sh:35-49` |
-
----
-
-## 4. 分阶段开发与验证监控时间线
-
-全部沙盒原始日志保存在 `StudyLab/logs/ysyx-ref/`，逐轮操作、产出与实测证据如下：
-
-| 轮次 / 阶段 | 日期 | 仓库与改动文件 | 执行命令与操作摘要 | 实测结果与沙盒 `runId` |
+| 用例 | TRAP | rc | 执行条数 | 不同指令数 |
 | --- | --- | --- | --- | --- |
-| **Round 0：环境核查与 T0 接入** | `2026-12-13` | `ysyx-workbench-ref`：`.gitignore`、`tools/cpu-images.sh`、离线独立克隆 `am-kernels`（`9c433f7`，删除 remote） | 核查 `STUDYLAB_PROJECT=ysyx-ref`、`NEMU_HOME`、`AM_HOME` 与 `riscv64-unknown-elf-gcc 14.2.0`；运行 `bash tools/cpu-images.sh --all` 构建 36 组镜像；运行旧 NEMU 加载 `dummy` 采红轮基线 | 环境核查 `studylab-ysyx-ref-20261213T163847-e5bc2c8c`（`HEAD=fc97f94` clean）；T0 构建与红轮 `studylab-ysyx-ref-20261213T164008-214fd2d4`（`TOTAL_BUILT=36`，旧 NEMU 在 `0x80000000` 遇 `0x00000413` 报 `ABORT`，`OLD_NEMU_DUMMY_RC=1`） |
-| **Round 1：判据先行与红轮自证** | `2026-12-13` | `nemu/Makefile`、`nemu/tests/pa2/{edge_rv32im.S, check-pa2.sh, mutate-pa2.sh, coverage-audit.py}` | 先行编写显式批处理、78 断言纯汇编微测试、8 项变异与三清单审计脚本；在未改动的旧 NEMU 上跑 `check-pa2.sh t1` 与 `edge` 证明判据有效 | `studylab-ysyx-ref-20261213T164448-2cfe1355`（`edge_rv32im.elf` 确认 46 目标指令全在位；`dummy`、`wrong`（遇 `ABORT`）、`edge` 均准确判 `FAIL`，`RED_T1_RC=1`、`RED_EDGE_RC=1`） |
-| **Round 2：T1 最短启动路径** | `2026-12-13` | `nemu/src/isa/riscv32/inst.c` | 新增 `TYPE_J`、`immJ()` 与 `addi`/`jal`/`jalr`/`sw` 四条启动路径指令；运行 `bash tests/pa2/check-pa2.sh t1` | `studylab-ysyx-ref-20261213T164607-15aadf76`（`3 PASS / 0 FAIL`：`dummy` `HIT GOOD TRAP rc=0, insts=13`；`wrong` `expected HIT BAD TRAP rc=1`） |
-| **Round 3：T2~T4 全量 RV32IM 与长用例排障** | `2026-12-13` | `nemu/src/isa/riscv32/inst.c` | 补齐 `TYPE_R`/`TYPE_B`、`immB()` 与全部 46 条 RV32IM + `ebreak` 指令；首跑 `make pa2-check` 暴露 `crc32`/`narcissistic` 日志截断问题 | `studylab-ysyx-ref-20261213T164734-3c5ebb94`（`edge` 78/78 一次全过 `insts=420`；31 正例 + `wrong` + PA1 29/29 一次全过；仅 `crc32`/`narcissistic` `rc=0` 报 `no trap marker`） |
-| **Round 4：修正日志判定、全量审计与首次提交** | `2026-12-13` | `nemu/tests/pa2/check-pa2.sh`、`nemu/.gitignore` | 排查 `log.c:33-36` 后修正 `check-pa2.sh` 双源判定；复跑 `make pa2-check`、`mutate-pa2.sh`、`coverage-audit.py`、`make count`；补放行 `.py`/`.S` 后提交 `9c6c9a4` | 全量终验 `studylab-ysyx-ref-20261213T164846-083205a9`（**`40 PASS / 0 FAIL / 2 DEFERRED`**、**`8 OK / 0 BAD`**、覆盖 `41/46 -> 46/46`、`count` `17,776 / 15,610`）；首提被 `.gitignore` 拦 `165142-3e1e296f`，修后提交 `165221-ada8e9f0`（`9c6c9a4`） |
-| **Round 5：独立盲审修复与分段全验** | `2026-12-13` | `nemu/tests/pa2/{check-pa2.sh, mutate-pa2.sh}` | 独立盲审发现 `check-pa2.sh t3` 误写 `max3`/`shuixianhua`；修正为 `max`/`narcissistic`，收紧 `wrong` 退出码至 `< 128`，并为 `mutate-pa2.sh` 增加 `[PASS] NEMU builds cleanly` 编译守卫；逐一复跑 `t1/t2/t3/t4/all` 与 `mutate-pa2.sh` 并提交 `5b37d5f` | `studylab-ysyx-ref-20261213T170229-7e55445d`（`t1..t4` 分段全绿、`pa2-check` **`40 PASS / 0 FAIL / 2 DEFERRED`**、`mutate-pa2.sh` **`8 OK / 0 BAD`**；参考仓提交 `5b37d5f`，工作区干净） |
+| add-longlong | GOOD | 0 | 1267 | 14 |
+| add | GOOD | 0 | 845 | 12 |
+| bit | GOOD | 0 | 313 | 21 |
+| bubble-sort | GOOD | 0 | 3084 | 13 |
+| crc32 | GOOD | 0 | 16349 | 21 |
+| div | GOOD | 0 | 868 | 13 |
+| dummy | GOOD | 0 | 13 | 6 |
+| fact | GOOD | 0 | 476 | 13 |
+| fib | GOOD | 0 | 527 | 12 |
+| goldbach | GOOD | 0 | 1430 | 12 |
+| if-else | GOOD | 0 | 276 | 13 |
+| leap-year | GOOD | 0 | 2020 | 19 |
+| load-store | GOOD | 0 | 384 | 21 |
+| matrix-mul | GOOD | 0 | 8967 | 13 |
+| max | GOOD | 0 | 873 | 12 |
+| mersenne | GOOD | 0 | 4754 | 24 |
+| min3 | GOOD | 0 | 1054 | 13 |
+| mov-c | GOOD | 0 | 79 | 9 |
+| movsx | GOOD | 0 | 130 | 13 |
+| mul-longlong | GOOD | 0 | 250 | 17 |
+| narcissistic | GOOD | 0 | 10080 | 17 |
+| pascal | GOOD | 0 | 3132 | 12 |
+| prime | GOOD | 0 | 5209 | 14 |
+| quick-sort | GOOD | 0 | 3265 | 15 |
+| recursion | GOOD | 0 | 4669 | 16 |
+| select-sort | GOOD | 0 | 2856 | 14 |
+| shift | GOOD | 0 | 324 | 14 |
+| sub-longlong | GOOD | 0 | 1267 | 14 |
+| sum | GOOD | 0 | 528 | 12 |
+| switch | GOOD | 0 | 220 | 12 |
+| to-lower-case | GOOD | 0 | 1924 | 16 |
+| unalign | GOOD | 0 | 200 | 16 |
+| wanshu | GOOD | 0 | 1893 | 14 |
+| wrong | BAD | 1 | 13 | 6 |
+| edge.bin | GOOD | 0 | 420 | 46 |
 
----
+**D5 接手两项**。string 在 strcmp 的占位 panic 后，从 putch 的 0x80000124 访问 0xa00003f8。hello-str 在 sprintf 的占位 panic 后从 0x800000f4 访问同一地址。当前设备未映射，均实际触发物理内存断言，rc=134。两者按 D3 T5 归 DEFERRED，不能当预期 BAD 或成功。D5 用自写函数重新链接并确认正常返回。这个故障与反汇编断言来源不同。
 
-## 5. 完整缺陷与排障尸检档案（Bug Postmortems）
+## 5. 错误对照与恢复
 
-### Bug R1：`crc32` 与 `narcissistic` 返回 `rc=0` 却被 `check-pa2.sh` 判 `no trap marker`
-- **现象与最小复现**：Round 3 首次运行 `make pa2-check`（`studylab-ysyx-ref-20261213T164734-3c5ebb94`），78 项 `edge` 断言和 31 个 `cpu-tests` 正例一次全绿，唯独 `crc32` 与 `narcissistic` 返回 `rc=0` 却在 `--log` 文件中未匹配到 `HIT GOOD TRAP`。
-- **排查弯路与底层根因**：核对已通过的 31 个正例指令数，最大者为 `matrix-mul`（`8,967` 条），恰好低于 `10,000`。查阅 `nemu/src/utils/log.c:33-36` 定位根因：`log_enable()` 受 `CONFIG_TRACE_START <= g_nr_guest_inst <= CONFIG_TRACE_END`（默认值 `10000`）门控，而 `include/utils.h` 中的 `_Log` 无条件写 `stdout`、但仅在 `log_enable()` 为真时写入 `log_fp`。实测 `crc32` 执行 `16,349` 条、`narcissistic` 执行 `10,080` 条，均越过上限导致尾行 `HIT GOOD TRAP` 仅输出到 stdout 而未落入 `--log`。该机制同样精确解释了 `coverage-audit.py` 在 34 个运行用例的 `itrace` 日志中只统计到 `32` 次 `ebreak`（`34 - 2 = 32`）。
-- **修复方案与防呆规律**：保留 `-s "$log"` 校验拦截缺日志故障，将终止标记匹配源改为 stdout 并同时断言 stdout 与 log 均无 `ABORT`/`invalid opcode`。凡解析 NEMU `--log` 文件的工具，必须显式考虑 `CONFIG_TRACE_END` 窗口截断边界。
+在独立副本中每次从正确源码只改一处，单独构建并运行相同边界程序。下面的 BAD 地址是客户检查失败的 ebreak 位置，不等同于首次错误的指令。
 
-### Bug R2：`edge_rv32im.S` 编写阶段的三处手工期望与偏移前置排雷
-- **现象与最小复现**：在送入沙箱汇编前对 `edge_rv32im.S` 进行 64 位独立算术复核，提前截获三处手算错误：
-  1. `0xa5a55a5a ^ 0x0f0ff0f0` 期望误少敲一位（`0xaaaaaaa` -> `0xaaaaaaaa`）；
-  2. `jalr x0, 0(t0)` 相对 `auipc` 偏移误写 `+12`（指向跳过指令 `j fail_jalr` 本身，实际目标 `CHECK_EQ` 位于 `+16`）；
-  3. `0x12345678 * 0x9abcdef0` 高 32 位手算偏差，经 `[uint64]`/`[int64]` 精确脚本与代数恒等式 $\text{mulh} \equiv \text{mulhu} - a \pmod{2^{32}}$ 交叉核对，修正为 `mulhu = 0x0b00ea4e`、`mulh = 0xf8cc93d6`（验证 `0x0b00ea4e - 0x12345678 = 0xf8cc93d6`）。
-- **防呆规律**：64 位宽乘积与补码边界测试向量严禁纯心算，必须由独立高精度脚本计算并做恒等式交叉校验。
+| 注入 | 观测 |
+| --- | --- |
+| 取消 x0 清零 | BAD，0x80000024 |
+| LB 不符号扩展 | BAD，0x800003d4 |
+| 取消 SRA 高位填充 | BAD，0x800002cc |
+| DIV 零除数返回零 | BAD，0x800007b0 |
+| MULHSU 的第二个源误作有符号数 | BAD，0x8000068c |
+| JALR 不清 bit0 | 连续运行收到 SIGABRT，单看信号不能验收。改用下述首错检查 |
 
-### Bug R3：`nemu/.gitignore` 白名单拦截 `.py` 与 `.S` 测试源码入库
-- **现象与最小复现**：Round 4 归档提交前执行 `git add nemu/tests/pa2/*` 失败（`studylab-ysyx-ref-20261213T165142-3e1e296f`），提示 `nemu/tests/pa2/coverage-audit.py` 与 `nemu/tests/pa2/edge_rv32im.S` 被 `.gitignore` 忽略。
-- **底层根因与修复**：`nemu/.gitignore` 采用全拒绝（`*.*`、`*`）+ 显式白名单模式，原有规则未包含 `.py`，且在仓库 `core.ignorecase = true` 配置下原有 `!*.[cSh]` 字符类规则未能匹配放行大写 `.S`；显式增补 `!*.py` 与 `!*.S` 后完整入库提交 `9c6c9a4`。
+以 edge.bin 启动 SDB，`si 262` 后 `p $pc`。第 262 条位于 0x80000568，指令 0x001282e7，t0 沿用跳转前的 0x80000570。原版读到 2147485040，变异版 2147485041，恢复版 2147485040。地址恰好相差 bit0。随后重新构建，复验所有可执行正负例和边界程序，确认源码摘要复原。
 
-### Bug R4：独立盲审捕获 `check-pa2.sh t3` 分段错名与 `mutate-pa2.sh` 缺编译守卫
-- **现象与最小复现**：提交 `9c6c9a4` 后由独立审查子代理审计全部源码与文档，捕获两处脚本隐患：
-  1. `check-pa2.sh:144` 的 `run_t3()` 列表写了不存在的用例名 `max3` 与 `shuixianhua`（真实文件为 `max.c` 与 `narcissistic.c`），因 `make pa2-check` 走 `all -> t5`（自动遍历 `tests/*.c`）未执行 `run_t3()`，导致该分段入口未被 Round 4 暴露；
-  2. `mutate-pa2.sh:35-49` 的 `expect_red_stage()` 仅判定 `check-pa2.sh` 返回非零，未校验 `[PASS] NEMU builds cleanly`，若未来变异误引入编译错误会形成假阳通过；另 `run_case_wrong()` 仅判 `rc -ne 0`，未排除 `>= 128` 信号终止。
-- **修复与复验**：逐项修正后在 `studylab-ysyx-ref-20261213T170229-7e55445d` 显式串行跑通 `t1`/`t2`/`t3`/`t4`/`all` 与 `mutate-pa2.sh`，全部 0 失败并提交 `5b37d5f`。
-- **防呆规律**：文档对外承诺支持的每一个测试子命令（包括分段入口），在收官前必须逐一实跑验证，不得只跑顶层 `all`。
+## 6. 三份清单如何核对
 
-### Bug R5：上游管线双陷阱（`riscv64-linux-gnu-gcc` 缺头与 `cpu-tests/Makefile:28` 假绿）
-- **根因留档**：一是 `abstract-machine/scripts/isa/riscv.mk:1` 默认 `riscv64-linux-gnu-` 在沙箱中缺少 `gnu/stubs-ilp32.h`，必须切换 `riscv64-unknown-elf-gcc 14.2.0` + `-ffreestanding` 且切换后重建 AM/`klib` 归档；二是 `am-kernels/tests/cpu-tests/Makefile:28` 的 `grep -q "FAIL" $(RESULT) | grep -v "wrong\]"` 因 `grep -q` 静默无输出导致下游永远返回 1、`test 1 -ne 0` 恒真假绿。两处陷阱均已通过 `tools/cpu-images.sh`、`check-pa2.sh` 与 `mutate-pa2.sh`（M7/M8）彻底隔离并固化为自动防呆。
+工具链允许的范围见设计篇，软件实现有 46 个有效模式，另有 inv 兜底。排除 inv 后逐对检查掩码是否相交，并要求观测到的每个机器字恰好命中一个模式。静态列统计 36 份 ELF 的 objdump -d -M no-aliases 32 位指令字，含延期镜像。动态列从 33 正例及 wrong 的 ITRACE 中读取原始机器字，不依赖助记符别名。边界程序单列。三列总数为 3497、79539、420。
 
----
-
-## 6. 全量验收账本与 54 指令逐条覆盖矩阵
-
-### 6.1 36 组 `cpu-tests` 逐项验收台账（`studylab-ysyx-ref-20261213T170229-7e55445d`）
-
-| 分类 | 数量 | 用例名与实测动态指令数 | 判定口径与结果 |
+| 指令 | 静态出现 | cpu-tests 执行 | edge 执行 |
 | --- | --- | --- | --- |
-| **普通正例** | `33` | `add`(845)、`add-longlong`(1267)、`bit`(313)、`bubble-sort`(3084)、`crc32`(16349)、`div`(868)、`dummy`(13)、`fact`(476)、`fib`(527)、`goldbach`(1430)、`if-else`(276)、`leap-year`(2020)、`load-store`(384)、`matrix-mul`(8967)、`max`(873)、`mersenne`(4754)、`min3`(1054)、`mov-c`(79)、`movsx`(130)、`mul-longlong`(250)、`narcissistic`(10080)、`pascal`(3132)、`prime`(5209)、`quick-sort`(3265)、`recursion`(4669)、`select-sort`(2856)、`shift`(324)、`sub-longlong`(1267)、`sum`(528)、`switch`(220)、`to-lower-case`(1924)、`unalign`(200)、`wanshu`(1893) | 全部 `rc == 0`、日志非空、stdout 含 `HIT GOOD TRAP` 且无 `ABORT`（33/33 PASS） |
-| **预期失败** | `1` | `wrong`（`rc == 1`） | `0 < rc < 128`、日志非空、stdout 含 `HIT BAD TRAP` 且无 `ABORT`/超时（1/1 PASS） |
-| **PA 2.2 暂缓** | `2` | `string`、`hello-str` | 依赖 D5 `klib` 字符串函数，显式登记为 `DEFERRED`（不计入通过数） |
-| **合计核对** | **`36`** | `33 + 1 + 2 = 36` | 分区总数断言通过；另含 `edge_rv32im`（78 断言，420 指令）与 PA1 29/29 回归全绿，合计 **`40 PASS / 0 FAIL / 2 DEFERRED`** |
+| lui | 16 | 42 | 97 |
+| auipc | 233 | 950 | 6 |
+| lb | 0 | 0 | 2 |
+| lh | 1 | 8 | 2 |
+| lw | 393 | 7579 | 4 |
+| lbu | 54 | 238 | 1 |
+| lhu | 1 | 8 | 1 |
+| sb | 13 | 35 | 1 |
+| sh | 2 | 9 | 1 |
+| sw | 383 | 2769 | 4 |
+| addi | 1154 | 18466 | 135 |
+| slti | 0 | 0 | 2 |
+| sltiu | 79 | 1023 | 3 |
+| xori | 9 | 18 | 1 |
+| ori | 0 | 0 | 1 |
+| andi | 26 | 2638 | 1 |
+| slli | 58 | 2215 | 2 |
+| srli | 21 | 3434 | 2 |
+| srai | 13 | 224 | 2 |
+| add | 52 | 4206 | 7 |
+| sub | 75 | 4535 | 3 |
+| slt | 0 | 0 | 1 |
+| sltu | 11 | 449 | 2 |
+| xor | 15 | 2830 | 1 |
+| or | 29 | 290 | 1 |
+| and | 11 | 2060 | 1 |
+| sll | 12 | 24 | 2 |
+| srl | 20 | 8 | 2 |
+| sra | 1 | 8 | 3 |
+| beq | 63 | 3542 | 80 |
+| bne | 95 | 8719 | 7 |
+| blt | 16 | 746 | 2 |
+| bge | 32 | 1607 | 2 |
+| bltu | 5 | 116 | 2 |
+| bgeu | 3 | 58 | 2 |
+| jal | 394 | 1635 | 1 |
+| jalr | 104 | 1796 | 3 |
+| mul | 15 | 3778 | 3 |
+| mulh | 4 | 111 | 3 |
+| mulhsu | 0 | 0 | 3 |
+| mulhu | 3 | 1200 | 2 |
+| div | 1 | 100 | 6 |
+| divu | 2 | 70 | 3 |
+| rem | 5 | 1891 | 6 |
+| remu | 2 | 70 | 3 |
+| ebreak | 71 | 34 | 1 |
 
-### 6.2 RV32IM + Zicsr 全部 54 条指令逐条三清单覆盖矩阵
+LB、SLTI、ORI、SLT、MULHSU 在前两列均为零，边界程序补齐。FENCE、ECALL 和六种 Zicsr 未实现，也没有出现在上述静态或动态样本。模式命中只表明曾执行，边界断言另查结果。独立模型差分留到 D7。
 
-数据采集自 `python3 nemu/tests/pa2/coverage-audit.py`（`studylab-ysyx-ref-20261213T164846-083205a9`）。`Static(36)` 为 36 个 ELF 经 `objdump -d -M no-aliases` 剥离伪指令后的静态出现次数；`StaticImgs` 为包含该指令的镜像个数；`Dyn(34)` 为 34 个可运行用例在 `CONFIG_TRACE_END=10000` 窗口内记录到的动态执行次数；`EdgeDyn` 为 `edge_rv32im.S`（420 指令）的动态执行次数：
+## 7. 复跑与证据入口
 
-| 序号 | 指令 | 所属分组 | `inst.c` 实现 | `Static(36)` | `StaticImgs` | `Dyn(34)` | `EdgeDyn` | 覆盖状态说明 |
-| --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 1 | `lui` | RV32I | YES | 16 | 9 | 41 | 97 | 课程 + 边界双覆盖 |
-| 2 | `auipc` | RV32I | YES | 233 | 36 | 949 | 6 | 课程 + 边界双覆盖 |
-| 3 | `jal` | RV32I | YES | 394 | 36 | 1633 | 1 | 课程 + 边界 + M1 变异覆盖 |
-| 4 | `jalr` | RV32I | YES | 104 | 36 | 1791 | 3 | 课程 + 重叠/LSB 清零 + M4 变异 |
-| 5 | `beq` | RV32I | YES | 63 | 34 | 3537 | 80 | 课程 + 双向边界覆盖 |
-| 6 | `bne` | RV32I | YES | 95 | 31 | 7816 | 7 | 课程 + 负偏移循环边界覆盖 |
-| 7 | `blt` | RV32I | YES | 16 | 4 | 746 | 2 | 课程 + 有符号双向边界覆盖 |
-| 8 | `bge` | RV32I | YES | 32 | 10 | 1607 | 2 | 课程 + 有符号双向边界覆盖 |
-| 9 | `bltu` | RV32I | YES | 5 | 3 | 116 | 2 | 课程 + 无符号双向边界覆盖 |
-| 10 | `bgeu` | RV32I | YES | 3 | 3 | 57 | 2 | 课程 + 无符号双向边界覆盖 |
-| 11 | **`lb`** | RV32I | YES | **0** | **0** | **0** | **2** | 36 镜像未生成；由 `edge` 符号扩展 + M3 变异补齐 |
-| 12 | `lh` | RV32I | YES | 1 | 1 | 8 | 2 | 课程 + 正负符号扩展边界覆盖 |
-| 13 | `lw` | RV32I | YES | 393 | 34 | 7528 | 4 | 课程 + 边界双覆盖 |
-| 14 | `lbu` | RV32I | YES | 54 | 8 | 195 | 1 | 课程 + 边界双覆盖 |
-| 15 | `lhu` | RV32I | YES | 1 | 1 | 8 | 1 | 课程 + 边界双覆盖 |
-| 16 | `sb` | RV32I | YES | 13 | 5 | 35 | 1 | 课程 + 相邻字节哨兵覆盖 |
-| 17 | `sh` | RV32I | YES | 2 | 2 | 9 | 1 | 课程 + 相邻字节哨兵覆盖 |
-| 18 | `sw` | RV32I | YES | 383 | 36 | 2672 | 4 | 课程 + 负偏移边界覆盖 |
-| 19 | `addi` | RV32I | YES | 1154 | 36 | 17267 | 135 | 课程 + `-2048`/`+2047` 极值覆盖 |
-| 20 | **`slti`** | RV32I | YES | **0** | **0** | **0** | **2** | 36 镜像未生成；由 `edge` 有符号比较补齐 |
-| 21 | `sltiu` | RV32I | YES | 79 | 33 | 1021 | 3 | 课程 + `-1` 符号扩展再无符号比较 |
-| 22 | `xori` | RV32I | YES | 9 | 4 | 16 | 1 | 课程 + `-1` 按位取反边界覆盖 |
-| 23 | **`ori`** | RV32I | YES | **0** | **0** | **0** | **1** | 36 镜像未生成；由 `edge` 符号扩展立即数补齐 |
-| 24 | `andi` | RV32I | YES | 26 | 6 | 1835 | 1 | 课程 + 边界双覆盖 |
-| 25 | `slli` | RV32I | YES | 58 | 13 | 2164 | 2 | 课程 + `shamt=0,31` 边界覆盖 |
-| 26 | `srli` | RV32I | YES | 21 | 7 | 2624 | 2 | 课程 + `shamt=1,31` 边界覆盖 |
-| 27 | `srai` | RV32I | YES | 13 | 4 | 224 | 2 | 课程 + 负数算术右移 + M2 变异 |
-| 28 | `add` | RV32I | YES | 52 | 20 | 4151 | 7 | 课程 + `rd==rs1==rs2` 重叠覆盖 |
-| 29 | `sub` | RV32I | YES | 75 | 25 | 3770 | 3 | 课程 + `0x80000000 - 1` 回绕覆盖 |
-| 30 | `sll` | RV32I | YES | 12 | 3 | 24 | 2 | 课程 + `rs2=32,33` 低 5 位截断 |
-| 31 | **`slt`** | RV32I | YES | **0** | **0** | **0** | **1** | 36 镜像未生成；由 `edge` 有符号比较补齐 |
-| 32 | `sltu` | RV32I | YES | 11 | 5 | 449 | 2 | 课程 + 无符号双向比较覆盖 |
-| 33 | `xor` | RV32I | YES | 15 | 5 | 1983 | 1 | 课程 + 边界双覆盖 |
-| 34 | `srl` | RV32I | YES | 20 | 2 | 8 | 2 | 课程 + `rs2=32,33` 低 5 位截断 |
-| 35 | `sra` | RV32I | YES | 1 | 1 | 8 | 3 | 课程 + `rs2=32,33,-1` 算术右移 |
-| 36 | `or` | RV32I | YES | 29 | 8 | 290 | 1 | 课程 + 边界双覆盖 |
-| 37 | `and` | RV32I | YES | 11 | 3 | 1300 | 1 | 课程 + 边界双覆盖 |
-| 38 | `fence` | RV32I-SYS | **NO** | 0 | 0 | 0 | 0 | 显式未实现（留待内存序与缓存一致性阶段） |
-| 39 | `ecall` | RV32I-SYS | **NO** | 0 | 0 | 0 | 0 | 显式未实现（留待 CTE 异常与系统调用阶段） |
-| 40 | `ebreak` | RV32I-SYS | YES | 71 | 36 | 32 | 1 | NEMU 退出协议（2 长用例超 trace 窗口未记尾行） |
-| 41 | `mul` | RV32M | YES | 15 | 7 | 3760 | 3 | 课程 + 64 位低字极值覆盖 |
-| 42 | `mulh` | RV32M | YES | 4 | 3 | 111 | 3 | 课程 + `(-2^31)^2` 等有符号高字极值 |
-| 43 | **`mulhsu`** | RV32M | YES | **0** | **0** | **0** | **3** | 36 镜像未生成；由 `edge` + M5 变异锁定 |
-| 44 | `mulhu` | RV32M | YES | 3 | 1 | 1194 | 2 | 课程 + `(2^32-1)^2` 无符号高字极值 |
-| 45 | `div` | RV32M | YES | 1 | 1 | 100 | 6 | 课程 + 四象限/除零/`INT32_MIN/-1` + M6 变异 |
-| 46 | `divu` | RV32M | YES | 2 | 1 | 70 | 3 | 课程 + 除零与无符号高位极值 |
-| 47 | `rem` | RV32M | YES | 5 | 4 | 1891 | 6 | 课程 + 四象限/除零/`INT32_MIN/-1` |
-| 48 | `remu` | RV32M | YES | 2 | 1 | 70 | 3 | 课程 + 除零与无符号高位极值 |
-| 49 | `csrrw` | Zicsr | **NO** | 0 | 0 | 0 | 0 | 显式未实现（留待 CTE 特权级与 CSR 阶段） |
-| 50 | `csrrs` | Zicsr | **NO** | 0 | 0 | 0 | 0 | 显式未实现（留待 CTE 特权级与 CSR 阶段） |
-| 51 | `csrrc` | Zicsr | **NO** | 0 | 0 | 0 | 0 | 显式未实现（留待 CTE 特权级与 CSR 阶段） |
-| 52 | `csrrwi` | Zicsr | **NO** | 0 | 0 | 0 | 0 | 显式未实现（留待 CTE 特权级与 CSR 阶段） |
-| 53 | `csrrsi` | Zicsr | **NO** | 0 | 0 | 0 | 0 | 显式未实现（留待 CTE 特权级与 CSR 阶段） |
-| 54 | `csrrci` | Zicsr | **NO** | 0 | 0 | 0 | 0 | 显式未实现（留待 CTE 特权级与 CSR 阶段） |
+在 StudyLab 历史提交 5b37d5f 中提取 `projects/ysyx-ref/ysyx-workbench-ref/nemu/tests/pa2/edge_rv32im.S` 作为数据输入，在 ysyx 沙箱临时目录核对摘要。无需运行参考工程。以下从放置测试源的目录开始。
 
-汇总结论：
-- 目标 46 条指令（RV32I 计算/访存/分支/跳转 37 + `ebreak` 1 + RV32M 8）：`inst.c` 实现 **`46/46`**；36 组 `cpu-tests` 静态出现 **`41/46`**、动态执行 **`41/46`**（静态出现但未执行集合为空）；联合 `edge_rv32im.S` 动态覆盖 **`46/46`**。
-- 36 组 ELF 反汇编未出现任何 RV32IM / Zicsr 之外的指令编码。
+```sh
+riscv64-unknown-elf-gcc -march=rv32im -mabi=ilp32 -nostdlib -nostartfiles \
+  -Wl,-Ttext=0x80000000 -Wl,--entry=_start edge_rv32im.S -o edge.elf
+riscv64-unknown-elf-objcopy -O binary edge.elf edge.bin
+edge="$PWD/edge.bin"
+cd "$NEMU_HOME"
+build/riscv32-nemu-interpreter -b -l /tmp/d3-edge.log "$edge"
+```
 
-### 6.3 8 项负向变异与独立盲审结论
+正常应在 0x800008e0 收到 GOOD，420 条动态指令，78 项定向检查。原始沙箱记录按以下完整批次号定位。工作副本 cache/closeD3.wZaO4Q 内的 audit.py、rand.txt 和日志为本机辅助材料，不依赖它们构建正式工程。
 
-- **负向变异台账**（`studylab-ysyx-ref-20261213T170229-7e55445d`，全部通过编译守卫验证）：
-  - `M1` 错移 `immJ` `bit[10:1]` -> `t1` 捕获；
-  - `M2` `srai` 去掉 `(sword_t)` -> `edge` 捕获；
-  - `M3` `lb` 去掉 `SEXT(..., 8)` -> `edge` 捕获；
-  - `M4` `jalr` 去掉 `& ~(word_t)1` -> `edge` 捕获；
-  - `M5` `mulhsu` 误符号扩展 `src2` -> `edge` 捕获；
-  - `M6` `div` 除零返回 `0` -> `edge` 捕获；
-  - `M7` 破坏正例 `dummy` 为 `BAD TRAP` -> `t5` 总判定转红；
-  - `M8` 令 `wrong` 触发非法指令 `0x00000000` -> `t1` 拒绝通过。
-- **独立盲审结论**：由未参与编码的独立审查者核对全部 46 条 `INSTPAT` 掩码、78 项边界断言数学期望、双仓隔离与文档数据，审查发现的全部脚本与文档问题均已在 Round 5 修正并复验清零。
-
-### 6.4 正式工程对照占位
-
-本纪实当前处于**参考工程初稿**阶段（正式工程 `ysyx-workbench` 保持基线 `e502583` 零改动）。待正式工程独立完成 D3 / PA2.1 并验收后，本节将补充正式工程 vs 参考工程双仓实现差异审计、正式工程排障与 `runId` 账本，并将本专题升格为「正式工程定稿」。
+| 批次 | 证据 |
+| --- | --- |
+| studylab-ysyx-20261219T203203-3b725323 | 修复前的反汇编断言和错误监视点 |
+| studylab-ysyx-20261219T205704-fc77ec06 | 正式源码副本构建、36 份镜像和随机输入 |
+| studylab-ysyx-20261219T205917-02f750b1 | 默认配置 D2/D3 回归及两项延期现场 |
+| studylab-ysyx-20261219T210054-8fc7cc81 | ITRACE 与 WATCHPOINT 同时关闭，边界、非法和短路冒烟 |
+| studylab-ysyx-20261219T210037-a99fd216 | 旧生成头导致长轨迹不完整，未采纳 |
+| studylab-ysyx-20261219T210147-af568d61 | 全轨迹对账、六项源码变异与恢复 |
+| studylab-ysyx-20261219T210422-39804273 | JALR 单步三方对照、恢复回归、最终源码摘要 |
+| studylab-ysyx-20261219T210542-f076ffa0 | 从最后一次日志重算逐指令矩阵 |

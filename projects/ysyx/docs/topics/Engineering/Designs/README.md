@@ -79,6 +79,5 @@ YSYX 采用参考工程（`ysyx-ref`）与正式工程（`ysyx-workbench`）双�
 
 | 子系统域 | 专题 | 设计篇 | 研发纪实 | 当前状态 |
 | --- | --- | --- | --- | --- |
-| `01-sim-infra` | NEMU 简易调试器（SDB）、算符求值引擎与静态池监视点 | [design.md](01-sim-infra/01-nemu-sdb-and-watchpoint/design.md) | [devlog.md](01-sim-infra/01-nemu-sdb-and-watchpoint/devlog.md) | 正式工程定稿（2026-12-06，`e502583`） |
-| `02-isa-and-runtime` | NEMU RV32IM 指令译码、执行与显式验证（PA2.1） | [design.md](02-isa-and-runtime/01-rv32im-execution/design.md) | [devlog.md](02-isa-and-runtime/01-rv32im-execution/devlog.md) | 参考工程初稿（2026-12-13，`ysyx-workbench-ref` `5b37d5f`） |
-
+| `01-sim-infra` | NEMU 简易调试器（SDB）、算符求值引擎与静态池监视点 | [design.md](01-sim-infra/01-nemu-sdb-and-watchpoint/design.md) | [devlog.md](01-sim-infra/01-nemu-sdb-and-watchpoint/devlog.md) | 正式工程定稿（`e502583`，2026-12-20 短路修订 `5bbb463`） |
+| `02-isa-and-runtime` | NEMU RV32IM 指令译码、执行与显式验证（PA2.1） | [design.md](02-isa-and-runtime/01-rv32im-execution/design.md) | [devlog.md](02-isa-and-runtime/01-rv32im-execution/devlog.md) | 正式工程定稿（2026-12-20，`1826fda`、`5bbb463`） |

@@ -8,7 +8,7 @@
 
 ![测试镜像、NEMU 与规划中的 NPC 和差分接口](fig/01-system.svg)
 
-图中硬件和差分接口为演进目标。当前已能生成 RV32 测试镜像，执行边界见 [D3 立项单](Todo/D3-RISC-V指令集与NEMU执行.md)。
+图中硬件和差分接口为演进目标。正式 NEMU 已执行 RV32IM 阶段用例。当前装载地址 0x80000000，128 MiB PMEM，EBREAK 取 a0 传递结果。完整系统指令与设备不在这次验收内，执行边界见 [D3 立项单](Todo/D3-RISC-V指令集与NEMU执行.md)。
 
 ## 2. 子系统分域与代码地图
 
@@ -38,3 +38,4 @@
 | 2026-11-28 | 初始基线 | `NEMU` 内置 4 指令（`auipc/sb/lbu/ebreak`）；`NPC` 初始空骨架 | `HIT GOOD TRAP` 环境冒烟通过 | — | — | 路径 B 起点：待入 D2（PA1） |
 | 2026-11-30 | D2 / PA1（参考工程初稿 `fc97f94`） | `NEMU` SDB 交互调试器、完整 BNF + 单目消歧表达式引擎、32 槽静态池监视点与 `CONFIG_WATCHPOINT` | `check-pa1.sh` 29/29 通过；`gen-expr` 10,000 随机表达式 0 误差；`mutate-pa1.sh` 6/6 变异拦截 | 万级随机生成+求值对账 `~20.0 s` | — | [01-nemu-sdb-and-watchpoint](Designs/01-sim-infra/01-nemu-sdb-and-watchpoint/design.md) |
 | 2026-12-06 | D2 / PA1（正式工程定稿 `e502583`） | 正式仓 `ysyx-workbench/nemu` 完成 SDB（`q`/`si`/`info r/w`/`x`/`p`/`w`/`d`）、`tokens[65536]` + 短路 `&&` + 单目 `-`/`*`、32 槽头插静态池监视点、`CONFIG_WATCHPOINT` 与 `Makefile count`（9 文件 `+636/-44`） | `gen-expr` 100/100 差分 0 误差；`CONFIG_WATCHPOINT=y/n` 双态零警告编包；`w *0x80000010` 捕获 `sb` 改写、`w $pc` 跨 `ebreak` 保持 `NEMU_END`；`make count` `5,397` 总行 / `4,655` 非空行 | 编译与正负向回归全绿 | — | [01-nemu-sdb-and-watchpoint](Designs/01-sim-infra/01-nemu-sdb-and-watchpoint/design.md) |
+| 2026-12-20 | D3 / PA2 阶段 1 正式定稿 | `1826fda` 指令执行、`5bbb463` 反汇编与短路检查 | 33 GOOD、wrong BAD、2 延至 D5。34 份程序轨迹覆盖 41/46，边界程序 46/46 | 79,539 条客户指令，另测 420 条边界指令 | — | [RV32IM 设计](Designs/02-isa-and-runtime/01-rv32im-execution/design.md) · [实测](Designs/02-isa-and-runtime/01-rv32im-execution/devlog.md) |

@@ -2,7 +2,7 @@
 
 | 项目 | 约定 |
 | --- | --- |
-| 立项 | 2026-12-13。正式工程基线 `e502583`，接入测试源，指令实现待学员动手。 |
+| 立项 | 2026-12-13。正式工程基线 `e502583`，测试源接入 `5f8d202`。正式工程交付基线见第 5 节。 |
 | 课程边界 | [2607 D3](../../../site/ysyx.oscc.cc/docs/2607/d/3.html) 指向 [PA 2.1](../../../site/ysyx.oscc.cc/docs/ics-pa/2.1.html) 和 [PA 2.2](../../../site/ysyx.oscc.cc/docs/ics-pa/2.2.html) 末尾“PA2阶段1到此结束”。 |
 | 路线与记录 | [总路线](学习与项目路线.md) / [正式进度](../../../../README.md) / [参考进度](../../../../../ysyx-ref/README.md) / [知识生产规范](../../Knowledge/README.md) |
 
@@ -61,7 +61,7 @@
 
 ## 5 工程文档
 
-拟建 `Designs/02-isa-and-runtime/01-rv32im-execution/`。design.md 画清取指、译码、写回和下一 PC 的数据流，对照软件状态更新与后续 RTL 接口。devlog.md 保留首个非法指令、工具链选择、错误分类、逐指令矩阵和回归记录。先出参考初稿，正式工程验收后按其代码与数据定稿，同步 Architecture 和项目 README。
+正式工程于 2026-12-20 定稿，指令执行 `1826fda`、调试修复 `5bbb463`。见 [设计与指令表](../Designs/02-isa-and-runtime/01-rv32im-execution/design.md)、[T0–T6 验证记录](../Designs/02-isa-and-runtime/01-rv32im-execution/devlog.md) 和 [总架构](../Architecture.md)。D5 重建 string 与 hello-str，D7 再通过独立 REF 对照状态。资产线和学习检验分别推进。
 
 ## 6 参考工程交接
 
