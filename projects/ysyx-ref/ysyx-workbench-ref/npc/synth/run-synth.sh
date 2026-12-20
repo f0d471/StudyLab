@@ -45,7 +45,7 @@ run_one() {
     CLK_FREQ_MHZ="$freq" \
     CLK_PORT_NAME=clock \
     O="$work" \
-    RTL_FILES="$rtl_files" > "$work/make.log" 2>&1 || true
+    RTL_FILES="$rtl_files" > "$work/make.log" 2>&1
 
   local rdir="$work/NpcCore-${freq}MHz"
   local cells area wns tns pwr_w pwr_mw

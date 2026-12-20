@@ -33,6 +33,15 @@ OK=0
 BAD=0
 record() {
   local vid="$1" name="$2" status="$3" detail="$4" rc="$5" log="$6"
+  local input="$EDGE_BIN"
+  case "$vid/$name" in
+    V02/v02a*) input="$D8_EV/neg_rd_x16.bin" ;;
+    V06/v06a*) input="$D8_EV/neg_oob_load_x0.bin" ;;
+    V06/v06b*) input="$EV/v06b_lh_nonzero.bin" ;;
+    V07/*|V11/*) input="$HELLO_BIN" ;;
+    V09/*) input="$WRONG_BIN" ;;
+    V12/*) input="$NPC_DIR/build/riscv32e-npc/rtl/core/NpcCore.sv" ;;
+  esac
   if [ "$status" = "EXPECTED_FAIL" ] || [ "$status" = "PASS" ]; then
     OK=$((OK + 1))
     printf '  [OK]  %-4s %-36s %s\n' "$vid" "$name" "$detail"
@@ -43,7 +52,7 @@ record() {
   python3 "$WB_DIR/tools/verdict.py" emit --out "$EV/results.jsonl" \
     --stage-task "D8/$vid" --source "npc/tests/mutate-npc.sh" --case "$name" \
     --profile "riscv32e-npc" --revision "$(git -C "$WB_DIR" rev-parse --short HEAD 2>/dev/null || echo working)" \
-    --config "mutation/$vid" --command "mutate-npc.sh" --expected "caught" \
+    --config "mutation/$vid" --command "mutate-npc.sh" --image "$input" --expected "caught" \
     --observed "$detail" --exit-code "$rc" --reason "$detail" --status "$status" --log-path "$log"
 }
 
@@ -131,7 +140,7 @@ old = "    if (!reset && dmem_valid && dmem_write && !dmem_fault) begin\n      n
 new = "    if (reset) begin\n      npc_dmem_write(32'\''h80000000, 32'\''hffffffff, 8'\''h0f, cycle_id);\n    end else if (!reset && dmem_valid && dmem_write && !dmem_fault) begin\n      npc_dmem_write(dmem_addr, dmem_wdata, {4'\''b0, dmem_mask}, cycle_id);\n    end"
 assert old in s, "SimMemBridge posedge write block missing"
 p.write_text(s.replace(old, new, 1))
-' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "memory write occurred during reset|FAULT cause=2|DIFFTEST FAIL"
+' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "memory write occurred during reset"
 
 # V02a: Drop RV32E bit4 check -> clean neg_rd_x16_cause2 check catches mutant slipping past pc=0x80000000
 {
@@ -155,7 +164,7 @@ PY
     rc=$?
     set -e
     rm -rf "$mdir"
-    if [ "$rc" -lt 128 ] && [ "$rc" -ne 124 ] && ! grep -q "FAULT cause=2 .* at pc = 0x80000000" "$EV/v02a_drop_x16.run.log" && grep -qE "TIMEOUT|HIT GOOD TRAP|HIT BAD TRAP|FAULT cause=" "$EV/v02a_drop_x16.run.log"; then
+    if [ "$rc" -eq 3 ] && grep -q "FAULT cause=2 .* at pc = 0x80000004" "$EV/v02a_drop_x16.run.log"; then
       record "V02" "v02a_drop_x16_bit4_check" "EXPECTED_FAIL" "mutant let x16 slip past pc=0x80000000 (clean caught cause=2)" "$rc" "$EV/v02a_drop_x16.run.log"
     else
       record "V02" "v02a_drop_x16_bit4_check" "FAIL" "mutant still stopped with cause=2 at pc=0x80000000 (rc=$rc)" "$rc" "$EV/v02a_drop_x16.run.log"
@@ -184,7 +193,7 @@ old = ".b  (_idu_out_srcBSel ? _idu_imm : _rf_rdata2),"
 new = ".b  (_idu_out_srcBSel ? (_idu_imm + {31{q}b0, inst[6:0] == 7{q}h13 && inst[14:12] == 3{q}h0}) : _rf_rdata2),".replace("{q}", chr(39))
 assert old in s, "NpcCore ALU port b missing"
 p.write_text(s.replace(old, new, 1))
-' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "DIFFTEST FAIL"
+' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "DIFFTEST FAIL at pc = 0x80000004"
 
 # V03b: ALU SLT/SLTU swap
 run_mut_expect_fail "V03" "v03b_slt_sltu_swap" '
@@ -198,7 +207,7 @@ assert o1 in s and o2 in s, "NpcAlu SLT/SLTU missing"
 s = s.replace(o1, "wire        _y_T_17 = op == 4'\''h4;", 1)
 s = s.replace(o2, "wire        _y_T_19 = op == 4'\''h3;", 1)
 p.write_text(s)
-' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "DIFFTEST FAIL"
+' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "DIFFTEST FAIL at pc = 0x80000068"
 
 # V03c: ALU SRA -> SRL
 run_mut_expect_fail "V03" "v03c_sra_to_srl" '
@@ -209,7 +218,7 @@ s = p.read_text()
 old = "$signed($signed(a) >>> _GEN)"
 assert old in s, "NpcAlu SRA missing"
 p.write_text(s.replace(old, "(a >> _GEN)", 1))
-' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "DIFFTEST FAIL"
+' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "DIFFTEST FAIL at pc = 0x80000104"
 
 # V04a: JALR drop bit0 clearing
 run_mut_expect_fail "V04" "v04a_jalr_no_clear_bit0" '
@@ -220,7 +229,7 @@ s = p.read_text()
 old = "{_ea_T[31:1], 1'\''h0}"
 assert old in s, "NpcCore JALR bit0 clear missing"
 p.write_text(s.replace(old, "_ea_T", 1))
-' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "FAULT cause=3|DIFFTEST FAIL"
+' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "FAULT cause=3 .* at pc = 0x80000268"
 
 # V04b: Branch/JAL base PC+4 instead of PC
 run_mut_expect_fail "V04" "v04b_branch_pc_plus4_base" '
@@ -231,7 +240,7 @@ s = p.read_text()
 old = "? pc + _idu_imm : _snpc_T;"
 assert old in s, "NpcCore branch target missing"
 p.write_text(s.replace(old, "? _snpc_T + _idu_imm : _snpc_T;", 1))
-' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "DIFFTEST FAIL"
+' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "DIFFTEST FAIL at pc = 0x800001e4"
 
 # V05a: LB zero-extend instead of sign-extend
 run_mut_expect_fail "V05" "v05a_lb_zero_extend" '
@@ -242,7 +251,7 @@ s = p.read_text()
 old = "{24{shiftedWord[7]}}"
 assert old in s, "NpcCore LB sign-extend missing"
 p.write_text(s.replace(old, "24'\''h0", 1))
-' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "DIFFTEST FAIL"
+' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "DIFFTEST FAIL at pc = 0x800002a4"
 
 # V05b: Flip store write-byte mask order
 run_mut_expect_fail "V05" "v05b_flip_store_wmask" '
@@ -254,7 +263,7 @@ old = "assign dmem_mask = isMem ? _wmask_T[3:0] : 4'\''h0;"
 new = "assign dmem_mask = isMem ? {_wmask_T[0], _wmask_T[1], _wmask_T[2], _wmask_T[3]} : 4'\''h0;"
 assert old in s, "NpcCore dmem_mask missing"
 p.write_text(s.replace(old, new, 1))
-' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "Store RAM mismatch|DIFFTEST FAIL"
+' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "Store RAM mismatch at pc=0x8000030c"
 
 # V06a: Swallow OOB loadBusFault (to x0) -> clean neg_oob_load_x0 check catches missing cause=5
 {
@@ -278,7 +287,7 @@ PY
     rc=$?
     set -e
     rm -rf "$mdir"
-    if [ "$rc" -lt 128 ] && [ "$rc" -ne 124 ] && ! grep -q "FAULT cause=5 " "$EV/v06a_oob.run.log" && grep -qE "TIMEOUT|HIT GOOD TRAP|HIT BAD TRAP|FAULT cause=" "$EV/v06a_oob.run.log"; then
+    if [ "$rc" -eq 3 ] && grep -q "FAULT cause=2 .* at pc = 0x80000008" "$EV/v06a_oob.run.log"; then
       record "V06" "v06a_swallow_oob_load_x0" "EXPECTED_FAIL" "mutant swallowed OOB load to x0 (clean caught cause=5)" "$rc" "$EV/v06a_oob.run.log"
     else
       record "V06" "v06a_swallow_oob_load_x0" "FAIL" "mutant still raised cause=5 (rc=$rc)" "$rc" "$EV/v06a_oob.run.log"

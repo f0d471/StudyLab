@@ -142,7 +142,19 @@ game_dir=$(mktemp -d "$EV/fceux.XXXXXX")
 # its only math calls are comments. Never install a dummy math.h globally.
 cp -r "$WB_DIR/fceux-am"/{src,nes,Makefile} "$game_dir/"
 sed -i '/^#include <math.h>/d' "$game_dir/src/boards/emu2413.c"
-(cd "$game_dir" && (cd nes && python3 build-roms.py) &&
+# A diagnostic NROM image with a self-loop, not a commercial ROM.
+(cd "$game_dir"
+python3 - <<'PY'
+from pathlib import Path
+# Mapper 0, 16 KiB PRG, 8 KiB CHR, all vectors point to JMP $8000.
+prg = bytearray(16384)
+prg[:3] = bytes([0x4c,0,0x80])
+prg[-6:] = bytes([0,0x80])*3
+Path("nes/rom").mkdir(exist_ok=True)
+Path("nes/rom/probe.nes").write_bytes(b"NES\x1a\x01\x01"+bytes(10)+prg+bytes(8192))
+PY
+(cd nes;python3 build-roms.py)
+
   make -s -j2 ARCH=minirv-npc image) > "$EV/bench/fceux-minirv-build.log" 2>&1
 game="$game_dir/build/fceux-minirv-npc.elf"
 riscv64-unknown-elf-readelf -h "$game" >> "$EV/bench/fceux-minirv-build.log"

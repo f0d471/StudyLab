@@ -205,7 +205,7 @@ W="$TMP/v08"; build_sim_mut "$W"
 python3 - <<PY
 p = "$W/npc/csrc/npc/sim_main.cpp"
 s = open(p).read()
-old = "    // Capture immutable pre-edge Commit v1 candidate snapshot\n    CommitSnap snap = read_commit(&top);"
+old = "    CommitSnap snap = read_commit(&top);"
 new = "    // MUTATION V08: zero-init snap and read AFTER rising edge!\n    CommitSnap snap{};"
 assert old in s, "V08 pattern missing 1"
 s = s.replace(old, new, 1)
@@ -229,7 +229,7 @@ PY
 if compile_mut "$W" "$EV/mut-V09-build.log"; then
   "$W/npc/npc-sim" --profile=e5-minirv --img="$MICRO/e5_bad_trap.bin" --max-cycles=50 > "$EV/mut-V09.log" 2>&1
   rc9=$?
-  if [ "$rc9" -eq 0 ]; then
+  if [ "$rc9" -eq 0 ] && grep -q "HIT BAD TRAP" "$EV/mut-V09.log"; then
     OK=$((OK + 1))
     printf '  [OK]  V09: false-zero BAD TRAP exit detected (rc=0 violates expected rc=7)\n'
   else

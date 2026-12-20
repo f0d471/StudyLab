@@ -121,7 +121,7 @@ def main():
             cwd=str(nemu_dir),
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
-            timeout=30,
+            timeout=30, check=True,
         )
         with open(edge_log, "r", errors="replace") as f:
             for line in f:
@@ -135,6 +135,7 @@ def main():
     inst_c = (nemu_dir / "src" / "isa" / "riscv32" / "inst.c").read_text()
     impl_ops = set(re.findall(r'INSTPAT\("[^"]+",\s*([a-z0-9_]+)\s*,', inst_c))
 
+    impl_ops.update(re.findall(r'INSTPAT\(.*?,\s*([a-z0-9_]+)\s*,', inst_c))
     extra_static = sorted(set(static_counts.keys()) - set(ALL_SPEC))
 
     print("=== RV32IM + Zicsr Three-List Coverage Matrix ===")
@@ -158,6 +159,7 @@ def main():
 
     print("-" * 74)
     rv32im_exec_ops = RV32I_COMPUTE + ["ebreak"] + RV32M
+    assert len(rv32im_exec_ops) == 46 and all(dyn_counts[op] + edge_dyn[op] for op in rv32im_exec_ops)
     print(f"Implemented in inst.c (target 46 RV32IM+ebreak): {sum(1 for op in rv32im_exec_ops if op in impl_ops)}/46")
     print(f"Static in 36 cpu-tests (of 46):                  {sum(1 for op in rv32im_exec_ops if static_counts[op] > 0)}/46")
     print(f"Dynamic in 36 cpu-tests (of 46):                 {sum(1 for op in rv32im_exec_ops if dyn_counts[op] > 0)}/46")

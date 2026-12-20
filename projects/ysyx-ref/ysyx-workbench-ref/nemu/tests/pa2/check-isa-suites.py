@@ -45,6 +45,8 @@ def emit_record(fh, **kw):
         "status": kw["status"],
         "log_path": kw.get("log_path", ""),
     }
+    if rec["status"] != "SKIP":
+        rec["log_sha256"] = sha256_file(Path(rec["log_path"]))
     fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
@@ -113,14 +115,6 @@ def build_and_run_case(
         )
         build_log.write_text(b.stdout + b.stderr)
         if b.returncode != 0 or not bin_path.is_file():
-            # Only explicit assembler diagnostics can justify these exclusions.
-            if arch in ("minirv-npc", "riscv32e-npc") and b.returncode:
-                errors = [l for l in b.stderr.splitlines() if "Error:" in l]
-                excluded = {"rv32ui_fence_i": r"zifencei", "rv32ui_ma_data": r"illegal operands .*\bt3\b"}
-                if name in excluded and errors and all(re.search(excluded[name], l) for l in errors):
-                    return ("SKIP", b.returncode, errors[0], str(build_log), "")
-            if arch == "riscv32-nemu" and name == "rv32ui_fence_i" and "zifencei" in b.stderr:
-                return ("SKIP", b.returncode, "requires Zifencei", str(build_log), "")
             return ("FAIL", b.returncode, f"build failed rc={b.returncode}", str(build_log), "")
 
         # Special-case known privileged/fence.i/misaligned tests after inspecting disassembly
@@ -155,6 +149,8 @@ def build_and_run_case(
             run_log.write_text(r.stdout + r.stderr)
             out = r.stdout + r.stderr
             if r.returncode == 0 and "HIT GOOD TRAP" in out:
+                if (ref_so or arch == "minirv-npc") and not re.search(r"DIFFTEST: mode=\w+ compared=[1-9]", out):
+                    return ("FAIL", 1, "missing comparison count", str(run_log), sha256_file(bin_path))
                 return ("PASS", 0, "HIT GOOD TRAP", str(run_log), sha256_file(bin_path))
             if "FAULT cause=4 (data_misalign)" in out and name in ("ma_data", "misalign"):
                 return ("EXPECTED_FAIL", r.returncode, "data_misalign fault", str(run_log), sha256_file(bin_path))
@@ -236,11 +232,22 @@ def main():
                     continue
                 for s in files:
                     inc = [str(rt_dir / "env" / "p"), str(rt_dir / "isa" / "macros" / "scalar")]
-                    st, rc, obs, lp, h = build_and_run_case(
-                        rt_dir, inc, s, f"{d.name}_{s.stem}", args.arch, wb_dir, ev_dir,
-                        args.timeout, args.ref_so, args.npc_sim, args.audit_script, args.nemu_bin,
-                        args.audit_extra_arg,
-                    )
+                    # Freeze applicability before building. Never reclassify a failed run.
+                    excluded = {"fence_i": ("fence.i", "Zifencei is outside the configured ISA")}
+                    if args.arch in ("minirv-npc", "riscv32e-npc"):
+                        excluded["ma_data"] = ("MISALIGNED_LOAD_TEST", "requires successful unaligned loads and t3")
+                    if d.name == "rv32ui" and s.stem in excluded:
+                        token, obs = excluded[s.stem]
+                        upstream = d.parent / "rv64ui" / s.name
+                        assert "../rv64ui/" + s.name in s.read_text()
+                        assert token in upstream.read_text()
+                        st, rc, lp, h = "SKIP", 0, str(upstream), ""
+                    else:
+                        st, rc, obs, lp, h = build_and_run_case(
+                            rt_dir, inc, s, f"{d.name}_{s.stem}", args.arch, wb_dir, ev_dir,
+                            args.timeout, args.ref_so, args.npc_sim, args.audit_script, args.nemu_bin,
+                            args.audit_extra_arg,
+                        )
                     counts[st] += 1
                     print(f"  [{st:13s}] riscv-tests/{d.name}/{s.stem}: {obs}")
                     emit_record(

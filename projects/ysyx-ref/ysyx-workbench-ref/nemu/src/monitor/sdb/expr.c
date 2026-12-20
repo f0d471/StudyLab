@@ -220,7 +220,7 @@ static word_t eval(int p, int q, bool *ok, bool dry_run) {
       case TK_DEC: {
         errno = 0;
         unsigned long long v = strtoull(tokens[p].str, NULL, 10);
-        if (errno == ERANGE) {
+        if (errno == ERANGE || v > (word_t)-1) {
           printf("Integer literal overflow: '%s'\n", tokens[p].str);
           *ok = false;
           return 0;
@@ -230,7 +230,7 @@ static word_t eval(int p, int q, bool *ok, bool dry_run) {
       case TK_HEX: {
         errno = 0;
         unsigned long long v = strtoull(tokens[p].str, NULL, 16);
-        if (errno == ERANGE) {
+        if (errno == ERANGE || v > (word_t)-1) {
           printf("Hex literal overflow: '%s'\n", tokens[p].str);
           *ok = false;
           return 0;

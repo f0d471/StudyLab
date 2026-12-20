@@ -93,7 +93,7 @@ module tb_gls;
 
   initial begin
     for (i = 0; i < 65536; i = i + 1) mem[i] = 8'h00;
-    fd = $fopen("${EVIDENCE_ROOT:-/workspace/cache/evidence}/e5/e5_all8_good.bin", "rb");
+    fd = $fopen("e5_all8_good.bin", "rb");
     if (fd == 0) begin $display("GLS_FAIL cannot open bin"); $finish; end
     n = $fread(mem, fd);
     $fclose(fd);
@@ -152,6 +152,6 @@ endmodule
 EOF
 
 iverilog -o "$OUT/gls.vvp" "$SIMCELLS" "$OUT/e5_cmos_netlist.v" "$OUT/tb_gls.v"
-vvp "$OUT/gls.vvp" | tee "$OUT/gls_run.log"
+(cd "$(dirname "$E5_BIN")" && vvp "$OUT/gls.vvp") | tee "$OUT/gls_run.log"
 grep -q "GLS_PASS" "$OUT/gls_run.log"
 echo "D6_T3_STAGES_AND_GLS PASS ($PROFILE)"

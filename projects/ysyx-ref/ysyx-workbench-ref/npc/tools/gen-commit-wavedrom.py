@@ -128,15 +128,16 @@ def main():
     out_json = Path(sys.argv[1])
     out_svg = Path(sys.argv[2])
 
-    # Default values aligned to the Phase A T0 microprogram; overridden if trace.log given.
-    pcs = ["0x80000000", "0x80000004", "0x80000008", "0x8000000c", "0x80000010"]
-    ops = ["lui t0,0x80001", "addi t1,x0,7", "addi a0,x0,0", "sw t1,0(t0)", "ebreak"]
-    if len(sys.argv) >= 4 and Path(sys.argv[3]).is_file():
-        txt = Path(sys.argv[3]).read_text(errors="replace")
-        found = re.findall(r"\[itrace\]\s+#\d+\s+(0x[0-9a-f]+):\s+[0-9a-f]{8}\s+(.+?)\s*->\s*next=", txt)
-        if len(found) >= 5:
-            pcs = [f[0] for f in found[:5]]
-            ops = [f[1].strip() for f in found[:5]]
+    if len(sys.argv) != 4:
+        sys.exit("T0 requires an actual five-event trace")
+    txt = Path(sys.argv[3]).read_text()
+    found = re.findall(r"\[itrace\]\s+#\d+\s+(0x[0-9a-f]+):\s+([0-9a-f]{8})\s+(.+?)\s*->\s*next=", txt)
+    if [f[1] for f in found] != ["800012b7", "00700313", "00000513", "0062a023", "00100073"]:
+        sys.exit("unexpected T0 instruction sequence")
+    if "W addr=0x80001000 len=4 mask=0xf data=0x00000007" not in txt:
+        sys.exit("missing store transaction")
+    pcs = [f[0] for f in found]
+    ops = [f[2].strip() for f in found]
 
     wave = {
         "signal": [

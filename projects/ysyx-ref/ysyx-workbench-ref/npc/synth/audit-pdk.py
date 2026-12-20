@@ -2,13 +2,13 @@
 """D6 T7: Audit ICsprout55 SC9T (HVT/SVT/LVT) CDL/LEF/Verilog and Nangate45 Liberty."""
 
 import json
+import os
 import re
 from pathlib import Path
 
 YSTA = Path("/workspace/cache/d6-deps/yosys-sta")
 ICS = YSTA / "pdk" / "icsprout55-meta"
 NG45_LIB = YSTA / "pdk" / "nangate45" / "lib" / "Nangate45_typ.lib"
-import os
 OUT = Path(os.environ.get("EVIDENCE_ROOT", "/workspace/cache/evidence")) / "d6/t7-pdk-audit.json"
 
 
@@ -40,7 +40,7 @@ def extract_lef_macro(vt: str, name_pat: str):
     if not p.is_file():
         return None
     txt = p.read_text(errors="replace")
-    m = re.search(rf"(MACRO\s+\S*{name_pat}\S*.*?END\s+\S+)", txt, re.S | re.I)
+    m = re.search(rf"(MACRO\s+(\S*{name_pat}\S*)\s.*?\n\s*END\s+\2\b)", txt, re.S | re.I)
     if not m:
         return None
     body = m.group(1)

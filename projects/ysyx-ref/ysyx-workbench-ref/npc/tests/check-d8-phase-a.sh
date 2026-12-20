@@ -223,7 +223,7 @@ build_and_run_mut() {
   local rc=$?
   set -e
   rm -rf "$mdir"
-  if [ "$rc" -ne 0 ] && grep -qE "$exp_re" "$EV/t7_${label}_run.log"; then
+  if [ "$rc" -gt 0 ] && [ "$rc" -lt 124 ] && grep -qE "$exp_re" "$EV/t7_${label}_run.log"; then
     local msg
     msg=$(grep -m1 -E "$exp_re" "$EV/t7_${label}_run.log")
     record "D8/T7" "fault_inj_${label}" "EXPECTED_FAIL" "$exp_re" "$msg" "$rc" "$EV/t7_${label}_run.log" "$img"
