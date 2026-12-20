@@ -1,3 +1,5 @@
+# Read-only ramdisk and freestanding headers are specific to the NPC runtime.
+COMMON_CFLAGS += -isystem $(AM_HOME)/klib/include/freestanding
 AM_SRCS := riscv/npc/start.S \
            riscv/npc/trm.c \
            riscv/npc/ioe.c \

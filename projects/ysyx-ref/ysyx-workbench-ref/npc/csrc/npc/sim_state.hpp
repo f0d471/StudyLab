@@ -102,4 +102,6 @@ static inline const char *fault_cause_name(uint8_t c) {
   }
 }
 
+bool parse_args(int argc, char **argv, NpcOptions &opts, std::string &err);
+
 #endif

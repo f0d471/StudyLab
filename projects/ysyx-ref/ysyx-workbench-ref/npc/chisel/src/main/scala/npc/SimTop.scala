@@ -23,6 +23,9 @@ class SimMemBridge extends BlackBox {
 
 /** Simulation wrapper instantiating pure synthesizable NpcCore + DPI-C memory bridge. */
 class SimTop(val cfg: CoreConfig) extends Module {
+  // Export the elaborated ISA identity, independent of host arguments.
+  val rv32e = IO(Output(Bool()))
+  rv32e := (cfg.isa == IsaRv32e).B
   val cycleId = IO(Input(UInt(64.W)))
   val commit  = IO(new CommitV1)
   val dbgGpr  = IO(Output(Vec(16, UInt(32.W))))

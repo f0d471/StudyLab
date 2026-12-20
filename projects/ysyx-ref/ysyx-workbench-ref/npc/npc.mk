@@ -32,7 +32,8 @@ CHISEL_SRCS := $(wildcard $(NPC_CHISEL)/src/main/scala/npc/*.scala) \
                $(NPC_CHISEL)/project/build.properties \
                $(NPC_CHISEL)/repositories
 
-NPC_CPP_SRCS := csrc/npc/sim_main.cpp \
+NPC_CPP_SRCS := csrc/npc/options.cpp csrc/npc/sdb.cpp csrc/npc/expr.cpp \
+                csrc/npc/sim_main.cpp \
                 csrc/npc/mem_device.cpp \
                 csrc/npc/difftest_host.cpp \
                 csrc/npc/trace_sdb.cpp
@@ -40,7 +41,7 @@ NPC_CPP_SRCS := csrc/npc/sim_main.cpp \
 NPC_C_OBJS   := $(NPC_OUT)/obj_c/minirv_emu.o \
                 $(NPC_OUT)/obj_c/elf_sym.o
 
-NPC_CPP_HDRS := csrc/npc/sim_state.hpp \
+NPC_CPP_HDRS := csrc/npc/sdb.hpp csrc/npc/sim_state.hpp \
                 csrc/npc/mem_device.hpp \
                 csrc/npc/difftest_host.hpp \
                 csrc/npc/trace_sdb.hpp \

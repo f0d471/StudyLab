@@ -242,6 +242,37 @@ bool DiffTestHost::step_and_check(
     // Check that non-destination registers match BEFORE syncing
     ref_regcpy_(&nemu_ctx_.gpr[0], kDiffToDut);
     if (!check_nemu_guards(diag)) return false;
+    // Decode from REF memory and pre-state, independently of DUT commit fields.
+    uint32_t inst = 0;
+    if (nemu_ctx_.pc != snap.pc || !mem.in_pmem(snap.pc, 4)) {
+      diag = "MMIO pre-PC mismatch";
+      return false;
+    }
+    ref_memcpy_(snap.pc, &inst, 4, kDiffToDut);
+    const bool store = (inst & 127) == 0x23;
+    const unsigned f3 = (inst >> 12) & 7;
+    const unsigned rs1 = (inst >> 15) & 31;
+    const unsigned rs2 = (inst >> 20) & 31;
+    const unsigned rd = (inst >> 7) & 31;
+    const unsigned imm = store ? ((inst >> 25) << 5) | rd : inst >> 20;
+    const uint32_t addr = nemu_ctx_.gpr[rs1] + ((imm ^ 2048u) - 2048u);
+    const bool uart = addr == kUartStatusAddr;
+    const bool timer = addr == kTimerLoAddr || addr == kTimerHiAddr;
+    const bool allowed = store ? addr == kUartDataAddr && f3 == 0 :
+        (inst & 127) == 3 && ((uart && (f3 == 0 || f3 == 4 || f3 == 2)) ||
+                             (timer && f3 == 2));
+    const unsigned mask = f3 == 2 ? 15 : 1;
+    if (!allowed || inst != snap.inst || rs1 >= 16 || (store ? rs2 : rd) >= 16 ||
+        !snap.mem_valid || snap.mem_write != store || mmio.is_write != store ||
+        snap.mem_addr != addr || mmio.word_addr != addr || mmio.mask != mask ||
+        snap.mem_wmask != mask || snap.mem_size != (f3 & 3) ||
+        post_pc != snap.pc + 4 || snap.rd_write != (!store && rd != 0) ||
+        (store && (mmio.data != (nemu_ctx_.gpr[rs2] & 255) || snap.mem_wdata != mmio.data)) ||
+        (!store && (snap.mem_rdata != mmio.data || (uart && mmio.data > 1) ||
+          (rd && (snap.rd_addr != rd || post_gpr[rd] != mmio.data))))) {
+      diag = "MMIO request or writeback differs from REF decode";
+      return false;
+    }
     for (int i = 0; i < 16; i++) {
       if (nemu_ctx_.gpr[16 + i] != high_sentinels_[i]) {
         diag = "RV32E violation: REF high GPR changed across MMIO skip";
@@ -260,9 +291,9 @@ bool DiffTestHost::step_and_check(
       }
     }
     if (snap.rd_write && snap.rd_addr != 0 && snap.rd_addr < 16) {
-      nemu_ctx_.gpr[snap.rd_addr] = post_gpr[snap.rd_addr];
+      nemu_ctx_.gpr[rd] = mmio.data;
     }
-    nemu_ctx_.pc = post_pc;
+    nemu_ctx_.pc += 4;
     ref_regcpy_(&nemu_ctx_.gpr[0], kDiffToRef);
     skipped_mmio_++;
     return true;

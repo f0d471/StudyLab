@@ -20,7 +20,7 @@ FILE *stderr = &k_stderr_obj;
 static FILE g_files[MAX_RAMDISK_FILES];
 
 FILE *fopen(const char *path, const char *mode) {
-  (void)mode;
+  if (!mode || (strcmp(mode, "r") && strcmp(mode, "rb"))) return NULL;
   if (path == NULL || __am_filelist == NULL) return NULL;
   for (int i = 0; __am_filelist[i].name != NULL; i++) {
     if (strcmp(__am_filelist[i].name, path) == 0) {
@@ -40,7 +40,7 @@ FILE *fopen(const char *path, const char *mode) {
 }
 
 int fclose(FILE *fp) {
-  if (fp == NULL || fp == stdin || fp == stdout || fp == stderr) return 0;
+  if (!fp || !fp->used) return EOF;
   fp->used = 0;
   fp->base = NULL;
   fp->size = 0;
@@ -79,7 +79,7 @@ long ftell(FILE *fp) {
 }
 
 int fflush(FILE *fp) {
-  (void)fp;
-  return 0;
+  // putch is unbuffered. Input streams cannot be flushed here.
+  return (!fp || fp == stdout || fp == stderr) ? 0 : EOF;
 }
 #endif

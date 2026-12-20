@@ -5,7 +5,7 @@ ifeq ($(origin CROSS_COMPILE), undefined)
     CROSS_COMPILE := riscv64-linux-gnu-
   endif
 endif
-COMMON_CFLAGS := -fno-pic -march=rv64g -mcmodel=medany -mstrict-align -ffreestanding -isystem $(AM_HOME)/klib/include/freestanding
+COMMON_CFLAGS := -fno-pic -march=rv64g -mcmodel=medany -mstrict-align -ffreestanding
 CFLAGS        += $(COMMON_CFLAGS) -static
 ASFLAGS       += $(COMMON_CFLAGS) -O0
 LDFLAGS       += -melf64lriscv

@@ -45,7 +45,10 @@ static size_t g_iring_count = 0;
 #define FTRACE_STACK_CAP 1024
 static ElfSymTable g_syms = {0};
 static bool g_syms_loaded = false;
-static const char *g_call_stack[FTRACE_STACK_CAP];
+static struct {
+  const char *name;
+  vaddr_t return_pc;
+} g_call_stack[FTRACE_STACK_CAP];
 static size_t g_call_depth = 0;
 
 static uint64_t g_cnt_mtrace = 0;
@@ -176,7 +179,8 @@ void trace_ftrace_step(vaddr_t pc, vaddr_t dnpc, uint32_t inst) {
       fprintf(fp, "[ftrace] " FMT_WORD ": %*scall [%s@" FMT_WORD "]\n", pc, indent, "", dst, dnpc);
       if (g_call_depth < FTRACE_STACK_CAP) {
         const ElfFuncSym *f = elf_sym_find(&g_syms, dnpc);
-        g_call_stack[g_call_depth] = (f != NULL && f->name != NULL) ? f->name : NULL;
+        g_call_stack[g_call_depth].name = f ? f->name : NULL;
+        g_call_stack[g_call_depth].return_pc = pc + 4;
         g_call_depth++;
       }
       g_cnt_ftrace_calls++;
@@ -189,6 +193,8 @@ void trace_ftrace_step(vaddr_t pc, vaddr_t dnpc, uint32_t inst) {
         int indent = (int)(g_call_depth < 32 ? g_call_depth * 2 : 64);
         fprintf(fp, "[ftrace] " FMT_WORD ": %*stail [%s -> %s@" FMT_WORD "]\n",
                 pc, indent, "", src, dst, dnpc);
+        // A tail jump inherits the caller's return address.
+        if (g_call_depth) g_call_stack[g_call_depth - 1].name = df ? df->name : NULL;
         g_cnt_ftrace_tails++;
       }
     }
@@ -203,14 +209,15 @@ void trace_ftrace_step(vaddr_t pc, vaddr_t dnpc, uint32_t inst) {
         fprintf(fp, "[ftrace] " FMT_WORD ": ret [%s] (stack underflow)\n", pc, from);
       } else {
         g_call_depth--;
-        const char *exp = g_call_stack[g_call_depth];
+        const char *exp = g_call_stack[g_call_depth].name;
+        vaddr_t expected_pc = g_call_stack[g_call_depth].return_pc;
         int indent = (int)(g_call_depth < 32 ? g_call_depth * 2 : 64);
         bool match = (exp == NULL && sf == NULL) ||
                      (exp != NULL && sf != NULL && sf->name != NULL && strcmp(exp, sf->name) == 0);
-        if (!match) {
+        if (!match || expected_pc != dnpc) {
           g_cnt_ftrace_mismatches++;
-          fprintf(fp, "[ftrace] " FMT_WORD ": %*sret [%s] (mismatch: expected %s)\n",
-                  pc, indent, "", from, exp != NULL ? exp : "<unknown>");
+          fprintf(fp, "[ftrace] " FMT_WORD ": %*sret [%s] (mismatch: expected %s@" FMT_WORD ", got " FMT_WORD ")\n",
+                  pc, indent, "", from, exp != NULL ? exp : "<unknown>", expected_pc, dnpc);
         } else {
           fprintf(fp, "[ftrace] " FMT_WORD ": %*sret [%s]\n", pc, indent, "", from);
         }
@@ -222,7 +229,8 @@ void trace_ftrace_step(vaddr_t pc, vaddr_t dnpc, uint32_t inst) {
       fprintf(fp, "[ftrace] " FMT_WORD ": %*scall_ind [%s@" FMT_WORD "]\n", pc, indent, "", dst, dnpc);
       if (g_call_depth < FTRACE_STACK_CAP) {
         const ElfFuncSym *f = elf_sym_find(&g_syms, dnpc);
-        g_call_stack[g_call_depth] = (f != NULL && f->name != NULL) ? f->name : NULL;
+        g_call_stack[g_call_depth].name = f ? f->name : NULL;
+        g_call_stack[g_call_depth].return_pc = pc + 4;
         g_call_depth++;
       }
       g_cnt_ftrace_calls++;
