@@ -19,9 +19,8 @@ Designs/
 
 1. **目录层级澄清（子系统域 vs 专题）**：`01-sim-infra/` 等 5 个一级目录是**子系统域（Domain）**，不是单篇文档；每个域下可按 `01-`、`02-`、`03-` 同级扩展多个独立专题。例如 `01-sim-infra/` 下未来可陆续扩展：
    - `01-nemu-sdb-and-watchpoint/`（PA1：NEMU 简易调试器、表达式求值与监视点）
-   - `02-nemu-trace-system/`（PA2.3：`itrace` / `mtrace` / `ftrace` / `dtrace` / `etrace`）
-   - `03-difftest-framework/`（PA2.3 / NPC：动态库差分测试框架）
-   - `04-npc-verilator-harness/`（D8：NPC Verilator C++ 仿真驱动与 NVBoard 桥接）
+   - `02-trace-and-difftest/`（D7 / PA2.4：四维 Trace、Spike 差分与双构建 REF 动态库）
+   - `03-npc-sim-harness-and-devices/`（E5/E6/D8：NPC Verilator C++17 仿真驱动、MMIO 外设与双 REF 锁步）
 2. **按核心技术含量拆篇与大专题二次拆分**：具有独立理论模型、复杂状态机/算法或关键微架构权衡的技术点单独建专题目录（命名 `NN-<英文短名>/`）；简单胶水层合并入所属基础设施篇。借鉴 `XiangShan-Design-Doc` 多层拆法，若单个专题内部包含多个复杂子模块、写进单篇会过长或被迫缩水，可在专题目录下增设 `modules/<sub-module>.md`，由主 `design.md` 承担系统总览、全局数据通路与接口契约串联。
 3. **老专题微小增量原地补记**：后续阶段若对已定稿模块做增量扩展或局部修改（如 PA2 在 `sdb.c` 中新增命令、微调地址掩码），不另建碎篇，直接在原专题 `design.md` 正文同步最新设计并补充「演进账本（Changelog）」条目，同时在对应 `devlog.md` 追加带日期、关联提交（Commit）与实测证据的变更记录。
 4. **一次性过渡练习不入库**：如双控开关、流水灯、8 位玩具 `sCPU/sEMU` 等不进入主干架构演进的练习，不在此建档。
@@ -81,3 +80,7 @@ YSYX 采用参考工程（`ysyx-ref`）与正式工程（`ysyx-workbench`）双�
 | --- | --- | --- | --- | --- |
 | `01-sim-infra` | NEMU 简易调试器（SDB）、算符求值引擎与静态池监视点 | [design.md](01-sim-infra/01-nemu-sdb-and-watchpoint/design.md) | [devlog.md](01-sim-infra/01-nemu-sdb-and-watchpoint/devlog.md) | 正式工程定稿（`e502583`，2026-12-20 短路修订 `5bbb463`） |
 | `02-isa-and-runtime` | NEMU RV32IM 指令译码、执行与显式验证（PA2.1） | [design.md](02-isa-and-runtime/01-rv32im-execution/design.md) | [devlog.md](02-isa-and-runtime/01-rv32im-execution/devlog.md) | 正式工程定稿（2026-12-20，`1826fda`、`5bbb463`） |
+| `02-isa-and-runtime` | AM 分层裸机运行时、klib 标准库与多目标 ABI（D4/D5） | [design.md](02-isa-and-runtime/02-am-runtime-and-klib/design.md) | [devlog.md](02-isa-and-runtime/02-am-runtime-and-klib/devlog.md) | 参考工程初稿（2026-12-20，`69b0a4d`、`b1c0c48`、`426524d`、`7e5b3ab`） |
+| `01-sim-infra` | NEMU 四维追踪体系、Spike 差分测试与双构建 REF 动态库（D7） | [design.md](01-sim-infra/02-trace-and-difftest/design.md) | [devlog.md](01-sim-infra/02-trace-and-difftest/devlog.md) | 参考工程初稿（2026-12-20，`60813b3`、`d1bd74c`） |
+| `01-sim-infra` | NPC Verilator C++17 仿真驱动、DPI-C 桥接、MMIO 外设与双 REF（E5/E6/D8） | [design.md](01-sim-infra/03-npc-sim-harness-and-devices/design.md) | [devlog.md](01-sim-infra/03-npc-sim-harness-and-devices/devlog.md) | 参考工程初稿（2026-12-20，`9356c3d`、`b1c0c48`、`d1bd74c`、`7e5b3ab`） |
+| `03-core-pipeline` | 参数化单周期 RV32E / minirv 处理器核（NpcCore）与综合 PPA（E5/D6/D8） | [design.md](03-core-pipeline/01-rv32e-single-cycle-npc/design.md) | [devlog.md](03-core-pipeline/01-rv32e-single-cycle-npc/devlog.md) | 参考工程初稿（2026-12-20，`9356c3d`、`0d1ae0e`、`d1bd74c`、`7e5b3ab`） |

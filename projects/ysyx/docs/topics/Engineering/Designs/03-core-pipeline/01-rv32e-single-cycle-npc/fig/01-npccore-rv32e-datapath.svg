@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 680" width="1160" height="680">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <style>
+      .title { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; font-size: 12px; fill: #475569; }
+      .sec { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; font-size: 13px; font-weight: 700; fill: #1e293b; }
+      .bt { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; }
+      .bd { font-family: 'Consolas', 'Microsoft YaHei', monospace; font-size: 10.2px; fill: #334155; }
+      .lbl { font-family: 'Consolas', 'Microsoft YaHei', monospace; font-size: 9.8px; fill: #334155; }
+      .leg { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; font-size: 11px; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1160" height="680" fill="#ffffff"/>
+  <text x="36" y="38" class="title">NpcCore 参数化单周期 RV32E / minirv 微架构数据通路与故障优先级图</text>
+  <text x="36" y="58" class="sub">纯可综合顶层 (NpcCore.scala, 512 DFFs, 零 DPI/BlackBox) | 覆盖 e5-minirv / minirv-npc / riscv32e-npc 三档配置</text>
+
+  <!-- Legend -->
+  <g transform="translate(36, 72)">
+    <rect x="0" y="0" width="14" height="14" rx="2" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+    <text x="20" y="11" class="leg">取指与译码控制</text>
+    <rect x="135" y="0" width="14" height="14" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+    <text x="155" y="11" class="leg">执行算术与写回</text>
+    <rect x="270" y="0" width="14" height="14" rx="2" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+    <text x="290" y="11" class="leg">寄存器与访存 LSU</text>
+    <rect x="415" y="0" width="14" height="14" rx="2" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+    <text x="435" y="11" class="leg">精确故障仲裁与门控</text>
+    <rect x="575" y="0" width="14" height="14" rx="2" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.2"/>
+    <text x="595" y="11" class="leg">Commit v1 单向观测</text>
+  </g>
+
+  <!-- Main Core Boundary -->
+  <rect x="36" y="96" width="1088" height="404" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="54" y="116" class="sec">NpcCore 可综合边界 (CoreConfig: resetPc, isa, shareAdder=true, exportDbgGpr)</text>
+
+  <!-- Stage 1: IFU -->
+  <rect x="60" y="148" width="150" height="84" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="135" y="170" text-anchor="middle" class="bt">IFU (唯一 PC)</text>
+  <text x="135" y="188" text-anchor="middle" class="bd">pc: RegInit(resetPc)</text>
+  <text x="135" y="204" text-anchor="middle" class="bd">snpc = pc + 4</text>
+  <text x="135" y="220" text-anchor="middle" class="bd">检查 pc[1:0] != 0</text>
+
+  <rect x="60" y="264" width="150" height="62" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="135" y="286" text-anchor="middle" class="bt">IMemPort (外部)</text>
+  <text x="135" y="303" text-anchor="middle" class="bd">out: valid, addr(pc)</text>
+  <text x="135" y="317" text-anchor="middle" class="bd">in:  inst[31:0], fault</text>
+
+  <line x1="135" y1="232" x2="135" y2="262" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arr-b)"/>
+
+  <!-- Stage 2: IDU -->
+  <rect x="248" y="148" width="206" height="178" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="351" y="170" text-anchor="middle" class="bt">IDU (Decode.scala)</text>
+  <text x="351" y="190" text-anchor="middle" class="bd">minirv: 9 条指令表</text>
+  <text x="351" y="206" text-anchor="middle" class="bd">rv32e:  9 + 31 = 40 条</text>
+  <text x="351" y="222" text-anchor="middle" class="bd">(含 fence 与 ecall 拦截)</text>
+  <line x1="264" y1="234" x2="438" y2="234" stroke="#93c5fd" stroke-width="1"/>
+  <text x="351" y="252" text-anchor="middle" class="bd">编译期 checkNoOverlap()</text>
+  <text x="351" y="268" text-anchor="middle" class="bd">运行期 PopCount(hits)&lt;=1</text>
+  <text x="351" y="284" text-anchor="middle" class="bd">统一 I/S/B/U/J 立即数生成</text>
+  <text x="351" y="302" text-anchor="middle" class="bd">按 usesRs/writesRd 验 bit4</text>
+  <text x="351" y="316" text-anchor="middle" class="bd">(放行立即数 bit4, 拦真 x16)</text>
+
+  <path d="M 210 295 L 229 295 L 229 212 L 246 212" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arr-b)"/>
+  <text x="229" y="206" text-anchor="middle" class="lbl">inst</text>
+
+  <!-- Stage 3: RegFile -->
+  <rect x="492" y="148" width="184" height="110" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="584" y="170" text-anchor="middle" class="bt">RegFile (16 x 32b)</text>
+  <text x="584" y="189" text-anchor="middle" class="bd">2 组合读 / 1 沿写</text>
+  <text x="584" y="205" text-anchor="middle" class="bd">x0 硬连线恒为 0</text>
+  <text x="584" y="221" text-anchor="middle" class="bd">同步复位清零 (x1-x15)</text>
+  <text x="584" y="239" text-anchor="middle" class="bd">wen = realRdWrite</text>
+  <text x="584" y="253" text-anchor="middle" class="bd">可选导出 dbgGpr[16]</text>
+
+  <line x1="454" y1="190" x2="490" y2="190" stroke="#d97706" stroke-width="1.5" marker-end="url(#arr-a)"/>
+
+  <!-- Stage 4: EXU / ALU -->
+  <rect x="492" y="278" width="184" height="122" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="584" y="300" text-anchor="middle" class="bt">EXU + NpcAlu (32b)</text>
+  <text x="584" y="319" text-anchor="middle" class="bd">srcA: rs1 / pc / zero</text>
+  <text x="584" y="335" text-anchor="middle" class="bd">srcB: rs2 / imm</text>
+  <text x="584" y="352" text-anchor="middle" class="bd">共享 33b 加减比较器:</text>
+  <text x="584" y="368" text-anchor="middle" class="bd">(a +&amp; Mux(sub,~b,b))+sub</text>
+  <text x="584" y="384" text-anchor="middle" class="bd">移位量取 b[4:0]</text>
+
+  <path d="M 454 290 L 474 290 L 474 338 L 490 338" fill="none" stroke="#16a34a" stroke-width="1.5" marker-end="url(#arr-g)"/>
+  <line x1="584" y1="258" x2="584" y2="276" stroke="#16a34a" stroke-width="1.5" marker-end="url(#arr-g)"/>
+
+  <!-- Stage 5: Branch / NextPC -->
+  <rect x="716" y="148" width="188" height="110" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="810" y="170" text-anchor="middle" class="bt">Branch &amp; NextPC</text>
+  <text x="810" y="189" text-anchor="middle" class="bd">6 种分支比较 (eq..geu)</text>
+  <text x="810" y="205" text-anchor="middle" class="bd">JALR: (rs1+imm) &amp; ~1</text>
+  <text x="810" y="221" text-anchor="middle" class="bd">JAL/Br: pc + imm</text>
+  <text x="810" y="237" text-anchor="middle" class="bd">默认: snpc (pc + 4)</text>
+  <text x="810" y="252" text-anchor="middle" class="bd">仅对 takeTarget 查对齐</text>
+
+  <line x1="676" y1="196" x2="714" y2="196" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arr-b)"/>
+
+  <!-- Stage 5b: LSU -->
+  <rect x="716" y="278" width="188" height="122" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="810" y="300" text-anchor="middle" class="bt">LSU (字节对齐总线)</text>
+  <text x="810" y="319" text-anchor="middle" class="bd">ea = rs1 + imm</text>
+  <text x="810" y="335" text-anchor="middle" class="bd">wordAddr = ea &amp; ~3</text>
+  <text x="810" y="351" text-anchor="middle" class="bd">mask = baseMask &lt;&lt; ea[1:0]</text>
+  <text x="810" y="367" text-anchor="middle" class="bd">写: 左移 8*lane; 读: 右移扩展</text>
+  <text x="810" y="384" text-anchor="middle" class="bd">rd=x0 的 load 仍发请求检错</text>
+
+  <line x1="676" y1="338" x2="714" y2="338" stroke="#d97706" stroke-width="1.5" marker-end="url(#arr-a)"/>
+
+  <!-- Stage 6: WBU -->
+  <rect x="944" y="148" width="154" height="110" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="1021" y="170" text-anchor="middle" class="bt">WBU 写回选择</text>
+  <text x="1021" y="191" text-anchor="middle" class="bd">aluOut (算术/逻辑)</text>
+  <text x="1021" y="209" text-anchor="middle" class="bd">loadData (符号/零扩)</text>
+  <text x="1021" y="227" text-anchor="middle" class="bd">snpc (JAL/JALR 链接)</text>
+  <text x="1021" y="247" text-anchor="middle" class="bd">rd!=0 且 isValid 写</text>
+
+  <path d="M 904 316 L 924 316 L 924 206 L 942 206" fill="none" stroke="#16a34a" stroke-width="1.5" marker-end="url(#arr-g)"/>
+
+  <!-- DMem Port -->
+  <rect x="944" y="278" width="154" height="122" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="1021" y="300" text-anchor="middle" class="bt">DMemPort (外部)</text>
+  <text x="1021" y="320" text-anchor="middle" class="bd">valid, write</text>
+  <text x="1021" y="336" text-anchor="middle" class="bd">addr(wordAddr)</text>
+  <text x="1021" y="352" text-anchor="middle" class="bd">mask[3:0], wdata</text>
+  <text x="1021" y="370" text-anchor="middle" class="bd">in: rdata, fault</text>
+  <text x="1021" y="388" text-anchor="middle" class="bd">复位/故障时 valid=0</text>
+
+  <line x1="904" y1="360" x2="942" y2="360" stroke="#d97706" stroke-width="1.5" marker-end="url(#arr-a)"/>
+
+  <!-- Feedback paths: nextPc -> PC, wbData -> RegFile -->
+  <path d="M 810 148 L 810 132 L 135 132 L 135 146" fill="none" stroke="#2563eb" stroke-width="1.4" marker-end="url(#arr-b)"/>
+  <rect x="305" y="121" width="318" height="16" rx="3" fill="#f8fafc"/>
+  <text x="464" y="133" text-anchor="middle" class="lbl" fill="#1d4ed8">when(isValid) pc := nextPcRaw (fault/trap 冻结 PC)</text>
+
+  <path d="M 1021 148 L 1021 138 L 584 138 L 584 146" fill="none" stroke="#16a34a" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-g)"/>
+
+  <!-- Fault & Control Gate Bar -->
+  <rect x="60" y="422" width="1038" height="62" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="579" y="443" text-anchor="middle" class="bt">精确故障仲裁优先级 (PriorityMux) 与全局写使能门控</text>
+  <text x="579" y="462" text-anchor="middle" class="bd">cause=1 ifetchFault  &gt;  2 illegal/ecall  &gt;  3 targetMisalign  &gt;  4 dataMisalign  &gt;  5 loadBusFault  &gt;  6 storeBusFault</text>
+  <text x="579" y="477" text-anchor="middle" class="bd">preMemFault 屏蔽 dmem.valid 与 isTrap | isValid = !isReset &amp;&amp; !isTrap &amp;&amp; !isFault (三态严格互斥)</text>
+
+  <!-- Commit v1 Output Bar -->
+  <rect x="36" y="520" width="1088" height="106" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.5"/>
+  <text x="54" y="542" class="sec">Commit v1 单向观测接口 (无效控制位对应数据严格清零, 禁止反向反馈入核心)</text>
+
+  <rect x="54" y="554" width="248" height="58" rx="5" fill="#ffffff" stroke="#4f46e5" stroke-width="1.2"/>
+  <text x="178" y="573" text-anchor="middle" class="bt">事件状态 (3b 互斥)</text>
+  <text x="178" y="590" text-anchor="middle" class="bd">valid | trap | fault</text>
+  <text x="178" y="604" text-anchor="middle" class="bd">trap_code = dbgGpr(10) [a0]</text>
+
+  <rect x="320" y="554" width="248" height="58" rx="5" fill="#ffffff" stroke="#4f46e5" stroke-width="1.2"/>
+  <text x="444" y="573" text-anchor="middle" class="bt">指令与跳转 (96b)</text>
+  <text x="444" y="590" text-anchor="middle" class="bd">pc, inst, nextPc</text>
+  <text x="444" y="604" text-anchor="middle" class="bd">fault/trap 时 nextPc = pc</text>
+
+  <rect x="586" y="554" width="248" height="58" rx="5" fill="#ffffff" stroke="#4f46e5" stroke-width="1.2"/>
+  <text x="710" y="573" text-anchor="middle" class="bt">写回与访存摘要</text>
+  <text x="710" y="590" text-anchor="middle" class="bd">rdWrite, rdAddr[4:0], rdData</text>
+  <text x="710" y="604" text-anchor="middle" class="bd">memValid/Write/Size/Addr/Mask/Data</text>
+
+  <rect x="852" y="554" width="252" height="58" rx="5" fill="#ffffff" stroke="#4f46e5" stroke-width="1.2"/>
+  <text x="978" y="573" text-anchor="middle" class="bt">故障上下文 (40b)</text>
+  <text x="978" y="590" text-anchor="middle" class="bd">faultCause[7:0] (1..6)</text>
+  <text x="978" y="604" text-anchor="middle" class="bd">faultAddr[31:0] (PC/target/ea)</text>
+
+  <line x1="579" y1="500" x2="579" y2="518" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#arr-i)"/>
+
+  <text x="36" y="654" class="sub">注: NpcCore 不含硬件乘除法与 CSR/特权态; RV32E 下乘除通过 libgcc 6 个软函数实现; 同步复位后首拍从 cfg.resetPc 顺序执行。</text>
+</svg>

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 452" width="1160" height="452">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font: 700 18px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .sub { font: 400 11.5px "Segoe UI", "Microsoft YaHei", sans-serif; fill: #475569; }
+      .lbl { font: 600 12px "Consolas", monospace; fill: #1e293b; }
+      .val { font: 500 10.5px "Consolas", monospace; fill: #0f172a; }
+      .clk { stroke: #0284c7; stroke-width: 1.9; fill: none; }
+      .hi { stroke: #0f766e; stroke-width: 1.9; fill: none; }
+      .trap { stroke: #b91c1c; stroke-width: 1.9; fill: none; }
+      .grid { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 3 3; }
+      .box { stroke-width: 1.3; }
+    </style>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1160" height="452"/>
+  <text class="title" x="24" y="30">NPC Commit v1 单周期边沿采样与事务时序图</text>
+  <text class="sub" x="24" y="50">依据 D8 Phase A 实测微程序 (t0_commit.log): 复位两拍 + lui/addi/mv + sw 写存 + ebreak 终止</text>
+
+  <!-- Vertical cycle grid: left_w=156, slot_w=122, 8 cycles -> 156..1132 -->
+  <line class="grid" x1="156" y1="68" x2="156" y2="412"/>
+  <text class="sub" x="217" y="64" text-anchor="middle">T0</text>
+  <line class="grid" x1="278" y1="68" x2="278" y2="412"/>
+  <text class="sub" x="339" y="64" text-anchor="middle">T1</text>
+  <line class="grid" x1="400" y1="68" x2="400" y2="412"/>
+  <text class="sub" x="461" y="64" text-anchor="middle">T2</text>
+  <line class="grid" x1="522" y1="68" x2="522" y2="412"/>
+  <text class="sub" x="583" y="64" text-anchor="middle">T3</text>
+  <line class="grid" x1="644" y1="68" x2="644" y2="412"/>
+  <text class="sub" x="705" y="64" text-anchor="middle">T4</text>
+  <line class="grid" x1="766" y1="68" x2="766" y2="412"/>
+  <text class="sub" x="827" y="64" text-anchor="middle">T5</text>
+  <line class="grid" x1="888" y1="68" x2="888" y2="412"/>
+  <text class="sub" x="949" y="64" text-anchor="middle">T6</text>
+  <line class="grid" x1="1010" y1="68" x2="1010" y2="412"/>
+  <text class="sub" x="1071" y="64" text-anchor="middle">T7</text>
+  <line class="grid" x1="1132" y1="68" x2="1132" y2="412"/>
+
+  <!-- clock -->
+  <text class="lbl" x="146" y="92" text-anchor="end">clock</text>
+  <path class="clk" d="M 156 98 L 156 78 L 217 78 L 217 98 L 278 98 L 278 78 L 339 78 L 339 98 L 400 98 L 400 78 L 461 78 L 461 98 L 522 98 L 522 78 L 583 78 L 583 98 L 644 98 L 644 78 L 705 78 L 705 98 L 766 98 L 766 78 L 827 78 L 827 98 L 888 98 L 888 78 L 949 78 L 949 98 L 1010 98 L 1010 78 L 1071 78 L 1071 98 L 1132 98"/>
+
+  <!-- reset -->
+  <text class="lbl" x="146" y="126" text-anchor="end">reset</text>
+  <path class="hi" d="M 156 112 L 400 112 L 400 132 L 1132 132"/>
+
+  <!-- commit_pc -->
+  <text class="lbl" x="146" y="160" text-anchor="end">commit_pc</text>
+  <rect class="box" x="158" y="146" width="240" height="20" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text class="val" x="278" y="160" text-anchor="middle">-</text>
+  <rect class="box" x="402" y="146" width="118" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/>
+  <text class="val" x="461" y="160" text-anchor="middle">0x80000000</text>
+  <rect class="box" x="524" y="146" width="118" height="20" rx="3" fill="#dcfce7" stroke="#16a34a"/>
+  <text class="val" x="583" y="160" text-anchor="middle">0x80000004</text>
+  <rect class="box" x="646" y="146" width="118" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/>
+  <text class="val" x="705" y="160" text-anchor="middle">0x80000008</text>
+  <rect class="box" x="768" y="146" width="118" height="20" rx="3" fill="#fee2e2" stroke="#dc2626"/>
+  <text class="val" x="827" y="160" text-anchor="middle">0x8000000c</text>
+  <rect class="box" x="890" y="146" width="240" height="20" rx="3" fill="#e0e7ff" stroke="#4f46e5"/>
+  <text class="val" x="1010" y="160" text-anchor="middle">0x80000010</text>
+
+  <!-- inst (disasm) -->
+  <text class="lbl" x="146" y="194" text-anchor="end">inst (disasm)</text>
+  <rect class="box" x="158" y="180" width="240" height="20" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text class="val" x="278" y="194" text-anchor="middle">-</text>
+  <rect class="box" x="402" y="180" width="118" height="20" rx="3" fill="#dbeafe" stroke="#2563eb"/>
+  <text class="val" x="461" y="194" text-anchor="middle">lui t0, 0x80001</text>
+  <rect class="box" x="524" y="180" width="118" height="20" rx="3" fill="#dcfce7" stroke="#16a34a"/>
+  <text class="val" x="583" y="194" text-anchor="middle">addi t1, zero, 7</text>
+  <rect class="box" x="646" y="180" width="118" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/>
+  <text class="val" x="705" y="194" text-anchor="middle">mv a0, zero</text>
+  <rect class="box" x="768" y="180" width="118" height="20" rx="3" fill="#fee2e2" stroke="#dc2626"/>
+  <text class="val" x="827" y="194" text-anchor="middle">sw t1, 0(t0)</text>
+  <rect class="box" x="890" y="180" width="240" height="20" rx="3" fill="#e0e7ff" stroke="#4f46e5"/>
+  <text class="val" x="1010" y="194" text-anchor="middle">ebreak</text>
+
+  <!-- commit_valid -->
+  <text class="lbl" x="146" y="228" text-anchor="end">commit_valid</text>
+  <path class="hi" d="M 156 234 L 400 234 L 400 214 L 888 214 L 888 234 L 1132 234"/>
+
+  <!-- commit_trap -->
+  <text class="lbl" x="146" y="262" text-anchor="end">commit_trap</text>
+  <path class="trap" d="M 156 268 L 888 268 L 888 248 L 1132 248"/>
+
+  <!-- commit_rdWrite -->
+  <text class="lbl" x="146" y="296" text-anchor="end">commit_rdWrite</text>
+  <path class="hi" d="M 156 302 L 400 302 L 400 282 L 766 282 L 766 302 L 1132 302"/>
+
+  <!-- dmem_valid -->
+  <text class="lbl" x="146" y="330" text-anchor="end">dmem_valid</text>
+  <path class="hi" d="M 156 336 L 766 336 L 766 316 L 888 316 L 888 336 L 1132 336"/>
+
+  <!-- dmem_write -->
+  <text class="lbl" x="146" y="364" text-anchor="end">dmem_write</text>
+  <path class="hi" d="M 156 370 L 766 370 L 766 350 L 888 350 L 888 370 L 1132 370"/>
+
+  <!-- dpi_mem_write -->
+  <text class="lbl" x="146" y="398" text-anchor="end">dpi_mem_write</text>
+  <rect class="box" x="158" y="384" width="606" height="20" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text class="val" x="461" y="398" text-anchor="middle">-</text>
+  <rect class="box" x="768" y="384" width="118" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/>
+  <text class="val" x="827" y="398" text-anchor="middle">posedge (1x)</text>
+  <rect class="box" x="890" y="384" width="240" height="20" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text class="val" x="1010" y="398" text-anchor="middle">-</text>
+
+  <text class="sub" x="24" y="434">注: T0-T1 同步高有效复位抑制提交与写存; T2-T4 正常指令沿前锁存 Commit 快照并在上升沿写状态; T5 Store 仅上升沿写一次 PMEM; T6 ebreak 冻结 PC 并停钟。</text>
+</svg>

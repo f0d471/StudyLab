@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" width="1160" height="660">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <style>
+      .title { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; font-size: 12px; fill: #475569; }
+      .sec { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; font-size: 13px; font-weight: 700; fill: #1e293b; }
+      .bt { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; }
+      .bd { font-family: 'Consolas', 'Microsoft YaHei', monospace; font-size: 10.3px; fill: #334155; }
+      .lbl { font-family: 'Consolas', 'Microsoft YaHei', monospace; font-size: 9.8px; fill: #334155; }
+      .leg { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; font-size: 11px; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1160" height="660" fill="#ffffff"/>
+  <text x="36" y="38" class="title">NPC Verilator C++17 仿真驱动、DPI-C 桥接、MMIO 设备与双 REF 架构图</text>
+  <text x="36" y="58" class="sub">覆盖阶段: E5 宿主桥 | E6 运行时外设与毛刺门控 | D8 Phase A (SDB / Trace / 双 REF 锁步 / V11 五态不变性)</text>
+
+  <!-- Legend -->
+  <g transform="translate(36, 72)">
+    <rect x="0" y="0" width="14" height="14" rx="2" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+    <text x="20" y="11" class="leg">RTL 仿真顶层与驱动</text>
+    <rect x="155" y="0" width="14" height="14" rx="2" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.2"/>
+    <text x="175" y="11" class="leg">DPI-C 与 Commit v1 契约</text>
+    <rect x="345" y="0" width="14" height="14" rx="2" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+    <text x="365" y="11" class="leg">PMEM 与行为级 MMIO</text>
+    <rect x="520" y="0" width="14" height="14" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+    <text x="540" y="11" class="leg">只读观察与双 REF 后端</text>
+    <rect x="700" y="0" width="14" height="14" rx="2" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+    <text x="720" y="11" class="leg">副作用门控与停机仲裁</text>
+  </g>
+
+  <!-- Top Left: SimTop -->
+  <rect x="36" y="104" width="336" height="218" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="52" y="124" class="sec">1. Verilated RTL 顶层 (SimTop)</text>
+
+  <rect x="56" y="138" width="296" height="74" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="204" y="159" text-anchor="middle" class="bt">NpcCore (纯可综合核, 零 DPI)</text>
+  <text x="204" y="177" text-anchor="middle" class="bd">e5-minirv / minirv-npc / riscv32e-npc</text>
+  <text x="204" y="193" text-anchor="middle" class="bd">输出: imem/dmem/commit/dbgGpr[16]</text>
+
+  <rect x="56" y="234" width="296" height="70" rx="6" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.5"/>
+  <text x="204" y="254" text-anchor="middle" class="bt">SimMemBridge.sv (DPI-C BlackBox)</text>
+  <text x="204" y="271" text-anchor="middle" class="bd">组合读: npc_imem_read / npc_dmem_read</text>
+  <text x="204" y="287" text-anchor="middle" class="bd">沿写前检: check_write | posedge: dmem_write</text>
+
+  <line x1="204" y1="212" x2="204" y2="232" stroke="#4f46e5" stroke-width="1.5" marker-end="url(#arr-i)"/>
+
+  <!-- Middle: sim_main.cpp Cycle Orchestrator -->
+  <rect x="404" y="104" width="350" height="218" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="420" y="124" class="sec">2. 时钟驱动器 (sim_main.cpp)</text>
+
+  <rect x="424" y="138" width="310" height="50" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="579" y="158" text-anchor="middle" class="bt">沿前门控 (side_effect_eval = true)</text>
+  <text x="579" y="175" text-anchor="middle" class="bd">clock=0 eval() -> 锁存 CommitSnap 与 MMIO</text>
+
+  <rect x="424" y="200" width="310" height="50" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="579" y="220" text-anchor="middle" class="bt">上升沿提交 (side_effect_eval = false)</text>
+  <text x="579" y="237" text-anchor="middle" class="bd">clock=1 eval() -> 仅写一次 PMEM/UART</text>
+
+  <rect x="424" y="262" width="310" height="46" rx="6" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.5"/>
+  <text x="579" y="281" text-anchor="middle" class="bt">沿后单次派发与停机状态机</text>
+  <text x="579" y="297" text-anchor="middle" class="bd">GOOD/BAD/FAULT/DIFFTEST/WP/DEADLOCK</text>
+
+  <line x1="579" y1="188" x2="579" y2="198" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arr-b)"/>
+  <line x1="579" y1="250" x2="579" y2="260" stroke="#4f46e5" stroke-width="1.5" marker-end="url(#arr-i)"/>
+
+  <!-- Arrow SimTop -> sim_main -->
+  <line x1="352" y1="175" x2="422" y2="163" stroke="#4f46e5" stroke-width="1.5" marker-end="url(#arr-i)"/>
+  <text x="364" y="158" class="lbl">Commit</text>
+
+  <!-- Right: MemAndDevices -->
+  <rect x="786" y="104" width="338" height="296" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="802" y="124" class="sec">3. 存储器与行为外设 (mem_device.*)</text>
+
+  <rect x="806" y="138" width="298" height="58" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="955" y="158" text-anchor="middle" class="bt">PMEM 线性物理内存</text>
+  <text x="955" y="175" text-anchor="middle" class="bd">e5-minirv: 0x00000000 (128 MiB)</text>
+  <text x="955" y="189" text-anchor="middle" class="bd">minirv/rv32e: 0x80000000 (128 MiB)</text>
+
+  <rect x="806" y="208" width="298" height="62" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="955" y="228" text-anchor="middle" class="bt">UART 串口 (TX + 轮询状态)</text>
+  <text x="955" y="245" text-anchor="middle" class="bd">0x10000000: 数据写 (仅 mask=0x1)</text>
+  <text x="955" y="260" text-anchor="middle" class="bd">0x10000004: 状态读 (--uart-seq / PRNG)</text>
+
+  <rect x="806" y="282" width="298" height="56" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="955" y="302" text-anchor="middle" class="bt">64 位微秒定时器 (只读)</text>
+  <text x="955" y="319" text-anchor="middle" class="bd">0x20000000 (Lo) / 0x20000004 (Hi)</text>
+  <text x="955" y="332" text-anchor="middle" class="bd">支持 host / cycle 确定性双时钟模式</text>
+
+  <rect x="806" y="348" width="298" height="38" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="955" y="371" text-anchor="middle" class="bd">peek_word() 纯只读, 严禁触发 MMIO 消费</text>
+
+  <!-- Arrow SimMemBridge -> MemAndDevices routed cleanly underneath -->
+  <path d="M 204 304 L 204 344 L 770 344 L 770 239 L 804 239" fill="none" stroke="#d97706" stroke-width="1.6" marker-end="url(#arr-a)"/>
+  <text x="480" y="338" text-anchor="middle" class="lbl">DPI-C 回调: g_mem (cycle_id 锁存, 写前检查防破坏内存)</text>
+
+  <!-- Bottom Row: Read-Only Consumers -->
+  <rect x="36" y="424" width="1088" height="184" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="52" y="444" class="sec">4. 只读观测与差分验证子系统 (V11 开关前后 digest 与 uart_hash 严格不变)</text>
+
+  <rect x="56" y="460" width="332" height="128" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="222" y="481" text-anchor="middle" class="bt">Trace 引擎 (trace_sdb.*)</text>
+  <text x="222" y="501" text-anchor="middle" class="bd">itrace (Capstone 动态加载)</text>
+  <text x="222" y="518" text-anchor="middle" class="bd">iringbuf (16 槽故障现场环形缓冲)</text>
+  <text x="222" y="535" text-anchor="middle" class="bd">mtrace (按 [start, end] 区间过滤)</text>
+  <text x="222" y="552" text-anchor="middle" class="bd">ftrace (复用 nemu elf_sym.c 二分)</text>
+  <text x="222" y="569" text-anchor="middle" class="bd">FST 波形输出 (可选开关)</text>
+
+  <rect x="414" y="460" width="332" height="128" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="580" y="481" text-anchor="middle" class="bt">NPC SDB 与监视点 (trace_sdb.*)</text>
+  <text x="580" y="501" text-anchor="middle" class="bd">命令: c / si / info r / info w / x / p / w / d / q</text>
+  <text x="580" y="518" text-anchor="middle" class="bd">递归下降表达式 + 短路 &amp;&amp; + $pc/$gpr</text>
+  <text x="580" y="535" text-anchor="middle" class="bd">32 槽静态池监视点 (支持槽位回收)</text>
+  <text x="580" y="552" text-anchor="middle" class="bd">x/p/w 走 peek_word 零设备副作用</text>
+  <text x="580" y="569" text-anchor="middle" class="bd">EOF 安全退出, quit 与 GOOD 分离</text>
+
+  <rect x="772" y="460" width="332" height="128" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="938" y="481" text-anchor="middle" class="bt">双 REF 差分宿主 (difftest_host.*)</text>
+  <text x="938" y="501" text-anchor="middle" class="bd">模式 1: minirvEMU (C11 独立参考核)</text>
+  <text x="938" y="518" text-anchor="middle" class="bd">模式 2: NEMU .so (132B ABI + 哨兵)</text>
+  <text x="938" y="535" text-anchor="middle" class="bd">MMIO 跳过同步 (仅限 committed_mmio)</text>
+  <text x="938" y="552" text-anchor="middle" class="bd">Store 逐字核验 DUT/REF 物理内存</text>
+  <text x="938" y="569" text-anchor="middle" class="bd">缺失 .so / 零比对注入直接报错</text>
+
+  <!-- Dispatch arrows from sim_main to consumers -->
+  <path d="M 579 308 L 579 406 L 222 406 L 222 458" fill="none" stroke="#16a34a" stroke-width="1.6" marker-end="url(#arr-g)"/>
+  <line x1="580" y1="406" x2="580" y2="458" stroke="#16a34a" stroke-width="1.6" marker-end="url(#arr-g)"/>
+  <path d="M 579 406 L 938 406 L 938 458" fill="none" stroke="#16a34a" stroke-width="1.6" marker-end="url(#arr-g)"/>
+  <text x="580" y="399" text-anchor="middle" class="lbl">单次分发 CommitSnap + committed_mmio</text>
+
+  <!-- Footer -->
+  <text x="36" y="636" class="sub">注: V11 五态不变性实测 commit_digest=0x63df413a39e6dede 与 uart_hash=0x5cb5eae7c187ce67 在基线、Trace、FST、SDB、DiffTest 下完全一致。</text>
+</svg>

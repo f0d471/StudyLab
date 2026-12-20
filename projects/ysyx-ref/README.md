@@ -6,7 +6,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | E4 T1–T9（`e1a1f11`、`d336f79`）、D2 / PA1 NEMU 简易调试器 T1–T7（`fc97f94`，29 PASS / 0 FAIL、10,000 随机表达式 0 误差、6 OK 变异拦截）与 D3 / PA2 阶段 1 RV32IM 指令执行 T0–T6（`5b37d5f`，40 PASS / 0 FAIL / 2 DEFERRED、78 项定向边界断言、8 OK 变异拦截、联合覆盖 46/46）均已完成。 |
+| 状态 | 已完成 E4（T1-T9）、D2/PA1（`fc97f94`）、D3/PA2.1（`5b37d5f`）、D4/D5（`69b0a4d`）、D7（`60813b3`）、E5（`9356c3d`）、E6（`b1c0c48`、`426524d`）、D6（`0d1ae0e`）与 D8 `riscv32e-npc`（`d1bd74c`、盲审加固 `7e5b3ab`，`V01-V12` `21 OK / 0 BAD`、`T17` `D8_T17_FINAL_AUDIT PASS`）。 |
 | 建立 | 2026-11-24 |
 | 来源 | 正式工程 ysyx-workbench 的 master 分支，提交 0e7bd5b |
 | 入口 | Tools/wsl-sandbox/sandbox.ps1 -Action Shell -Project ysyx-ref |
@@ -71,14 +71,28 @@
 - 8 项负向变异与框架假绿自检：`bash nemu/tests/pa2/mutate-pa2.sh`
 - RV32IM + Zicsr 三清单指令覆盖审计：`python3 nemu/tests/pa2/coverage-audit.py`
 
+## D4-D8 全链路验证与综合入口
+
+在参考项目沙箱（`-Project ysyx-ref`）中，从 `/workspace/ysyx-workbench-ref` 执行：
+
+- D4 ABI 对照与变异：`bash tests/d4-abi/check-d4.sh`
+- D5 `klib` 三态验证与变异：`bash tests/klib-tests/check-d5.sh`、`bash tests/klib-tests/mutate-d5.sh`
+- D7 追踪、Spike 差分与双构建：`bash nemu/tools/build-nemu-diff.sh`、`bash nemu/tools/build-nemu-so.sh`、`bash nemu/tests/pa2/check-d7.sh`、`bash nemu/tests/pa2/mutate-d7.sh`
+- E5 `minirvEMU` 与 `e5-minirv`：`bash npc/tests/check-e5.sh`、`bash npc/tests/mutate-e5.sh`
+- E6 `minirv-npc` MMIO 与基准：`bash npc/tests/check-e6.sh`、`bash npc/tests/check-e6-bench.sh`
+- D6 综合边界、GLS、ALU 共享与 STA/PPA：`bash npc/synth/check-d6.sh minirv-npc`、`bash npc/synth/run-synth.sh riscv32e-npc`
+- D8 `riscv32e-npc` 验收、变异与干净目录总审计：`bash npc/tests/check-d8-phase-a.sh`、`bash npc/tests/check-d8.sh`、`bash npc/tests/mutate-npc.sh`、`bash npc/tests/final-audit-d8.sh`
+
 ## 未完成与已知限制
 
-1. E4（T1–T9）、D2（PA1，`fc97f94`）与 D3（PA2 阶段 1 RV32IM，`5b37d5f`，参考初稿见 [01-rv32im-execution](../ysyx/docs/topics/Engineering/Designs/02-isa-and-runtime/01-rv32im-execution/design.md)）已收官；`string` 与 `hello-str` 交 D5 `klib` 阶段补验，`fence`/`ecall`/`Zicsr` 交后续特权级与异常阶段实现。
-2. NVBoard、GTKWave 已在 Linux GUI 会话取证。Windows 端显示和学员现场操作属于后续现场复验。
-3. Chisel 使用 sbt 构建，工具和依赖由参考沙箱管理。
-4. nemu/src/isa/riscv64 在本工程是普通文件，内容为 riscv32。正式工程里它是指向 riscv32 的符号链接，创建符号链接需要管理员权限，本轮没有做。默认构建用 riscv32，不受影响；启用 RV64 之前要恢复链接。
-5. tools/first-run.py 的 Verilator 部分写死了 ysyx 项目的工具链路径 /workspace/tools/verilator-5.052，在本项目只能用 --component nemu。Verilator 官方示例本轮用同等命令手动跑通。
-6. 复制 Capstone 时，tests/libcapstone.so 原本是符号链接，在本工程是普通文件副本。NEMU 链接的是 repo/libcapstone.so.5，不受影响。
-7. NVBoard 示例被 timeout 终止后，返回值这次是 0 而不是 124，原因没有查。
-8. `ysyx-workbench-ref` 纯源码（356 文件，约 0.97 MB）已并入 StudyLab 统一跟踪；`nvboard`、`am-kernels` 与 `nemu/tools/capstone/repo` 及各类构建产物仍由 `.gitignore` 排除在云端之外，更换环境后按上方「来源版本」表重新拉取或构建即可。
-9. fceux-am、navy-apps 等其余讲义依赖尚未初始化，到用到的阶段再处理。
+1. `ysyx-ref` 已推进至 D8 `riscv32e-npc` 并通过 `T17` 干净目录总审计；PA2.5 完整 NEMU IOE 外设、E7 总线/SoC、E8 后端流片与 D9 及以后阶段属后续范围，不在本轮完成清单内。
+2. `fceux-am` 源码目录已存在，但因缺乏 `.nes` ROM 且无头沙箱无 GPU/音频/X11，登记 `SKIP`；`riscv-tests` 中 `fence_i` 与 `ma_data` 按单周期无缓存与硬件非对齐拒收设计登记 `SKIP`。
+3. E4（T1-T9）、D2（PA1，`fc97f94`）与 D3（PA2 阶段 1 RV32IM，`5b37d5f`）历史证据保留；D4-D8 四套参考工程初稿专题见 `projects/ysyx/docs/topics/Engineering/Designs/` 索引。
+4. NVBoard、GTKWave 已在 Linux GUI 会话取证。Windows 端显示和学员现场操作属于后续现场复验。
+5. Chisel 使用 sbt 构建，工具和依赖由参考沙箱管理。
+6. nemu/src/isa/riscv64 在本工程是普通文件，内容为 riscv32。正式工程里它是指向 riscv32 的符号链接，创建符号链接需要管理员权限，本轮没有做。默认构建用 riscv32，不受影响；启用 RV64 之前要恢复链接。
+7. tools/first-run.py 的 Verilator 部分写死了 ysyx 项目的工具链路径 /workspace/tools/verilator-5.052，在本项目只能用 --component nemu。Verilator 官方示例本轮用同等命令手动跑通。
+8. 复制 Capstone 时，tests/libcapstone.so 原本是符号链接，在本工程是普通文件副本。NEMU 链接的是 repo/libcapstone.so.5，不受影响。
+9. NVBoard 示例被 timeout 终止后，返回值这次是 0 而不是 124，原因没有查。
+10. `ysyx-workbench-ref` 纯源码已并入 StudyLab 统一跟踪；`nvboard`、`am-kernels` 与 `nemu/tools/capstone/repo` 及各类构建产物仍由 `.gitignore` 排除在云端之外，更换环境后按上方「来源版本」表重新拉取或构建即可。
+11. `navy-apps` 等后续讲义依赖尚未初始化，到用到的阶段再处理。

@@ -1,0 +1,61 @@
+{
+  "signal": [
+    {
+      "name": "clock",
+      "wave": "p......."
+    },
+    {
+      "name": "reset",
+      "wave": "1.0....."
+    },
+    {
+      "name": "commit_pc",
+      "wave": "x.23456.",
+      "data": [
+        "0x80000000",
+        "0x80000004",
+        "0x80000008",
+        "0x8000000c",
+        "0x80000010"
+      ]
+    },
+    {
+      "name": "inst (disasm)",
+      "wave": "x.23456.",
+      "data": [
+        "lui t0, 0x80001",
+        "addi t1, zero, 7",
+        "mv a0, zero",
+        "sw t1, 0(t0)",
+        "ebreak"
+      ]
+    },
+    {
+      "name": "commit_valid",
+      "wave": "0.1...0."
+    },
+    {
+      "name": "commit_trap",
+      "wave": "0.....1."
+    },
+    {
+      "name": "commit_rdWrite",
+      "wave": "0.1..0.."
+    },
+    {
+      "name": "dmem_valid",
+      "wave": "0....10."
+    },
+    {
+      "name": "dmem_write",
+      "wave": "0....10."
+    },
+    {
+      "name": "dpi_mem_write",
+      "wave": "x....4x.",
+      "data": [
+        "posedge"
+      ]
+    }
+  ]
+}
