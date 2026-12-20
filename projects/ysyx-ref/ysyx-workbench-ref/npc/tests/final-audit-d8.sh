@@ -1,169 +1,122 @@
 #!/usr/bin/env bash
-# D8 T17 Clean-Directory Final Audit (D8-RV32E处理器.md 终验表).
-# Rebuilds minirv-npc, riscv32e-npc, and e5-minirv into a fresh BUILD_ROOT,
-# verifies profile isolation & header-touch incremental rebuild,
-# re-runs all NEMU standalone and NPC regressions, and emits a JSON summary manifest.
+# Run one bounded group per sandbox invocation. Any failed command is fatal.
 set -euo pipefail
-export LC_ALL=C
-
-if [ "${STUDYLAB_PROJECT:-}" != "ysyx-ref" ]; then
-  echo "ABORT: STUDYLAB_PROJECT must be ysyx-ref" >&2
-  exit 2
+unset PYTHONOPTIMIZE
+test "${STUDYLAB_PROJECT:-}" = ysyx-ref
+cd /workspace/ysyx-workbench-ref
+test "$(pwd -P)" = /workspace/ysyx-workbench-ref
+dst=${1:?pass /workspace/cache/t17-NAME and group}
+group=${2:?group required}
+[[ "$dst" =~ ^/workspace/cache/t17-[A-Za-z0-9_-]+$ && $(realpath "$dst") == "$dst" ]]
+test -s "$dst/source.tar" && test -s "$dst/revision"
+if [[ $group == bootstrap ]]; then
+  for f in npc nemu deps progress evidence; do test ! -e "$dst/$f"; done
+  for d in am-kernels archbench fceux-am riscv-arch-test riscv-tests nvboard; do
+    mkdir -p "$dst/$d"
+    echo "$d $(git -C "$d" rev-parse HEAD)" >> "$dst/deps"
+    git -C "$d" archive HEAD | tar xf - -C "$dst/$d"
+  done
+  # Third-party libraries are build prerequisites. Pin their contents, relink both wrappers.
+  for d in nemu/tools/capstone/repo nemu/tools/spike-diff/repo; do
+    mkdir -p "$dst/$(dirname "$d")"
+    ln -s "$PWD/$d" "$dst/$d"
+  done
+  cd "$dst"
+  tar xf source.tar
+  chmod +x abstract-machine/tools/minirv/minirv-*
+  # The two selected ramdisks package the test dataset only.
+  sed -i '/^input\/\(train\|ref\|huge\)\./s/^/#/' archbench/bench/{104.malloc,202.llama2}/am.filelist
+  sha256sum nemu/tools/capstone/repo/libcapstone.so.5 nemu/tools/spike-diff/repo/build/lib{spike_main,riscv,disasm,softfloat,fesvr,fdt}.a > libs.sha256
+  sha256sum source.tar > source.sha256
 fi
-cd /workspace/ysyx-workbench-ref || exit 2
-test "$(pwd -P)" = "/workspace/ysyx-workbench-ref" || exit 2
+export YSYX_HOME="$dst"
+cd "$YSYX_HOME"
+export NEMU_HOME=$PWD/nemu AM_HOME=$PWD/abstract-machine NPC_HOME=$PWD/npc NVBOARD_HOME=$PWD/nvboard EVIDENCE_ROOT=$PWD/evidence PATH=/workspace/cache/tools/bin:$PATH
+export RISCV_TESTS_REV=$(awk '/^riscv-tests /{print $2}' deps) ARCH_TEST_REV=$(awk '/^riscv-arch-test /{print $2}' deps)
+export REF_REVISION=$(tr -d "\r\n" < revision)
+mkdir -p "$EVIDENCE_ROOT"
 
-WB_DIR="/workspace/ysyx-workbench-ref"
-NPC_DIR="$WB_DIR/npc"
-AUDIT_BUILD="/tmp/npc-final-audit-build"
-EV="/workspace/cache/evidence/d8"
-AUD_EV="$EV/final-audit"
-mkdir -p "$AUD_EV"
-rm -rf "$AUDIT_BUILD"
-
-echo "=== [1/5] Clean-directory build, profile isolation, switch & incremental rebuild ==="
-df -h /workspace | tail -n 1
-make -C "$NPC_DIR" npc-lint npc-build PROFILE=minirv-npc BUILD_ROOT="$AUDIT_BUILD" > "$AUD_EV/build-minirv.log" 2>&1
-make -C "$NPC_DIR" npc-lint npc-build PROFILE=riscv32e-npc BUILD_ROOT="$AUDIT_BUILD" > "$AUD_EV/build-rv32e.log" 2>&1
-
-test -x "$AUDIT_BUILD/minirv-npc/bin/npc-sim"
-test -x "$AUDIT_BUILD/riscv32e-npc/bin/npc-sim"
-test -f "$WB_DIR/am-kernels/tests/cpu-tests/build/dummy-minirv-npc.bin"
-test -f "$WB_DIR/am-kernels/tests/cpu-tests/build/dummy-riscv32e-npc.bin"
-
-"$AUDIT_BUILD/minirv-npc/bin/npc-sim" --profile=minirv-npc \
-  --img="$WB_DIR/am-kernels/tests/cpu-tests/build/dummy-minirv-npc.bin" \
-  --ref-mode=minirv --max-cycles=1000 > "$AUD_EV/iso-minirv.log" 2>&1
-"$AUDIT_BUILD/riscv32e-npc/bin/npc-sim" --profile=riscv32e-npc \
-  --img="$WB_DIR/am-kernels/tests/cpu-tests/build/dummy-riscv32e-npc.bin" \
-  --ref-mode=nemu --ref-so="$WB_DIR/nemu/build-so/riscv32-nemu-interpreter-so" \
-  --max-cycles=1000 > "$AUD_EV/iso-rv32e.log" 2>&1
-grep -q "HIT GOOD TRAP" "$AUD_EV/iso-minirv.log"
-grep -q "HIT GOOD TRAP" "$AUD_EV/iso-rv32e.log"
-
-# Switch back to minirv-npc (no stale artifact error)
-make -C "$NPC_DIR" npc-build PROFILE=minirv-npc BUILD_ROOT="$AUDIT_BUILD" > "$AUD_EV/switch-minirv.log" 2>&1
-
-# Header-touch incremental rebuild proof on riscv32e-npc
-MTIME_BEFORE=$(stat -c %Y "$AUDIT_BUILD/riscv32e-npc/bin/npc-sim")
-sleep 2
-touch "$NPC_DIR/csrc/npc/sim_state.hpp"
-make -C "$NPC_DIR" npc-build PROFILE=riscv32e-npc BUILD_ROOT="$AUDIT_BUILD" > "$AUD_EV/inc-rebuild-rv32e.log" 2>&1
-MTIME_AFTER=$(stat -c %Y "$AUDIT_BUILD/riscv32e-npc/bin/npc-sim")
-test "$MTIME_AFTER" -gt "$MTIME_BEFORE" || { echo "FAIL: incremental rebuild did not relink npc-sim ($MTIME_BEFORE -> $MTIME_AFTER)" >&2; exit 1; }
-echo "  Profile isolation + header-touch rebuild OK (mtime $MTIME_BEFORE -> $MTIME_AFTER)"
-
-# Verify AM run target: make ARCH=riscv32e-npc ALL=dummy run
-(cd "$WB_DIR/am-kernels/tests/cpu-tests" && make -s ARCH=riscv32e-npc ALL=dummy run > "$AUD_EV/am-dummy-run.log" 2>&1)
-grep -q "HIT GOOD TRAP" "$AUD_EV/am-dummy-run.log"
-echo "  AM make ARCH=riscv32e-npc ALL=dummy run OK"
-
-echo "=== [2/5] NEMU standalone & REF dual-build regressions (D3/D4/D5/D7) ==="
-make -C "$WB_DIR/nemu" pa1-check > "$AUD_EV/nemu-pa1.log" 2>&1
-make -C "$WB_DIR/nemu" pa2-check > "$AUD_EV/nemu-pa2.log" 2>&1
-bash "$WB_DIR/tests/d4-abi/check-d4.sh" > "$AUD_EV/d4.log" 2>&1
-bash "$WB_DIR/tests/klib-tests/check-d5.sh" > "$AUD_EV/d5.log" 2>&1
-bash "$WB_DIR/nemu/tests/pa2/check-d7.sh" > "$AUD_EV/d7.log" 2>&1
-echo "  NEMU PA1, PA2, D4, D5, D7 regressions OK"
-
-echo "=== [3/5] E4, E5, E6, D6 synthesis boundaries & PDK audit ==="
-make -C "$NPC_DIR" e4-check > "$AUD_EV/e4.log" 2>&1
-make -C "$NPC_DIR" npc-build PROFILE=e5-minirv BUILD_ROOT="$AUDIT_BUILD" > "$AUD_EV/build-e5.log" 2>&1
-bash "$NPC_DIR/tests/check-e5.sh" > "$AUD_EV/e5.log" 2>&1
-bash "$NPC_DIR/tests/check-e6.sh" > "$AUD_EV/e6.log" 2>&1
-bash "$NPC_DIR/synth/check-synth-boundary.sh" minirv-npc > "$AUD_EV/d6-b-minirv.log" 2>&1
-bash "$NPC_DIR/synth/check-synth-boundary.sh" riscv32e-npc > "$AUD_EV/d6-b-rv32e.log" 2>&1
-python3 "$NPC_DIR/synth/audit-pdk.py" > "$AUD_EV/d6-pdk.log" 2>&1
-echo "  E4, E5, E6, D6 boundaries & PDK audit OK"
-
-echo "=== [4/5] Clean-binary D8 Phase A, Phase B & V01-V12 mutation matrix ==="
-bash "$NPC_DIR/tests/check-d8-phase-a.sh" > "$AUD_EV/d8-phase-a.log" 2>&1
-NPC_SIM_OVERRIDE="$AUDIT_BUILD/riscv32e-npc/bin/npc-sim" bash "$NPC_DIR/tests/check-d8.sh" > "$AUD_EV/d8-phase-b.log" 2>&1
-# Reuse verified V01-V12 results ONLY when current RTL/csrc/script SHA256 manifest matches
-MUT_SHA_CUR="$AUD_EV/mut_inputs.sha256"
-(
-  cd "$WB_DIR"
-  sha256sum \
-    npc/build/riscv32e-npc/rtl/core/NpcCore.sv \
-    npc/build/riscv32e-npc/rtl/sim/SimTop.sv \
-    npc/vsrc/dpi/SimMemBridge.sv \
-    npc/csrc/npc/*.hpp npc/csrc/npc/*.cpp \
-    npc/tests/mutate-npc.sh
-) > "$MUT_SHA_CUR"
-if [ -f "$EV/mutations/results.jsonl" ] && [ -f "$EV/mutations/input.sha256" ] && cmp -s "$MUT_SHA_CUR" "$EV/mutations/input.sha256"; then
-  python3 "$WB_DIR/tools/verdict.py" summary "$EV/mutations/results.jsonl" --strict > "$AUD_EV/v01-v12-summary.log" 2>&1
-  echo "  V01-V12 mutation matrix strict verdict OK (input SHA256 matched)"
-else
-  bash "$NPC_DIR/tests/mutate-npc.sh" > "$AUD_EV/v01-v12-summary.log" 2>&1
-fi
-
-echo "=== [5/5] Emit final-audit-summary.json & clean /tmp build ==="
-python3 - "$WB_DIR" "$EV" "$AUD_EV" <<'PY'
-import hashlib, json, subprocess, sys
-from pathlib import Path
-
-wb = Path(sys.argv[1])
-ev = Path(sys.argv[2])
-aud = Path(sys.argv[3])
-
-def sha256(p: Path) -> str:
-    if not p.is_file():
-        return ""
-    h = hashlib.sha256()
-    with p.open("rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-def cmd_ver(cmd):
-    try:
-        return subprocess.check_output(cmd, stderr=subprocess.STDOUT, text=True).strip().splitlines()[0]
-    except Exception as e:
-        return f"unavailable ({e})"
-
-def summarize_jsonl(p: Path):
-    if not p.is_file():
-        return {}
-    c = {}
-    for line in p.read_text().splitlines():
-        if not line.strip():
-            continue
-        st = json.loads(line)["status"]
-        c[st] = c.get(st, 0) + 1
-    c["TOTAL"] = sum(c.values())
-    return c
-
-summary = {
-    "tools": {
-        "verilator": cmd_ver(["verilator", "--version"]),
-        "yosys": cmd_ver(["yosys", "-V"]),
-        "iverilog": cmd_ver(["iverilog", "-V"]),
-        "gcc_host": cmd_ver(["gcc", "--version"]),
-        "gcc_riscv": cmd_ver(["riscv64-unknown-elf-gcc", "--version"]),
-        "firtool": cmd_ver(["/workspace/cache/llvm-firtool/1.160.0/bin/firtool", "--version"]),
-        "python3": cmd_ver(["python3", "--version"]),
-    },
-    "artifacts_sha256": {
-        "minirv_npc_core_sv": sha256(wb / "npc/build/minirv-npc/rtl/core/NpcCore.sv"),
-        "riscv32e_npc_core_sv": sha256(wb / "npc/build/riscv32e-npc/rtl/core/NpcCore.sv"),
-        "nemu_ref_so": sha256(wb / "nemu/build-so/riscv32-nemu-interpreter-so"),
-        "edge_rv32e_bin": sha256(ev / "edge_rv32e.bin"),
-    },
-    "verdicts": {
-        "d8_phase_a": summarize_jsonl(Path("/workspace/cache/evidence/d8-phase-a/results.jsonl")),
-        "d8_phase_b": summarize_jsonl(ev / "results.jsonl"),
-        "d8_mutations_v01_v12": summarize_jsonl(ev / "mutations/results.jsonl"),
-        "d8_isa_suites": summarize_jsonl(ev / "isa-suites-rv32e.jsonl"),
-    },
-    "incremental_rebuild_ok": True,
-    "profile_isolation_ok": True,
+sha256sum --quiet -c source.sha256
+sha256sum --quiet -c libs.sha256
+step() {
+  local name=$1
+  shift
+  echo "$name start" >> progress
+  "$@" >"$name.log" 2>&1 || {
+    tail -12 "$name.log"
+    echo "$name FAIL" >> progress
+    return 1
+  }
+  echo "$name PASS" >> progress
 }
+case "$group" in
+bootstrap)
+cat >nemu/configs/review_defconfig <<'EOF'
+CONFIG_ISA_riscv=y
+CONFIG_CC_O2=y
+CONFIG_TRACE=y
+CONFIG_ITRACE=y
+CONFIG_WATCHPOINT=y
+CONFIG_MEM_RANDOM=y
+CONFIG_RT_CHECK=y
+EOF
+exec >bootstrap.log 2>&1
+set -x
+make -C nemu review_defconfig
 
-out_path = ev / "final-audit-summary.json"
-out_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n")
-print(json.dumps(summary, indent=2, ensure_ascii=False))
-PY
+make -C nemu -j2
+make -C nemu/tools/spike-diff -o repo/build/spike GUEST_ISA=riscv32
 
-rm -rf "$AUDIT_BUILD"
-df -h /workspace | tail -n 1
-echo "D8_T17_FINAL_AUDIT PASS"
+
+for p in e5-minirv minirv-npc riscv32e-npc;do make -C npc PROFILE=$p npc-build npc-lint;done
+echo BOOTSTRAP_OK
+;;
+software)
+step d4 bash tests/d4-abi/check-d4.sh
+step d5 bash tests/klib-tests/check-d5.sh
+step pa2 make -C nemu pa2-check
+step cov python3 nemu/tests/pa2/coverage-audit.py
+step d7 bash nemu/tests/pa2/check-d7.sh
+step d5mut bash tests/klib-tests/mutate-d5.sh
+step d7mut bash nemu/tests/pa2/mutate-d7.sh
+step d3mut bash nemu/tests/pa2/mutate-pa2.sh
+step restored make -C nemu pa2-check
+;;
+isa)
+step isa python3 nemu/tests/pa2/check-isa-suites.py --arch riscv32-nemu --stage D5/T2 --out "$EVIDENCE_ROOT/d5/isa-suites.jsonl" --ev-dir "$EVIDENCE_ROOT/d5/isa-logs"
+;;
+hardware)
+step e5 bash npc/tests/check-e5.sh
+step e5mut bash npc/tests/mutate-e5.sh
+step e4 make -C npc e4-check
+;;
+circuit)
+step d6 bash npc/synth/check-d6.sh
+step d8sta bash npc/synth/run-synth.sh riscv32e-npc
+;;
+e6)
+step e6 bash npc/tests/check-e6.sh
+;;
+bench)
+step bench bash npc/tests/check-e6-bench.sh
+;;
+d8)
+step phaseA bash npc/tests/check-d8-phase-a.sh
+step phaseB bash npc/tests/check-d8.sh
+;;
+mutations)
+export CCACHE_BASEDIR=/tmp CCACHE_NOHASHDIR=true
+step mutations bash npc/tests/mutate-npc.sh
+;;
+finish)
+step lanes bash npc/tests/check-lanes.sh
+step returns bash npc/tests/check-return.sh
+step grid python3 npc/synth/site-grid.py
+step replay python3 npc/tests/replay-archbench.py
+step contracts python3 npc/tests/check-contracts.py
+step timing python3 npc/tools/check-fst.py
+step switch bash npc/tests/check-rebuild.sh
+python3 tools/close-audit.py
+;;
+*) echo "unknown group: $group" >&2; exit 2 ;;
+esac

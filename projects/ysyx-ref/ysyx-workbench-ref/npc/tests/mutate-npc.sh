@@ -193,7 +193,7 @@ old = ".b  (_idu_out_srcBSel ? _idu_imm : _rf_rdata2),"
 new = ".b  (_idu_out_srcBSel ? (_idu_imm + {31{q}b0, inst[6:0] == 7{q}h13 && inst[14:12] == 3{q}h0}) : _rf_rdata2),".replace("{q}", chr(39))
 assert old in s, "NpcCore ALU port b missing"
 p.write_text(s.replace(old, new, 1))
-' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "DIFFTEST FAIL at pc = 0x80000004"
+' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "GPR x5 mismatch at pc=0x80000008 inst=0xeef28293 DUT=0xdeadbef0 REF=0xdeadbeef"
 
 # V03b: ALU SLT/SLTU swap
 run_mut_expect_fail "V03" "v03b_slt_sltu_swap" '
