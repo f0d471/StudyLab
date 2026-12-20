@@ -122,7 +122,7 @@
   <text x="222" y="569" text-anchor="middle" class="bd">FST 波形输出 (可选开关)</text>
 
   <rect x="414" y="460" width="332" height="128" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="580" y="481" text-anchor="middle" class="bt">NPC SDB 与监视点 (trace_sdb.*)</text>
+  <text x="580" y="481" text-anchor="middle" class="bt">SDB 与监视点 (sdb.*)</text>
   <text x="580" y="501" text-anchor="middle" class="bd">命令: c / si / info r / info w / x / p / w / d / q</text>
   <text x="580" y="518" text-anchor="middle" class="bd">递归下降表达式 + 短路 &amp;&amp; + $pc/$gpr</text>
   <text x="580" y="535" text-anchor="middle" class="bd">32 槽静态池监视点 (支持槽位回收)</text>

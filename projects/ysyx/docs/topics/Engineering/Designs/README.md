@@ -1,5 +1,8 @@
 # Designs：核心技术设计与研发专题库
 
+D3–D8 参考工程 · [空目录复跑、负例和验收结果](reference-validation.md) · [阶段变更与代码行号](reference-changes.md) · [RV32E 实测译码表](03-core-pipeline/01-rv32e-single-cycle-npc/modules/decode-hits.md)
+
+
 本目录按芯片与系统工程的子系统分域，收录本项目的核心技术点文档。这套结构同时作为通用研发工程文档母版，不绑定特定课程阶段代号。
 
 每个独立的高技术含量机制设立一个专题目录，采用**「双文件分离（`design.md` + `devlog.md`）」**体例，兼顾外部技术读者的专业可读性与内部研发全过程的完整留痕。

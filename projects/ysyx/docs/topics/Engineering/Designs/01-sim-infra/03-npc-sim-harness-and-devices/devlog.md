@@ -61,7 +61,7 @@
 
 ### 5.2 `mutate-npc.sh` 的 `V11` 变异误用 NEMU 地址及 `set -e` 早退
 
-- **现象与最小复现**：首轮修订 `mutate-npc.sh` 时 `V11` 报告 `[BAD]`；随后检查脚本第 465 行发现注入代码调用了 NEMU 串口地址 `0xa00003fc`（NPC 中为未映射地址）。改为 `kUartStatusAddr`（`0x10000004u`）后，`itrace` 开启时的变异进程退出码为 `3`（`FAULT cause=6`），触发脚本顶部 `set -euo pipefail` 直接终止而未记录 `EXPECTED_FAIL`。
+- **现象与最小复现**：首轮修订 `mutate-npc.sh` 时 `V11` 报告 `[BAD]`；随后检查脚本第 465 行发现注入代码调用了 NEMU 串口地址 `0xa00003fc`（NPC 中为未映射地址）。改为 `kUartStatusAddr`（`0x10000004u`）后，`itrace` 开启时的变异进程退出码为 `3`（`FAULT`（rc=3）），触发脚本顶部 `set -euo pipefail` 直接终止而未记录 `EXPECTED_FAIL`。
 - **底层病理根因**：`kUartStatusAddr` 被 `itrace` 提前消费后，客户 `hello` 写 `0x10000000` 时遭遇 UART 忙拒写故障（`uart_polls` 由 `240` 变为 `28`，`uart_writes` 由 `96` 变为 `0`，`commit` 摘要由 `0xa2354e1211e7a2e5` 变为 `0x04fbb75ebb206e21`），证明污染确实被精准放大；只是脚本缺少 `set +e` 捕获退出码。
 - **修复方案**：第 465 行改为 `kUartStatusAddr`，第 473-478 行使用 `set +e ... set -e` 捕获 `rc_off` 与 `rc_on`，同时核验 `uart_polls` 与 `commit_digest` 双重偏移。重跑 `mutate-npc.sh`（`studylab-ysyx-ref-20261220T081900-4fc427a4`）达 `21 OK, 0 BAD`。
 - **防呆规律**：负向变异脚本中，允许触发故障退出的被测命令必须显式包裹退出码采集，并优先复用源码常量而非硬编码跨工程地址。
@@ -72,15 +72,25 @@
 - **修复方案**：在 `npc/.gitignore` 第 6 行后追加 `!*.S`，确保汇编边界测试完整入库。
 - **防呆规律**：提交前应对关键 `.S`、`.ld`、`.py`、`.sh` 测试资产执行 `git check-ignore` 复核。
 
+### 5.4 整改复盘 · 拆开调试状态和执行状态
+
+`Trace`、`Sdb` 原来同时维护反汇编资源、调用栈、监视点和命令解析。修改表达式错误路径也需要穿过输出逻辑。把输入解析、表达式、监视点和追踪按各自的状态拆开后，没有增加第二套执行器。宿主仍由单个循环驱动。拒绝错误 profile 的证据来自模型导出的 rv32e 位和复位 PC，不能从文件名猜测配置。
+
+`106.qsort` 的 train 试跑原来在 120,000,000 周期被截断。对照相同镜像在周期模式下的统计可见，100 MHz 时要 216,783,032 周期。放宽上限并保留超时失败后，host、100 MHz 和 1 GHz 都正常结束。三者的客户指令数略有差异，客户会读时间并格式化输出。计时模式比较须先验证镜像相同，不能要求所有计数逐位一致。
+
+`fceux-am` 的最早障碍发生在构建期。隔离复制上游源文件，用自制 NROM 自环探针生成非空 ROM 表，仅在复制件去掉没有使用数学调用的头文件依赖。最终用 readelf 核对链接产物。此探针没有执行商业游戏，也没有验证交互、画面或音频，不能据此评价实时性能。
+
+详见[逐文件改动与源码位置](../../reference-changes.md)及[同批次验收记录](../../reference-validation.md)。
+
 ## 6. 正式工程 vs 参考工程对照审计与全量验收账本
 
 | 对比维度 | 正式工程 `ysyx-workbench` | 参考工程 `ysyx-workbench-ref` |
 | --- | --- | --- |
 | 当前进度 | D3 定稿（`5bbb463`），`npc/` 保持 E4 前骨架 | E5、E6、D8 宿主与外设全部完成并经干净目录终验 |
-| `fceux-am` | 尚未接入 | 因无 `.nes` ROM 且无头沙箱缺 GPU/音频/X11，登记 `SKIP` |
+| `fceux-am` | 尚未接入 | 已用自制 NROM 探针验证 ELF 链接，画面和音频未验 |
 | 隔离核验 | `## master...origin/master [ahead 2]` 零改动 | 所有运行仅在 `-Project ysyx-ref` 沙箱执行 |
 
-全量验收账本与核心产物 SHA256（来自 `final-audit-summary.json`，`runId: studylab-ysyx-ref-20261220T082441-c760705c`）：
+旧版审计的历史产物 SHA256（来自 `final-audit-summary.json`，`runId: studylab-ysyx-ref-20261220T082441-c760705c`）：
 
 - `d8_phase_a`：`TOTAL=13, PASS=8, EXPECTED_FAIL=5, FAIL=0`。
 - `d8_mutations_v01_v12`：`TOTAL=21, PASS=1, EXPECTED_FAIL=20, FAIL=0`。

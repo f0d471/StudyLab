@@ -2,7 +2,7 @@
 
 | 属性 | 内容 |
 | --- | --- |
-| 状态 | **参考工程初稿**，2026-12-20，`ysyx-workbench-ref` 提交 `9356c3d`（E5），`0d1ae0e`（D6），`d1bd74c`（D8 RV32E / T16 / T17） |
+| 状态 | **参考工程初稿**，整改基线 `35c4533`。原始实现于 2026-12-20，`ysyx-workbench-ref` 提交 `9356c3d`（E5），`0d1ae0e`（D6），`d1bd74c`（D8 RV32E / T16 / T17） |
 | 所属子系统域 | `03-core-pipeline`（处理器核微架构） |
 | 工具与配置 | Chisel `7.16.0` + `firtool 1.160.0`；`e5-minirv` / `minirv-npc` / `riscv32e-npc`；纯可综合顶层（512 DFFs） |
 | 关联立项单 | [D6-RTL仿真与综合.md](../../../Todo/D6-RTL仿真与综合.md)、[D8-RV32E处理器.md](../../../Todo/D8-RV32E处理器.md)、[NPC-微架构与接口规范.md](../../../Todo/NPC-微架构与接口规范.md) |
@@ -142,6 +142,45 @@ SimTop [SimTop.scala]
 
 ---
 
+### 5.3 从真实波形还原一条 Store
+
+原始文件 `d8-phase-a/t0_commit.fst` 在 minirv 配置生成。`npc/tools/check-fst.py` 将 FST 转成 VCD，保留每个时间戳开始前的状态，仅当 clock 由 0 到 1 才取样。两个 reset 上升沿要求没有提交和数据写，剩下五次沿前样本如下。tick 是仿真时间刻度，不能代入 STA 的纳秒约束。
+
+| tick | PC 低字节 | 指令字 | valid / trap | rdWrite | dmem_valid / write | 本沿发生的事 |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 6 | 00 | 800012b7 | 1 / 0 | 1 | 0 / 0 | x5 得到 0x80001000 |
+| 9 | 04 | 00700313 | 1 / 0 | 1 | 0 / 0 | x6 得到 7 |
+| 12 | 08 | 00000513 | 1 / 0 | 1 | 0 / 0 | 停机码 a0 清零 |
+| 15 | 0c | 0062a023 | 1 / 0 | 0 | 1 / 1 | RAM[x5] 写入 x6 |
+| 18 | 10 | 00100073 | 0 / 1 | 0 | 0 / 0 | ebreak 采样 a0，不再退休 |
+
+对照 `0062a023` 的低七位 0100011，funct3=010，rs1=5，rs2=6，S 型立即数两个片段都为零。指令要求一次 32 位写。x5 给地址，x6 给数据。提交时没有目的寄存器。若在 tick 15 的更新后重新取指，看到的将是 ebreak，会出现“停机时写内存”的假象。WaveDrom 用于讲解时序，上述表由 FST 独立提取。
+
+### 5.4 哪些位能当作寄存器编号
+
+`DecodeTable` 的 usesRs1、usesRs2 和 writesRd 先说明操作数是否存在，随后检查相应原始 5 位编号的 bit 4，最后才允许低四位索引 RegFile。`00100813` 是 `addi x16,x0,1`，截断后会变成写 x0 的空操作。实测在复位地址 cause=2，retired=0。反过来，`abe30313` 的 [24:20] 属于立即数，不能按高编号 rs2 拒绝。V02 同时检验放得太宽和收得太紧。
+
+`jalr` 对加法结果清 bit 0，若仍有 bit 1 则当前无压缩指令的核必须拒收；分支只有决定采取时才检查目标。跳转链接值来自原 pc+4，目标来自源寄存器的旧值。若 rd 和 rs1 相同，仍须先使用旧值计算。读到 x0 的 Load 会产生真实访存，`realRdWrite` 只能控制写回，不能取消对齐及越界检查。
+
+### 5.5 六个写通道对照与真实首错
+
+`check-lanes.sh` 为每行单独构造 ELF。每轮把字初始化成 `0x807f2211`，相邻两个字填 `0x12345678`，写入源值 `0xcdab`。客户代码回读三字，参考机额外检查四次 Store，包括三次初始化。
+
+| 操作 | 偏移 | 掩码 | 最终字 |
+| --- | ---: | --- | --- |
+| sb | 0 | 0001 | 807f22ab |
+| sb | 1 | 0010 | 807fab11 |
+| sb | 2 | 0100 | 80ab2211 |
+| sb | 3 | 1000 | ab7f2211 |
+| sh | 0 | 0011 | 807fcdab |
+| sh | 2 | 1100 | cdab2211 |
+
+在 `edge_rv32e` 中 s0=0x80010000，`0x8000030c` 的 `007402a3` 将 t2 存入 s0+5，对齐地址 `0x80010004`，应修改第二个字节。V05b 得到 DUT=0x80002211、REF=0x807fab11。比较这两串字节可见第二字节保持 22，第三字节由 7f 变为 00。先查实际写端口的掩码和移位，不能只看 Commit 上仍为 2 的掩码。V05a 则在 `0x800002a4` 得到 80 对 ffffff80，方向是 Load 的符号扩展。
+
+[译码表与动态命中](modules/decode-hits.md)列出每条编码对应的控制选择及第一次出现的位置。命中只能证明执行过，输入边界和双向分支须另查。
+
+详见[逐文件改动与源码位置](../../reference-changes.md)及[同批次验收记录](../../reference-validation.md)。
+
 ## 6. 实战使用与调试指南
 
 ```bash
@@ -182,21 +221,22 @@ bash /workspace/ysyx-workbench-ref/npc/synth/run-synth.sh riscv32e-npc
 | `check-d8.sh`（Phase B） | `TOTAL=67, PASS=51, EXPECTED_FAIL=16, FAIL=0, SKIP=0` |
 | `edge_rv32e` 与故障微测试 | 37/37 常规指令 + `fence` + `ebreak` + 6/6 分支双向（208 条）；15/15 负向故障微程序（`cause=2..6`）；`pos_untaken_misalign` PASS |
 | `soft_muldiv` | 0 条 M 扩展指令，验证 6 个 `libgcc` 软乘除助手 + `ftrace` + NEMU `.so` 锁步 |
-| D4 ABI 回归 | `O0`: `ftrace_calls=64, rets=64, mismatches=0`；`O2`: `calls=55, rets=55, mismatches=2`（真尾调用优化） |
+| D4 ABI 回归 | `O0`: `ftrace_calls=64, rets=64, mismatches=0`；`O2`: `calls=55, rets=55, mismatches=0`（尾调用继承原返回地址） |
 | `klib-tests` | `1,111,240` 比对指令、`151,986` Store RAM 校验 PASS |
 | `cpu-tests`（36/36） | `35 PASS` + `1 EXPECTED_FAIL`（`wrong`）+ `0 FAIL` |
 | 外部 ISA 套件 | `riscv-arch-test/rv32e_m/E`: `37/37 PASS`；`riscv-tests/isa/rv32ui`: `38/38 PASS, 2 SKIP`（`fence_i`, `ma_data`）；总计 `PASS=75, SKIP=2126, FAIL=0` |
 
-`minirv-npc` vs `riscv32e-npc` 基准指令数对比（全部 `HIT GOOD TRAP`）：
+下表为同一输入规模下的客户退休指令数。Dhrystone 为 1,000 轮，CoreMark 为 2 轮。缩减倍数为左列除以右列，含翻译、库、I/O 和计时开销。
 
-| 基准负载 | `minirv-npc` 退休指令 / 宿主耗时 | `riscv32e-npc` 退休指令 / 宿主耗时 | 指令缩减倍数 |
-| --- | --- | --- | --- |
-| `dhrystone` | `4,963,287` / `1.685 s` | `497,168` / `0.209 s` | `9.98x` |
-| `coremark` | `35,976,177` / `12.223 s` | `1,602,370` / `0.639 s` | `22.45x` |
-| `microbench` (`test`) | `8,125,588` / `2.809 s` | `530,545` / `0.216 s` | `15.32x` |
-| `archbench` `202.llama2` (`test`) | `60,784,618` / `20.096 s` | `2,846,226` / `1.123 s` | `21.36x` |
-| `archbench` `test` 综合 | `6/6 PASS`（补齐垫片后） | `6/6 PASS`（`geomean=626.68`） | - |
-| `archbench` `train` 综合 | - | `3/3 PASS`（`000.hello` `19,948` / `102.queen` `6,357,680` / `106.qsort` `9,818,334`，`geomean=92.95`） | - |
+| 负载 | minirv | RV32E | 倍数 |
+| --- | ---: | ---: | ---: |
+| Dhrystone | 4,963,287 | 497,168 | 9.98 |
+| CoreMark | 35,976,177 | 1,602,370 | 22.45 |
+| MicroBench test | 8,125,588 | 530,545 | 15.32 |
+| 202.llama2 test | 60,815,495 | 2,846,816 | 21.36 |
+| 106.qsort train，周期 100 MHz | 216,783,031 | 9,818,334 | 22.08 |
+
+ArchBench 的 test 6 项与 train 3 项分别比较，二者存在重复程序。仅 test 不能得出综合性能分数。完整明细见[验收记录](../../reference-validation.md)。
 
 ### 8.2 Nangate45 综合 PPA 摘要（详见 [modules/synthesis-and-ppa.md](modules/synthesis-and-ppa.md)）
 

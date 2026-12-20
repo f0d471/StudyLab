@@ -75,15 +75,23 @@
 - **底层病理根因**：`yosys -q` 配合 `abc -D 2000` 的静默日志未按脚本正则输出 `Delay = ... ps`。
 - **处理与防呆**：工程文档中仅如实报告实测的单元数、面积与 0 失配等价向量，不编造 `delay_ps`；后续可移除 `-q` 或改由 `iSTA` 对独立 `NpcAlu` 采集组合路径延迟。
 
+### 5.4 整改复盘 · 抓到故障后为何整个矩阵仍红
+
+第一次全跑得到 20 OK、1 BAD。V03a 给 ADDI 的第二操作数加一。原断言要求在 `0x80000004` 失败，真实指令序列却是 `80010437`、`deadc2b7`、`eef28293`。前两条均为 LUI。第三条把 `0xdeadc000` 加上 -0x111，参考值应为 `0xdeadbeef`。变异得到 `0xdeadbef0`，首错位于 `0x80000008` 且目的为 x5。因而更新测试为同时核对位置、机器字、寄存器和两端值，保留原失败日志与第二次整套执行。
+
+V06b 的负例把非对齐读错误地写入寄存器。干净模型保持 t1=0x55，错误模型在主循环触发终止事件改变状态的检查。此时主机拒绝继续，不能要求它再走正常故障输出。两类问题分别对应错误位置断言和停止优先级，均不能仅凭非零退出算作检出。
+
+详见[逐文件改动与源码位置](../../reference-changes.md)及[同批次验收记录](../../reference-validation.md)。
+
 ## 6. 正式工程 vs 参考工程对照审计与全量验收账本
 
 | 对比维度 | 正式工程 `ysyx-workbench` | 参考工程 `ysyx-workbench-ref` |
 | --- | --- | --- |
 | 当前进度 | D3 定稿（`5bbb463`） | D3 至 D8 全链路收官，通过干净目录终验 `T17` |
 | RTL / 综合 | 尚未进入 NPC 实现 | `minirv-npc` 与 `riscv32e-npc` 均完成综合、边界检查与 STA/PPA 扫描 |
-| 已知未完成 / 跳过 | 后续按路线推进 | `fceux-am`（`SKIP`）、`rv32ui` 中 `fence_i` 与 `ma_data`（`SKIP`）、PA2.5 完整 NEMU IOE / E7 总线与 SoC / E8 后端 / D9+ 留待后续阶段 |
+| 已知未完成 / 跳过 | 后续按路线推进 | `fceux-am`（已验证链接，交互未验）、`rv32ui` 中 `fence_i` 与 `ma_data`（`SKIP`）、PA2.5 完整 NEMU IOE / E7 总线与 SoC / E8 后端 / D9+ 留待后续阶段 |
 
-全量验收账本（`final-audit-summary.json`，`runId: studylab-ysyx-ref-20261220T082441-c760705c`）：
+旧版审计记录（`final-audit-summary.json`，`runId: studylab-ysyx-ref-20261220T082441-c760705c`）：
 
 - `d8_phase_a`: `PASS=8, EXPECTED_FAIL=5, TOTAL=13, FAIL=0`
 - `d8_phase_b`: `PASS=51, EXPECTED_FAIL=16, TOTAL=67, FAIL=0`

@@ -2,7 +2,7 @@
 
 | 属性 | 内容 |
 | --- | --- |
-| 状态 | **参考工程初稿**，2026-12-20，`ysyx-workbench-ref` 提交 `9356c3d`（E5），`b1c0c48`（E6），`d1bd74c`（D8 Phase A / V01-V12 / T17） |
+| 状态 | **参考工程初稿**，整改基线 `35c4533`。原始实现于 2026-12-20，`ysyx-workbench-ref` 提交 `9356c3d`（E5），`b1c0c48`（E6），`d1bd74c`（D8 Phase A / V01-V12 / T17） |
 | 所属子系统域 | `01-sim-infra`（模拟器、调试器、Trace 与 DiffTest 协同基建） |
 | 适用配置 | `e5-minirv`（复位 PC `0x0`）、`minirv-npc`（`0x80000000`）、`riscv32e-npc`（`0x80000000`） |
 | 关联立项单 | [E5-minirv与NPC.md](../../../Todo/E5-minirv与NPC.md)、[E6-NPC运行时环境.md](../../../Todo/E6-NPC运行时环境.md)、[NPC-微架构与接口规范.md](../../../Todo/NPC-微架构与接口规范.md)、[NPC-代码与验证规范.md](../../../Todo/NPC-代码与验证规范.md) |
@@ -26,9 +26,9 @@
 | 维度 | 本专题交付内容（Goals） | 刻意裁剪与延期边界（Non-Goals & Deferred） |
 | --- | --- | --- |
 | DPI-C 仿真桥 | `SimMemBridge.sv` 组合读/写前检 + 仅上升沿写；`MemAndDevices` 以 `set_side_effect_eval(bool)` 门控与 `cycle_id` 锁存消除边沿后毛刺 | 无多周期总线握手、无缓存等待周期、无 AXI4/AXI4-Lite 协议（留待 E7 总线与 SoC 阶段） |
-| 行为级 MMIO 外设 | UART TX `0x10000000`、UART 状态 `0x10000004`（支持 `--uart-seq` 与确定性 PRNG）、64 位微秒定时器 `0x20000000`/`0x20000004`（`host`/`cycle` 双模式） | 无中断控制器、无键盘/VGA/声卡等完整外设；`fceux-am` 因无 `.nes` ROM 且无头沙箱缺少 GPU/音频/X11，登记 `SKIP` |
+| 行为级 MMIO 外设 | UART TX `0x10000000`、UART 状态 `0x10000004`（支持 `--uart-seq` 与确定性 PRNG）、64 位微秒定时器 `0x20000000`/`0x20000004`（`host`/`cycle` 双模式） | 无中断控制器、无键盘/VGA/声卡等完整外设；`fceux-am` 已用自制 NROM 探针验证 ELF 链接，画面和音频未验 |
 | NPC SDB 与 Trace | `c`/`si`/`info r`/`info w`/`x`/`p`/`w`/`d`/`q`、短路求值、32 槽静态池监视点、`itrace`、16 槽 `iringbuf`、`mtrace`、`ftrace`（复用 `elf_sym.c`）、FST 输出 | 无源码级 DWARF 行号映射与函数调用栈展开（暂不接 GDB stub） |
-| 双 REF DiffTest | 独立 C11 `minirvEMU` 模式与 `dlopen` `riscv32-nemu-interpreter-so` 模式；支持 `committed_mmio` 跳过同步与每次 Store 逐字 RAM 校验 | 无硬件乘除与特权异常同步；平台 `ebreak` 不送入通用 REF 执行 |
+| 双 REF DiffTest | 独立 C11 `minirvEMU` 模式与 `dlopen` `riscv32-nemu-interpreter-so` 模式；支持 `committed_mmio` 事务校验与每次 Store 逐字 RAM 校验 | 无硬件乘除与特权异常同步；平台 `ebreak` 不送入通用 REF 执行 |
 
 ---
 
@@ -38,7 +38,7 @@
 
 ![NPC Verilator C++17 仿真驱动、DPI-C 桥接、MMIO 设备与双 REF 架构图](fig/01-npc-harness-and-mmio-arch.svg)
 
-`SimTop`（`npc/chisel/src/main/scala/npc/SimTop.scala`）将纯可综合的 `NpcCore` 与仅用于仿真的 `SimMemBridge.sv` 连接。C++17 宿主驱动器 `sim_main.cpp` 持有单一 `VerilatedContext`、`VSimTop`、`MemAndDevices`、`TraceAndSdb` 与 `DiffTestHost`，通过 `g_mem` 暴露 DPI-C 回调，确保每个有效时钟上升沿仅派发一次 `CommitSnap` 与 `committed_mmio` 给所有只读消费者。
+`SimTop`（`npc/chisel/src/main/scala/npc/SimTop.scala`）将纯可综合的 `NpcCore` 与仅用于仿真的 `SimMemBridge.sv` 连接。C++17 宿主驱动器 `sim_main.cpp` 持有单一 `VerilatedContext`、`VSimTop`、`MemAndDevices`、`Trace`、`Sdb` 与 `DiffTestHost`，通过 `g_mem` 暴露 DPI-C 回调，确保每个有效时钟上升沿仅派发一次 `CommitSnap` 与 `committed_mmio` 给所有只读消费者。
 
 ### 2.2 单周期 Commit v1 边沿采样时序
 
@@ -52,7 +52,7 @@
 main()                                               [npc/csrc/npc/sim_main.cpp]
  ├── parse_args() -> NpcOptions                      解析 --profile/--img/--elf/--ref-mode/--uart-seq/--fst 等
  ├── MemAndDevices::init() / load_image()            [npc/csrc/npc/mem_device.cpp]
- ├── TraceAndSdb::init()                             [npc/csrc/npc/trace_sdb.cpp] (加载 Capstone 与 elf_sym)
+ ├── Trace::init()                                   [npc/csrc/npc/trace_sdb.cpp] (加载 Capstone 与 elf_sym)
  ├── DiffTestHost::init()                            [npc/csrc/npc/difftest_host.cpp] (minirvEMU / dlopen NEMU .so)
  ├── 同步复位 (>= 2 上升沿，断言零写存零提交)
  └── 单拍主循环 (until stop != StopState::RUNNING):
@@ -66,7 +66,7 @@ main()                                               [npc/csrc/npc/sim_main.cpp]
       ├── read_gpr(&top, post_gpr); post_pc = ...
       ├── tracer.record_commit(retired, snap)        <-- itrace / iringbuf / mtrace / ftrace
       ├── difftest.step_and_check(snap, committed_mmio, post_gpr, post_pc, mem, diag)
-      └── tracer.check_watchpoints(post_gpr, post_pc, mem, hit_msg)  <-- 走 peek_word 零副作用
+      └── sdb.check_watchpoints(post_gpr, post_pc, mem, hit_msg)  <-- 走 peek_word 零副作用
 ```
 
 ### 2.4 NPC 宿主与 NEMU 软件模拟器对偶关系表
@@ -102,7 +102,7 @@ main()                                               [npc/csrc/npc/sim_main.cpp]
 2. 全部 16 个高寄存器哨兵未被篡改（验证方向标志与 RV32E 边界）；
 3. `RESET_VECTOR` 首字 `dut_w0 == ref_w0`。
 
-运行期每当 `committed_mmio.valid` 为真（访问 UART 或定时器），在 `NEMU .so` 模式下跳过 REF 同步并同步 DUT 的 `post_gpr` 与 `post_pc` 给 REF（`skipped_mmio_++`）；对于普通指令，推进 REF 一拍后比对 `x0..x15` 与 `next_pc`，若本拍为 PMEM Store，额外回读 REF 对应字地址比对字节掩码写后结果（`store_checks_++`）。
+访问 UART 或定时器时，`NEMU .so` 不实际执行这条指令。先从 REF 旧状态独立解码，检查地址、方向、宽度、数据与其余寄存器，只推进 PC 并在 Load 有有效目的时同步读值（`skipped_mmio_++`）；对于普通指令，推进 REF 一拍后比对 `x0..x15` 与 `next_pc`，若本拍为 PMEM Store，额外回读 REF 对应字地址比对字节掩码写后结果（`store_checks_++`）。
 
 ### 3.4 NPC `minirvEMU` 独立 C11 参考核
 
@@ -120,7 +120,7 @@ main()                                               [npc/csrc/npc/sim_main.cpp]
 | `CommitSnap` | `npc/csrc/npc/sim_state.hpp:9-29` | 19 字段镜像 RTL `Commit v1` 端口，仅在沿前低电平采集 |
 | `StopState` | `sim_state.hpp:31-42` | `RUNNING=0, GOOD_TRAP=1, BAD_TRAP=2, FAULT=3, DIFFTEST_FAIL=4, TIMEOUT=5, USER_QUIT=6, WATCHPOINT=7, HOST_ERROR=8, DEADLOCK=9` |
 | `GuardedNemuCtx` | `difftest_host.hpp:60-66` | 64B `head_guard` + 32 `gpr` + `pc`（132B）+ 64B `tail_guard` |
-| `IringEntry` / `Watchpoint` | `trace_sdb.hpp:16-28` | `kIringCap = 16`，`kWpCap = 32` |
+| `IringEntry` / `Watchpoint` | `trace_sdb.hpp` 与 `sdb.hpp` | `kIringCap = 16`，`kWpCap = 32` |
 
 ---
 
@@ -134,27 +134,48 @@ main()                                               [npc/csrc/npc/sim_main.cpp]
 
 ### 5.2 核心宿主文件解析
 
-1. **`npc/vsrc/dpi/SimMemBridge.sv`（61 行）**
+1. **`npc/vsrc/dpi/SimMemBridge.sv`**
    - 用 `` `ifndef SYNTHESIS `` 保护全部 DPI 声明；组合块与 `posedge clock` 写块严格分离。
    - 反事实检验：若删去 `always @(posedge clock)` 写前 `!dmem_fault` 条件，越界或忙状态 UART 写会先污染状态。
-2. **`npc/csrc/npc/mem_device.{hpp,cpp}`（392 行）**
+2. **`npc/csrc/npc/mem_device.{hpp,cpp}`**
    - 管理 PMEM 边界防回绕检查 `in_pmem()`、UART 轮询与定时器双模式锁存、FNV-1a `uart_bytes_hash()`。
    - 反事实检验：在 `V07` 变异中令 UART TX 写入两次后，`uart_writes` 由 `96` 翻倍至 `192` 且输出字节流失配被立即捕获。
-3. **`npc/csrc/npc/sim_main.cpp`（672 行）**
+3. **`npc/csrc/npc/sim_main.cpp`**
    - 实现完整命令行解析、复位断言、沿前/沿后门控、FNV-1a `commit_digest` 计算、死锁与停机状态仲裁。
    - 反事实检验：在 `V08b` 变异中将 `post_pc` 错替换为 `snap.pc`，首条指令即报 `PC mismatch`。
-4. **`npc/csrc/npc/difftest_host.{hpp,cpp}`（423 行）**
+4. **`npc/csrc/npc/difftest_host.{hpp,cpp}`**
    - 统一封装 `minirvEMU` 与 `NEMU .so` 双后端、`GuardedNemuCtx` 金丝雀、回环校验与每次 Store RAM 校验。
    - 反事实检验：在 `V10a` 变异中将 `kDiffToRef` 误改为 `kDiffToDut`，启动阶段即触发哨兵损坏拒收；在 `V10b` 中缺失 `.so` 返回退出码 `2`。
-5. **`npc/csrc/npc/trace_sdb.{hpp,cpp}`（704 行）**
+5. **`npc/csrc/npc/trace_sdb.{hpp,cpp}`、`sdb.{hpp,cpp}`、`expr.cpp`**
    - 动态加载 `libcapstone.so.5` 实现 `itrace`、直接链接 `nemu/src/utils/elf_sym.c` 实现 `ftrace`，并提供短路求值 SDB 与 32 槽监视点池。
-   - 反事实检验：在 `V11` 变异中，`mutate-npc.sh` 在 `sim_main.cpp` 的 `tracer.record_commit(retired, snap)` 之前人为插入 `mem.dmem_read(kUartStatusAddr, ...)`，`uart_polls` 由 `240` 污染至 `28`、程序触发 `FAULT cause=6`、`commit_digest` 偏移。
-6. **`npc/emu/minirv_emu.{h,c}` 与 `minirv_emu_main.c`（515 行）**
+   - 反事实检验：在 `V11` 变异中，`mutate-npc.sh` 在 `sim_main.cpp` 的 `tracer.record_commit(retired, snap)` 之前人为插入 `mem.dmem_read(kUartStatusAddr, ...)`，`uart_polls` 由 `240` 污染至 `28`、程序触发 `FAULT`（rc=3）、`commit_digest` 偏移。
+6. **`npc/emu/minirv_emu.{h,c}` 与 `minirv_emu_main.c`**
    - 独立 C11 `minirv` 参考模拟器，`-Wall -Wextra -Werror` 零警告编包。
-7. **`npc/npc.mk`（149 行）**
+7. **`npc/npc.mk`**
    - 按 `PROFILE` 与 `BUILD_ROOT` 彻底隔离构建产物，依赖列表包含 `NPC_CPP_HDRS`，头文件改动可触发自动增量重编。
 
 ---
+
+### 5.3 一次 UART 轮询何时才算发生
+
+假设小程序在 `0x10000004` 连续读状态，设备返回序列为 0、0、1。第一条 Load 在低电平求值两次，若每次 DPI 调用都取下一个值，客户第二条 Load 就会看到 1。此时串口可能仍能打印出正确字符串，轮询次数和提交轨迹却已变化。因此要数客户真正发出的事务，同时检查最终输出。
+
+1. `mem_device.cpp` 把一次读请求及其返回值和当前周期关联。同一拍再次求值应得到同一结果。调试器读取 RAM 经 peek，不能推进设备序列。
+2. `sim_main.cpp` 在上升沿前复制提交信息与 MMIO 记录。关掉有副作用的组合求值，驱动上升沿，再从模型读出新的 PC 与寄存器。若把沿后的指令当成本拍指令，第一条就可能把 `0x80000004` 错报成 `0x80000000`。
+3. `difftest_host.cpp` 在 NEMU 模式先取参考机旧 PC 和指令，再从参考寄存器计算目标。以 `sb a0,0(t0)` 为例，rs1 必须指向 UART TX，funct3 必须是字节，S 型偏移由 [31:25] 和 [11:7] 合成。比较低八位、掩码 1、写方向、顺序后继和所有低寄存器。Store 不给任何 GPR 写许可。
+4. 若是定时器字读，要求字宽、正确端口和正确目的寄存器。若目的为 x0，仍检查请求，但不能写回。其它 GPR 和高位哨兵必须不变。最后只同步 PC 和有资格写回的目的值。
+
+这个分工能发现 DUT 偷改寄存器、访错地址、掩码错误或重复输出。两边共享的外部值若本身错了，单靠锁步无法识别。定时器低位跨界和串口忙序列必须另用已知输入做断言。实测 RV32E hello 的 1,454 条退休指令中，1,118 条由参考模型执行，336 次走设备分支，另外核对了 5 次 RAM 写。不能把 336 次描述为在 NEMU 内部重做外设访问。
+
+### 5.4 怎样扩展一个命令而不改变模拟器
+
+`options.cpp` 处理启动时的配置，`sdb.cpp` 持有暂停期间可变的监视点和命令状态，`expr.cpp` 只解释表达式，`trace_sdb.cpp` 中的 Trace 负责历史记录与追踪输出。文件名沿用旧路径，Trace 不再管理命令。执行循环保留在 `sim_main.cpp`，以免调试器手动走另一套时钟。
+
+以 `si 1` 为例。暂停时接收步数，返回主循环，走一次与连续运行相同的沿前快照、沿后检查与监视点比较。若本拍遇到故障，保留原停止点。若只是步数用完，回到提示符。`p` 和 `x` 没有执行预算。类似 GDB 的用户命令可用来定位首错，当前未实现远程串口协议、源码断点或 DWARF 展开。
+
+排障时从最小开关组合开始。相同输入依次开 itrace、波形、交互或监视点，核对提交摘要、RAM 与 UART。若只在打开追踪时失败，先查调试读取是否误走设备入口。V11 注入后轮询从 240 变为 28，退出码变为 3，提交摘要同时变化。V07 则让 TX 从 96 增到 192，进程仍可返回 0。两项的失败条件不能互换。
+
+详见[逐文件改动与源码位置](../../reference-changes.md)及[同批次验收记录](../../reference-validation.md)。
 
 ## 6. 实战使用与调试指南
 
@@ -170,7 +191,7 @@ bash /workspace/ysyx-workbench-ref/npc/tests/check-e5.sh
 bash /workspace/ysyx-workbench-ref/npc/tests/check-e6.sh
 bash /workspace/ysyx-workbench-ref/npc/tests/check-d8-phase-a.sh
 bash /workspace/ysyx-workbench-ref/npc/tests/mutate-npc.sh
-bash /workspace/ysyx-workbench-ref/npc/tests/final-audit-d8.sh
+bash /workspace/ysyx-workbench-ref/npc/tests/final-audit-d8.sh "$dst" finish  # 先按同批次验收记录完成前序组
 ```
 
 常见误区说明：
@@ -187,7 +208,7 @@ bash /workspace/ysyx-workbench-ref/npc/tests/final-audit-d8.sh
 | --- | --- | --- | --- |
 | `SimMemBridge.sv` | IEEE 1800 DPI-C / OpenTitan Verilator TB | 写前检查与时钟沿单点写入分离、`` `ifndef SYNTHESIS `` 保护 | 组合读响应假设零等待，暂未实现 AXI 通道反压 |
 | UART 行为模型 | 16550A / OpenTitan `uart_dpi` | 发送数据与就绪状态分离、轮询握手与未就绪写拒绝 | 无 RX FIFO、无波特率分频、无中断线 |
-| `difftest_host` | XiangShan `difftest` 框架 | 132B ABI 守卫、双向回环检查、Store RAM 对账、MMIO 跳过同步 | 单发射单周期同步比对，无需多槽提交缓冲 |
+| `difftest_host` | XiangShan `difftest` 框架 | 132B ABI 守卫、双向回环检查、Store RAM 对账、MMIO 独立解码与局部同步 | 单发射单周期同步比对，无需多槽提交缓冲 |
 | `V11` 不变性检验 | 确定性仿真（Deterministic Simulation） | 摘要与输出哈希在观察工具开关前后严格一致 | 使用 FNV-1a 64 位摘要而非加密级 SHA-256 |
 
 ---
@@ -203,7 +224,7 @@ bash /workspace/ysyx-workbench-ref/npc/tests/final-audit-d8.sh
 | `check-e6.sh` | `TOTAL=50, PASS=44, EXPECTED_FAIL=6, FAIL=0` | `minirv-npc` 含 `rv32ui` `38 PASS / 2 SKIP / 0 FAIL` 与 MMIO 忙拒写、定时器回绕 |
 | `check-d8-phase-a.sh` | `TOTAL=13, PASS=8, EXPECTED_FAIL=5, FAIL=0` | `V11` 五态不变性 `commit_digest=0x63df413a39e6dede`, `uart_hash=0x5cb5eae7c187ce67`；4 项 T7 故障注入全部捕获 |
 | `mutate-npc.sh`（`V01-V12`） | `21 OK, 0 BAD`（`EXPECTED_FAIL=20, PASS=1`） | `runId: studylab-ysyx-ref-20261220T081900-4fc427a4` |
-| `final-audit-d8.sh`（`T17`） | `D8_T17_FINAL_AUDIT PASS`（`exit 0`） | `runId: studylab-ysyx-ref-20261220T082441-c760705c`；`incremental_rebuild_ok=true`, `profile_isolation_ok=true` |
+| 旧版 `final-audit-d8.sh`（`T17` 历史） | `D8_T17_FINAL_AUDIT PASS`（`exit 0`） | `runId: studylab-ysyx-ref-20261220T082441-c760705c`；`incremental_rebuild_ok=true`, `profile_isolation_ok=true` |
 
 ### 8.2 演进账本（Changelog）
 

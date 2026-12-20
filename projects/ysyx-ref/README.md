@@ -6,7 +6,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | 已完成 E4（T1-T9）、D2/PA1（`fc97f94`）、D3/PA2.1（`5b37d5f`）、D4/D5（`69b0a4d`）、D7（`60813b3`）、E5（`9356c3d`）、E6（`b1c0c48`、`426524d`）、D6（`0d1ae0e`）与 D8 `riscv32e-npc`（`d1bd74c`、盲审加固 `7e5b3ab`，`V01-V12` `21 OK / 0 BAD`、`T17` `D8_T17_FINAL_AUDIT PASS`）。 |
+| 状态 | 参考工程执行至 D8，产品 `35c4533`、验收脚本 `7c7ffd4`。见[分组复跑与实测](../ysyx/docs/topics/Engineering/Designs/reference-validation.md)。 |
 | 建立 | 2026-11-24 |
 | 来源 | 正式工程 ysyx-workbench 的 master 分支，提交 0e7bd5b |
 | 入口 | Tools/wsl-sandbox/sandbox.ps1 -Action Shell -Project ysyx-ref |
@@ -81,12 +81,12 @@
 - E5 `minirvEMU` 与 `e5-minirv`：`bash npc/tests/check-e5.sh`、`bash npc/tests/mutate-e5.sh`
 - E6 `minirv-npc` MMIO 与基准：`bash npc/tests/check-e6.sh`、`bash npc/tests/check-e6-bench.sh`
 - D6 综合边界、GLS、ALU 共享与 STA/PPA：`bash npc/synth/check-d6.sh minirv-npc`、`bash npc/synth/run-synth.sh riscv32e-npc`
-- D8 `riscv32e-npc` 验收、变异与干净目录总审计：`bash npc/tests/check-d8-phase-a.sh`、`bash npc/tests/check-d8.sh`、`bash npc/tests/mutate-npc.sh`、`bash npc/tests/final-audit-d8.sh`
+- D8 `riscv32e-npc` 验收、变异与干净目录总审计：`bash npc/tests/check-d8-phase-a.sh`、`bash npc/tests/check-d8.sh`、`bash npc/tests/mutate-npc.sh`、`bash npc/tests/final-audit-d8.sh "$dst" finish`（先在空目录依次执行前序组，见上方复跑说明）
 
 ## 未完成与已知限制
 
 1. `ysyx-ref` 已推进至 D8 `riscv32e-npc` 并通过 `T17` 干净目录总审计；PA2.5 完整 NEMU IOE 外设、E7 总线/SoC、E8 后端流片与 D9 及以后阶段属后续范围，不在本轮完成清单内。
-2. `fceux-am` 源码目录已存在，但因缺乏 `.nes` ROM 且无头沙箱无 GPU/音频/X11，登记 `SKIP`；`riscv-tests` 中 `fence_i` 与 `ma_data` 按单周期无缓存与硬件非对齐拒收设计登记 `SKIP`。
+2. `fceux-am` 使用自制 NROM 诊断镜像通过 ELF 链接，游戏交互及音视频未验。RV32E 的 rv32ui 排除 fence_i 和 ma_data。ArchBench 执行 test 六项与 train 三项。STA 和站点估算未延伸至物理签核。
 3. E4（T1-T9）、D2（PA1，`fc97f94`）与 D3（PA2 阶段 1 RV32IM，`5b37d5f`）历史证据保留；D4-D8 四套参考工程初稿专题见 `projects/ysyx/docs/topics/Engineering/Designs/` 索引。
 4. NVBoard、GTKWave 已在 Linux GUI 会话取证。Windows 端显示和学员现场操作属于后续现场复验。
 5. Chisel 使用 sbt 构建，工具和依赖由参考沙箱管理。

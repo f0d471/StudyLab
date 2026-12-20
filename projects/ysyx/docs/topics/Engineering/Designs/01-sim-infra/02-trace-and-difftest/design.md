@@ -2,7 +2,7 @@
 
 | 属性 | 内容 |
 | --- | --- |
-| 状态 | **参考工程初稿**，2026-12-20，`ysyx-workbench-ref` 提交 `60813b3`（D7），`d1bd74c`（D8 `nemu/src/isa/riscv32/inst.c` 基础 `FENCE`） |
+| 状态 | **参考工程初稿**，整改基线 `35c4533`。原始实现于 2026-12-20，`ysyx-workbench-ref` 提交 `60813b3`（D7），`d1bd74c`（D8 `nemu/src/isa/riscv32/inst.c` 基础 `FENCE`） |
 | 所属子系统域 | `01-sim-infra`（模拟器、调试器、Trace 与 DiffTest 协同基建） |
 | 目标架构与依赖 | `rv32im_zicsr / ilp32`；本地构建 `dtc 1.8.1` 与 Spike（`riscv-isa-sim b3cb1ef`）；132 字节 `CPU_state` REF ABI |
 | 关联立项单 | [D7-追踪与差分验证.md](../../../Todo/D7-追踪与差分验证.md) |
@@ -97,7 +97,7 @@ execute(n)                                           [nemu/src/cpu/cpu-exec.c]
 对于 `JAL` 或 `JALR` 指令，按 RISC-V psABI 约定进行分类：
 
 - 若目的寄存器 `rd` 为 `x1`（`ra`）或 `x5`（`t0`），判定为 `CALL`，压入目标函数名并递增调用深度；
-- 若为 `JALR` 且 `rd == 0`、`rs1 == x1`、`imm == 0`（标准 `ret` 伪指令），判定为 `RET`，弹出栈顶并核对函数名是否匹配（失配则累计 `g_cnt_ftrace_mismatches`）；
+- 若为 `JALR` 且 `rd == 0`、`rs1 == x1`、`imm == 0`（标准 `ret` 伪指令），判定为 `RET`，弹出栈顶并核对栈顶函数名和返回地址（失配则累计 `g_cnt_ftrace_mismatches`）；
 - 若目标落入不同函数的入口地址且非上述两种模式，判定为尾调用 `TAIL`。
 
 ### 3.4 132 字节 `CPU_state` ABI 与双阶段回环核验
@@ -151,6 +151,37 @@ execute(n)                                           [nemu/src/cpu/cpu-exec.c]
    - 作用：覆盖 `itrace`/`iringbuf`/`mtrace`/`ftrace`/Spike 锁步/ASan/UBSan/`fence-01` 等 51 项正向检查与 5 项负向变异。
 
 ---
+
+### 5.3 从两条尾跳复原调用栈
+
+在 `tests/d4-abi` 的 O2 映像中，`dispatch_metric` 有两条出口。用 `grep 'tail ' evidence/d7/ftrace-o2.log` 核对这两次实际转移。
+
+| 执行位置 | 目的地址 | 当前帧如何变化 |
+| --- | --- | --- |
+| `0x80000440` | `0x800002b8` | 当前被调者从 dispatch_metric 换成 sum_and_scale |
+| `0x80000450` | `0x80000340` | 另一次调用走 apply_reduce |
+
+设上层在 P 用 `jal ra,dispatch_metric` 进入函数。此时栈顶应保存 `{dispatch_metric, P+4}`。跳到另一个函数入口时，若指令把链接值写入 x0，硬件不会产生第二个返回地址。新帧应为 `{sum_and_scale, P+4}`，栈深不动。若压栈，最后会多一帧。若任由原帧保持不变，返回时函数名会错。若只比较函数名，函数内破坏 ra 的错误又会漏掉。
+
+`trace_ftrace_step` 根据 pc、dnpc 和原始指令分类。符号表用于回答当前位置属于哪个函数，指令决定是否建立链接，硬件真正给出的下一 PC 用来核对返回目标。函数内的普通跳转不能因为 rd 为零就算尾调用。没有可识别的函数边界时，符号级调用图的信息会减少，不能从无失配推出所有间接调用均已解析。
+
+### 5.4 怎样证明检查仍然有效
+
+`bash npc/tests/check-return.sh` 使用两份共六条指令的程序。`0x80000000` 调用 child，`+4` 是 nop，`+8` 清 a0，`+12` 停机。child 位于 `+16`，只执行 `addi ra,ra,delta` 和 `ret`。对照组 delta=0，故障组 delta=4。两次都走到 `0x8000000c`，进程也均返回 0。故障组在 `0x80000014` 打出下列信息。
+
+```text
+ret [child] (mismatch: expected child@0x80000004, got 0x80000008)
+```
+
+这解释了为什么三种证据要分开读。GOOD 检查客户约定的终态。两个模型若执行同一份写坏 ra 的程序，仍可能逐指令一致。只有把调用与返回配成一对，才有额外的信息判断控制流违反调用约定。该诊断不应改变客户的退出码。
+
+### 5.5 首错应该落在哪里
+
+假设 RAM 初值为 `0x11223344`，在基址加 1 执行 `sb` 写入 `0xaa`。小端排列由 `44 33 22 11` 变为 `44 aa 22 11`。Store 不改通用寄存器。若仅比较 pc 和寄存器，在 DUT 错把掩码写成 0100 时，此拍仍能通过。等后面有 Load 读回，报告的位置就远离了错误源。写后立即读取对齐字，第一处差异应为 `0x11aa3344` 对 `0x1122aa44`。这一检查覆盖被选中字内的邻接字节，不能证明别处没有额外写入。
+
+复盘时先确认双方使用同一镜像和相同起点，再看最后一条相同的 pc、机器字及下一 pc。若指令本身已不同，先查映像和上一次 Store。若指令相同但目标不同，查分支条件与立即数。若只有内存不同，检查有效地址、对齐地址、掩码及字节复制方向。NEMU 对 Spike 和 NPC 对 NEMU 分两次执行，两条链共享 NEMU 实现，不能把它们算作三个独立模型同时表决。
+
+详见[逐文件改动与源码位置](../../reference-changes.md)及[同批次验收记录](../../reference-validation.md)。
 
 ## 6. 实战使用与调试指南
 
