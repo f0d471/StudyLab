@@ -10,13 +10,13 @@ if [ "${STUDYLAB_PROJECT:-}" != "ysyx-ref" ]; then
   echo "ABORT: STUDYLAB_PROJECT must be ysyx-ref" >&2
   exit 2
 fi
-cd /workspace/ysyx-workbench-ref || exit 2
+cd ${YSYX_HOME:?} || exit 2
 
-WB_DIR="/workspace/ysyx-workbench-ref"
+WB_DIR="${YSYX_HOME:?}"
 NPC_DIR="$WB_DIR/npc"
 NEMU_SO="$WB_DIR/nemu/build-so/riscv32-nemu-interpreter-so"
 SIM="$NPC_DIR/build/riscv32e-npc/bin/npc-sim"
-D8_EV="/workspace/cache/evidence/d8"
+D8_EV="${EVIDENCE_ROOT:-/workspace/cache/evidence}/d8"
 EDGE_BIN="$D8_EV/edge_rv32e.bin"
 HELLO_BIN="$WB_DIR/am-kernels/kernels/hello/build/hello-riscv32e-npc.bin"
 WRONG_BIN="$WB_DIR/am-kernels/tests/cpu-tests/build/wrong-riscv32e-npc.bin"
@@ -67,7 +67,7 @@ build_mut_dir() {
     -LDFLAGS "$NPC_DIR/build/riscv32e-npc/obj_c/minirv_emu.o $NPC_DIR/build/riscv32e-npc/obj_c/elf_sym.o -ldl" \
     "$mdir/sim/SimTop.sv" "$mdir/SimMemBridge.sv" \
     "$mdir/npc/csrc/npc/sim_main.cpp" "$mdir/npc/csrc/npc/mem_device.cpp" \
-    "$mdir/npc/csrc/npc/difftest_host.cpp" "$mdir/npc/csrc/npc/trace_sdb.cpp" > "$log" 2>&1
+    "$mdir/npc/csrc/npc/difftest_host.cpp" "$mdir/npc/csrc/npc/trace_sdb.cpp" "$mdir/npc/csrc/npc/"{options,sdb,expr}.cpp > "$log" 2>&1
 }
 
 run_mut_expect_fail() {
@@ -90,7 +90,7 @@ run_mut_expect_fail() {
   local rc=$?
   set -e
   rm -rf "$mdir"
-  if [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ] && grep -qE "$exp_re" "$EV/${name}.run.log"; then
+  if [ "$rc" -ne 0 ] && [ "$rc" -lt 124 ] && grep -qE "$exp_re" "$EV/${name}.run.log"; then
     record "$vid" "$name" "EXPECTED_FAIL" "$(grep -m1 -E "$exp_re" "$EV/${name}.run.log" | cut -c1-110)" "$rc" "$EV/${name}.run.log"
   else
     record "$vid" "$name" "FAIL" "not caught semantically (rc=$rc)" "$rc" "$EV/${name}.run.log"
@@ -119,7 +119,7 @@ for old, new in [
     assert old in s2, f"RegFile pattern missing: {old}"
     s2 = s2.replace(old, new, 1)
 p2.write_text(s2)
-' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "x0 became non-zero|DIFFTEST FAIL|HIT BAD TRAP"
+' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "illegal register write"
 
 # V01b: Memory write during reset in SimMemBridge.sv
 run_mut_expect_fail "V01" "v01b_write_during_reset" '
@@ -181,7 +181,7 @@ from pathlib import Path
 p = Path(sys.argv[1]) / "sim/NpcCore.sv"
 s = p.read_text()
 old = ".b  (_idu_out_srcBSel ? _idu_imm : _rf_rdata2),"
-new = ".b  (_idu_out_srcBSel ? (_idu_imm + 32'\''h1) : _rf_rdata2),"
+new = ".b  (_idu_out_srcBSel ? (_idu_imm + {31{q}b0, inst[6:0] == 7{q}h13 && inst[14:12] == 3{q}h0}) : _rf_rdata2),".replace("{q}", chr(39))
 assert old in s, "NpcCore ALU port b missing"
 p.write_text(s.replace(old, new, 1))
 ' "$EDGE_BIN" "--ref-mode=nemu --ref-so=$NEMU_SO" "DIFFTEST FAIL"
@@ -342,8 +342,8 @@ PY
     rm -rf "$probe_clean" "$mdir"
     CT1=$(grep -oE 'POST_FAULT_T1=0x[0-9a-f]+' "$EV/v06b_clean.run.log" || echo "")
     MT1=$(grep -oE 'POST_FAULT_T1=0x[0-9a-f]+' "$EV/v06b_fault_wr.run.log" || echo "")
-    if [ "$rc" -eq 3 ] && [ "$CT1" = "POST_FAULT_T1=0x00000055" ] && [ -n "$MT1" ] && [ "$MT1" != "$CT1" ]; then
-      record "V06" "v06b_fault_writes_rd" "EXPECTED_FAIL" "clean $CT1 preserved; mutant corrupted $MT1" "$rc" "$EV/v06b_fault_wr.run.log"
+    if [ "$rc" -eq 4 ] && [ "$CT1" = "POST_FAULT_T1=0x00000055" ] && grep -q "terminal event changed state" "$EV/v06b_fault_wr.run.log"; then
+      record "V06" "v06b_fault_writes_rd" "EXPECTED_FAIL" "clean $CT1 preserved; mutant triggered terminal invariant" "$rc" "$EV/v06b_fault_wr.run.log"
     else
       record "V06" "v06b_fault_writes_rd" "FAIL" "not distinguished: clean=$CT1 mut=$MT1 rc=$rc" "$rc" "$EV/v06b_fault_wr.run.log"
     fi
@@ -481,7 +481,7 @@ PY
     P_ON=$(grep -oE 'uart_polls=[0-9]+' "$EV/v11_mut_on.log" | tail -n 1 || echo "")
     D_OFF=$(grep -oE 'commit=0x[0-9a-f]+' "$EV/v11_mut_off.log" | tail -n 1 || echo "")
     D_ON=$(grep -oE 'commit=0x[0-9a-f]+' "$EV/v11_mut_on.log" | tail -n 1 || echo "")
-    if grep -q "V11_INVARIANCE_OK" /workspace/cache/evidence/d8-phase-a/v11_summary.log && [ "$rc_off" -eq 0 ] && [ "$rc_on" -eq 3 ] && [ -n "$P_OFF" ] && [ -n "$P_ON" ] && [ "$P_OFF" != "$P_ON" ] && [ "$D_OFF" != "$D_ON" ]; then
+    if grep -q "V11_INVARIANCE_OK" ${EVIDENCE_ROOT:-/workspace/cache/evidence}/d8-phase-a/v11_summary.log && [ "$rc_off" -eq 0 ] && [ "$rc_on" -eq 3 ] && [ -n "$P_OFF" ] && [ -n "$P_ON" ] && [ "$P_OFF" != "$P_ON" ] && [ "$D_OFF" != "$D_ON" ]; then
       record "V11" "v11_invariance_and_side_eff_mut" "EXPECTED_FAIL" "clean 5-way OK; mutated itrace polluted polls ($P_OFF vs $P_ON, rc_on=$rc_on, digest $D_OFF vs $D_ON)" 1 "$EV/v11_mut_on.log"
     else
       record "V11" "v11_invariance_and_side_eff_mut" "FAIL" "clean or mutant check failed ($P_OFF vs $P_ON, rc_off=$rc_off rc_on=$rc_on, $D_OFF vs $D_ON)" 1 "$EV/v11_mut_on.log"
@@ -499,12 +499,3 @@ fi
 echo "=== V01-V12 MUTATION SUMMARY: $OK OK, $BAD BAD ==="
 python3 "$WB_DIR/tools/verdict.py" summary "$EV/results.jsonl" --strict
 test "$BAD" -eq 0
-(
-  cd "$WB_DIR"
-  sha256sum \
-    npc/build/riscv32e-npc/rtl/core/NpcCore.sv \
-    npc/build/riscv32e-npc/rtl/sim/SimTop.sv \
-    npc/vsrc/dpi/SimMemBridge.sv \
-    npc/csrc/npc/*.hpp npc/csrc/npc/*.cpp \
-    npc/tests/mutate-npc.sh
-) > "$EV/input.sha256"

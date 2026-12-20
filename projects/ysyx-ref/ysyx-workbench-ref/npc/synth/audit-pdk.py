@@ -8,7 +8,8 @@ from pathlib import Path
 YSTA = Path("/workspace/cache/d6-deps/yosys-sta")
 ICS = YSTA / "pdk" / "icsprout55-meta"
 NG45_LIB = YSTA / "pdk" / "nangate45" / "lib" / "Nangate45_typ.lib"
-OUT = Path("/workspace/cache/evidence/d6/t7-pdk-audit.json")
+import os
+OUT = Path(os.environ.get("EVIDENCE_ROOT", "/workspace/cache/evidence")) / "d6/t7-pdk-audit.json"
 
 
 def parse_icsprout_cell_list(vt: str):

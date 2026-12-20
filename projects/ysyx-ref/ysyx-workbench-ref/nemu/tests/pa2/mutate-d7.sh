@@ -12,7 +12,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 NEMU_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 WB_DIR="$(cd "$NEMU_DIR/.." && pwd)"
 SPIKE_SO="$NEMU_DIR/tools/spike-diff/build/riscv32-spike-so"
-EV="/workspace/cache/evidence/d7"
+EV="${EVIDENCE_ROOT:-/workspace/cache/evidence}/d7"
 mkdir -p "$EV"
 
 TMP="$(mktemp -d /tmp/d7-mut.XXXXXX)"

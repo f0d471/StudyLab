@@ -13,7 +13,7 @@ WB_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 NEMU_DIR="$WB_DIR/nemu"
 NEMU_BIN="$NEMU_DIR/build/riscv32-nemu-interpreter"
 BUILD_DIR="$SCRIPT_DIR/build"
-EV_DIR="/workspace/cache/evidence/d4"
+EV_DIR="${EVIDENCE_ROOT:-/workspace/cache/evidence}/d4"
 PREFIX="riscv64-unknown-elf-"
 ARCH_FLAGS=(-march=rv32im_zicsr -mabi=ilp32 -ffreestanding -fno-pic -fno-lto -nostdlib -nostartfiles -Wall -Wextra -Werror)
 

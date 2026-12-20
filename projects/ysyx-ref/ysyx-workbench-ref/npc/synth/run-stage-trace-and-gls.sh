@@ -5,9 +5,9 @@ export LC_ALL=C
 test "${STUDYLAB_PROJECT:-}" = "ysyx-ref" || exit 2
 
 PROFILE="${1:-minirv-npc}"
-NPC_DIR="/workspace/ysyx-workbench-ref/npc"
+NPC_DIR="${YSYX_HOME:?}/npc"
 RTL_DIR="$NPC_DIR/build/${PROFILE}/rtl/core"
-OUT="/workspace/cache/evidence/d6/t3-${PROFILE}"
+OUT="${EVIDENCE_ROOT:-/workspace/cache/evidence}/d6/t3-${PROFILE}"
 mkdir -p "$OUT"
 
 SV_LIST=$(find "$RTL_DIR" -maxdepth 1 -name '*.sv' | sort | tr '\n' ' ')
@@ -44,8 +44,8 @@ grep -iE "memory|dff|mem" "$OUT/yosys_stages.log" | head -n 20 || true
 
 echo "=== [2] Gate-level functional equivalence replay in iverilog ==="
 # Generate E5 8-instruction test image if missing
-E5_BIN="/workspace/cache/evidence/e5/e5_all8_good.bin"
-test -f "$E5_BIN" || python3 "$NPC_DIR/tests/gen-e5-micro.py" /workspace/cache/evidence/e5
+E5_BIN="${EVIDENCE_ROOT:-/workspace/cache/evidence}/e5/e5_all8_good.bin"
+test -f "$E5_BIN" || python3 "$NPC_DIR/tests/gen-e5-micro.py" ${EVIDENCE_ROOT:-/workspace/cache/evidence}/e5
 # Rebuild CMOS netlist at reset=0 for e5-minirv replay
 E5_RTL="$NPC_DIR/build/e5-minirv/rtl/core"
 E5_SV=$(find "$E5_RTL" -maxdepth 1 -name '*.sv' | sort | tr '\n' ' ')
@@ -93,7 +93,7 @@ module tb_gls;
 
   initial begin
     for (i = 0; i < 65536; i = i + 1) mem[i] = 8'h00;
-    fd = $fopen("/workspace/cache/evidence/e5/e5_all8_good.bin", "rb");
+    fd = $fopen("${EVIDENCE_ROOT:-/workspace/cache/evidence}/e5/e5_all8_good.bin", "rb");
     if (fd == 0) begin $display("GLS_FAIL cannot open bin"); $finish; end
     n = $fread(mem, fd);
     $fclose(fd);

@@ -7,9 +7,9 @@ export LC_ALL=C
 test "${STUDYLAB_PROJECT:-}" = "ysyx-ref" || exit 2
 
 PROFILE="${1:-minirv-npc}"
-NPC_DIR="/workspace/ysyx-workbench-ref/npc"
+NPC_DIR="${YSYX_HOME:?}/npc"
 YSTA="/workspace/cache/d6-deps/yosys-sta"
-OUT="/workspace/cache/evidence/d6/sta-${PROFILE}"
+OUT="${EVIDENCE_ROOT:-/workspace/cache/evidence}/d6/sta-${PROFILE}"
 mkdir -p "$OUT"
 
 test -x "$YSTA/bin/iEDA" || { echo "Missing iEDA at $YSTA/bin/iEDA" >&2; exit 2; }
@@ -107,6 +107,11 @@ done
 python3 - <<PY
 import csv
 rows = list(csv.DictReader(open("$OUT/sta_sweep.csv")))
+assert len(rows) == 8
+for r in rows:
+    assert int(r["cells"]) > 0 and float(r["area_um2"]) > 0
+    assert float(r["total_power_mw"]) > 0
+    assert float(r["tns_ns"]) <= 0 and float(r["wns_ns"]) < float(r["period_ns"])
 r2g = [r for r in rows if r["variant"]=="dbgGpr" and r["freq_mhz"]=="2000"][0]
 assert r2g["wns_ns"] != "NA" and float(r2g["wns_ns"]) < 0.0, f"expected negative WNS at 2000 MHz, got {r2g}"
 print("OVER_TIGHT_VIOLATION_OK 2000MHz WNS=", r2g["wns_ns"], "TNS=", r2g["tns_ns"])

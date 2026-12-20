@@ -13,7 +13,7 @@ NPC_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 WB_DIR="$(cd "$NPC_DIR/.." && pwd)"
 SIM="$NPC_DIR/build/minirv-npc/bin/npc-sim"
 AUDIT="$NPC_DIR/tools/audit-minirv-elf.py"
-EV="/workspace/cache/evidence/e6"
+EV="${EVIDENCE_ROOT:-/workspace/cache/evidence}/e6"
 mkdir -p "$EV/bench"
 rm -f "$EV/bench-results.jsonl"
 
@@ -21,7 +21,7 @@ PASS=0
 FAIL=0
 record() {
   local task="$1" case_name="$2" status="$3" expected="$4" observed="$5" rc="$6" log="$7" img="${8:-}"
-  if [ "$status" = "PASS" ] || [ "$status" = "EXPECTED_FAIL" ] || [ "$status" = "SKIP" ] || [ "$status" = "BLOCKED" ]; then
+  if [ "$status" = "PASS" ] || [ "$status" = "EXPECTED_FAIL" ] || [ "$status" = "SKIP" ]; then
     PASS=$((PASS + 1))
     printf '  [%s] %s: %s\n' "$status" "$case_name" "$observed"
   else
@@ -104,55 +104,49 @@ run_am_bench_scaled "dhrystone" "dry.c" "s/#define NUMBER_OF_RUNS[[:space:]]+500
 run_am_bench_scaled "coremark" "include/core_portme.h" "s/#define ITERATIONS 1000/#define ITERATIONS 2/" "2iter" 150000000 "CoreMark PASS"
 run_am_bench "microbench" "test" 80000000 "PASS"
 
-echo "=== E6.T9.2 ArchBench test dataset (incl. 202.llama2) on minirv-npc ==="
-rm -rf "$WB_DIR/archbench/bench/104.malloc/build/minirv-npc" "$WB_DIR/archbench/bench/202.llama2/build/minirv-npc"
-python3 "$NPC_DIR/tools/run-archbench.py" \
-  --arch minirv-npc --dataset test --clock-mode cycle --freq-hz 100000000 \
-  --max-cycles 200000000 --timeout 180 --audit-script "$AUDIT" \
-  --only "000.hello,102.queen,104.malloc,105.bf,106.qsort,202.llama2" \
-  --out "$EV/bench/archbench-test-minirv.json" > "$EV/bench/archbench-test-minirv.log" 2>&1 || true
-cat "$EV/bench/archbench-test-minirv.log"
-python3 - <<PY
-import json
-d = json.loads(open("$EV/bench/archbench-test-minirv.json").read())
-for r in d["results"]:
-    print("  AB_TEST:", r["bench"], r["status"], r.get("stats", {}).get("retired"), r.get("stats", {}).get("host_s"))
+# Keep test and train independent. The train qsort exceeds 120M minirv cycles.
+run_suite() {
+  local dataset=$1 mode=$2 hz=$3 names=$4 expected=$5
+  local stem="$EV/bench/archbench-$dataset-$mode-$hz"
+  local args=()
+  if [[ $mode == cycle && $dataset == train ]]; then args+=(--skip-build); fi
+  python3 "$NPC_DIR/tools/run-archbench.py" --arch minirv-npc --dataset "$dataset" \
+    --clock-mode "$mode" --freq-hz "$hz" --max-cycles 600000000 --timeout 540 \
+    --audit-script "$AUDIT" --only "$names" "${args[@]}" --out "$stem.json" > "$stem.log" 2>&1
+  python3 - "$stem.json" "$expected" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+assert d["count"] == d["passed"] == int(sys.argv[2])
 PY
-AB_PASS=$(python3 -c 'import json; d=json.loads(open("'"$EV"'/bench/archbench-test-minirv.json").read()); print(d["passed"])')
-AB_CNT=$(python3 -c 'import json; d=json.loads(open("'"$EV"'/bench/archbench-test-minirv.json").read()); print(d["count"])')
-record "E6/T9" "archbench_test_subset" "$([ "$AB_PASS" -eq "$AB_CNT" ] && echo PASS || echo FAIL)" "all selected test benchmarks PASS" "passed=$AB_PASS/$AB_CNT" "$([ "$AB_PASS" -eq "$AB_CNT" ] && echo 0 || echo 1)" "$EV/bench/archbench-test-minirv.log"
+  record "E6/T9-T10" "archbench-$dataset-$mode-$hz" PASS "$expected programs" \
+    "$(tail -1 "$stem.log")" 0 "$stem.log" "$stem.json"
+}
 
-echo "=== E6.T10 ArchBench train clock-mode sweep (host / 100MHz / 1000MHz) ==="
-SUBSET="000.hello,102.queen,106.qsort"
-python3 "$NPC_DIR/tools/run-archbench.py" \
-  --arch minirv-npc --dataset train --clock-mode host --freq-hz 100000000 \
-  --max-cycles 120000000 --timeout 120 --audit-script "$AUDIT" \
-  --only "$SUBSET" \
-  --out "$EV/bench/archbench-train-host.json" > "$EV/bench/archbench-train-host.log" 2>&1 || true
-python3 "$NPC_DIR/tools/run-archbench.py" \
-  --arch minirv-npc --dataset train --clock-mode cycle --freq-hz 100000000 \
-  --max-cycles 120000000 --timeout 120 --skip-build \
-  --only "$SUBSET" \
-  --out "$EV/bench/archbench-train-100mhz.json" > "$EV/bench/archbench-train-100mhz.log" 2>&1 || true
-python3 "$NPC_DIR/tools/run-archbench.py" \
-  --arch minirv-npc --dataset train --clock-mode cycle --freq-hz 1000000000 \
-  --max-cycles 120000000 --timeout 120 --skip-build \
-  --only "$SUBSET" \
-  --out "$EV/bench/archbench-train-1000mhz.json" > "$EV/bench/archbench-train-1000mhz.log" 2>&1 || true
-cat "$EV/bench/archbench-train-100mhz.log"
-cat "$EV/bench/archbench-train-1000mhz.log"
+train=000.hello,102.queen,106.qsort
+run_suite test cycle 100000000 000.hello,102.queen,104.malloc,105.bf,106.qsort,202.llama2 6
+run_suite train host 100000000 "$train" 3
+run_suite train cycle 100000000 "$train" 3
+run_suite train cycle 1000000000 "$train" 3
+python3 - "$EV/bench" <<'PY'
+from pathlib import Path
+import sys, json
+runs = [json.loads(p.read_text()) for p in Path(sys.argv[1]).glob("archbench-train-*.json")]
+assert len(runs) == 3
+for cases in zip(*(r["results"] for r in runs)):
+    assert len({(x["bench"], x["image_sha256"]) for x in cases}) == 1
+PY
 
-echo "=== E6.T9.3 fceux-am build & headless status check ==="
-set +e
-(cd "$WB_DIR/fceux-am" && make -s ARCH=minirv-npc image > "$EV/bench/fceux-minirv-build.log" 2>&1)
-frc=$?
-set -e
-if [ "$frc" -eq 0 ]; then
-  record "E6/T9" "fceux_am_minirv_build" "PASS" "build succeeds" "built" 0 "$EV/bench/fceux-minirv-build.log"
-else
-  record "E6/T9" "fceux_am_minirv_build" "SKIP" "GPU/X11 IOE absent in E6 headless npc" "rc=$frc (expected without GPU/audio/X11)" "$frc" "$EV/bench/fceux-minirv-build.log"
-fi
+# Link the emulator even without a user-supplied cartridge. Rendering is separate.
+game_dir=$(mktemp -d "$EV/fceux.XXXXXX")
+# Use a disposable source tree. Upstream emu2413 uses precomputed tables;
+# its only math calls are comments. Never install a dummy math.h globally.
+cp -r "$WB_DIR/fceux-am"/{src,nes,Makefile} "$game_dir/"
+sed -i '/^#include <math.h>/d' "$game_dir/src/boards/emu2413.c"
+(cd "$game_dir" && (cd nes && python3 build-roms.py) &&
+  make -s -j2 ARCH=minirv-npc image) > "$EV/bench/fceux-minirv-build.log" 2>&1
+game="$game_dir/build/fceux-minirv-npc.elf"
+riscv64-unknown-elf-readelf -h "$game" >> "$EV/bench/fceux-minirv-build.log"
+record E6/T9 fceux_link PASS "ELF linked" "readelf OK" 0 "$EV/bench/fceux-minirv-build.log" "$game"
 
-echo "=== E6 BENCH SUMMARY: $PASS OK/SKIP, $FAIL FAIL ==="
 python3 "$WB_DIR/tools/verdict.py" summary "$EV/bench-results.jsonl" --strict
 test "$FAIL" -eq 0

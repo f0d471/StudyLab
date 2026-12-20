@@ -23,6 +23,13 @@ symbol="[[:alnum:]\._]+"
 sed -E -i -e "s/(l[bhw]u?)${sp_require}(${reg})${comma}(${symbol})(${sp}[-+]${sp}${symbol})?${sp}\$/la \2, \3\4; \1 \2, 0(\2);/" \
           -e "s/(s[bhw])${sp_require}(${reg})${comma}(${symbol})(${sp}[-+]${sp}${symbol})?${comma}(${reg})${sp}\$/la \5, \3\4; \1 \2, 0(\5);/" $dst_S
 
+# The halfword macros split a memory operand into two byte addresses.
+# GAS cannot add 1 to %lo(symbol)(base). Resolve the relocation once in
+# gp (reserved by minirv). Sign-extend only after both bytes are read.
+sed -E -i \
+  -e 's/^[[:space:]]*(sh|lhu)[[:space:]]+([[:alnum:]]+),[[:space:]]*(%lo\([^)]+\))\(([[:alnum:]]+)\)/\taddi gp,\4,\3; \1 \2,0(gp)/' \
+  -e 's/^[[:space:]]*lh[[:space:]]+([[:alnum:]]+),[[:space:]]*(%lo\([^)]+\))\(([[:alnum:]]+)\)/\taddi gp,\3,\2; lhu \1,0(gp); slli \1,\1,16; srai \1,\1,16/' "$dst_S"
+
 # insert inst-replace.h to each .h files
 minirv_path=$AM_HOME/tools/minirv
 lut_bin_path=$minirv_path/lut.bin

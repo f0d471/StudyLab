@@ -13,7 +13,7 @@ WB_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 AM_DIR="$WB_DIR/abstract-machine"
 NEMU_DIR="$WB_DIR/nemu"
 NEMU_BIN="$NEMU_DIR/build/riscv32-nemu-interpreter"
-EV_DIR="/workspace/cache/evidence/d5"
+EV_DIR="${EVIDENCE_ROOT:-/workspace/cache/evidence}/d5"
 mkdir -p "$EV_DIR"
 rm -f "$EV_DIR/results.jsonl"
 

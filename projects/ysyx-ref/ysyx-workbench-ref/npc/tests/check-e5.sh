@@ -15,7 +15,7 @@ EMU="$NPC_DIR/build/minirv-emu"
 SIM="$NPC_DIR/build/e5-minirv/bin/npc-sim"
 CORE_SV="$NPC_DIR/build/e5-minirv/rtl/core/NpcCore.sv"
 MICRO="$NPC_DIR/build/e5-micro"
-EV="/workspace/cache/evidence/e5"
+EV="${EVIDENCE_ROOT:-/workspace/cache/evidence}/e5"
 
 mkdir -p "$EV" "$MICRO"
 rm -f "$EV/results.jsonl"

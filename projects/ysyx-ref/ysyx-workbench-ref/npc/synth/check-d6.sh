@@ -4,13 +4,13 @@ set -euo pipefail
 export LC_ALL=C
 
 test "${STUDYLAB_PROJECT:-}" = "ysyx-ref" || exit 2
-cd /workspace/ysyx-workbench-ref || exit 2
-test "$(pwd -P)" = "/workspace/ysyx-workbench-ref" || exit 2
+cd ${YSYX_HOME:?} || exit 2
+test "$(pwd -P)" = "${YSYX_HOME:?}" || exit 2
 
 PROFILE="${1:-minirv-npc}"
-NPC_DIR="/workspace/ysyx-workbench-ref/npc"
-WB_DIR="/workspace/ysyx-workbench-ref"
-EV="/workspace/cache/evidence/d6"
+NPC_DIR="${YSYX_HOME:?}/npc"
+WB_DIR="${YSYX_HOME:?}"
+EV="${EVIDENCE_ROOT:-/workspace/cache/evidence}/d6"
 mkdir -p "$EV"
 rm -f "$EV/results.jsonl"
 

@@ -5,9 +5,9 @@ export LC_ALL=C
 test "${STUDYLAB_PROJECT:-}" = "ysyx-ref" || exit 2
 
 PROFILE="${1:-minirv-npc}"
-RTL_DIR="${2:-/workspace/ysyx-workbench-ref/npc/build/${PROFILE}/rtl/core}"
-SIM_DIR="${3:-/workspace/ysyx-workbench-ref/npc/build/${PROFILE}/rtl/sim}"
-OUT="${4:-/workspace/cache/evidence/d6/t2-${PROFILE}}"
+RTL_DIR="${2:-${YSYX_HOME:?}/npc/build/${PROFILE}/rtl/core}"
+SIM_DIR="${3:-${YSYX_HOME:?}/npc/build/${PROFILE}/rtl/sim}"
+OUT="${4:-${EVIDENCE_ROOT:-/workspace/cache/evidence}/d6/t2-${PROFILE}}"
 mkdir -p "$OUT"
 
 test -f "$RTL_DIR/NpcCore.sv" || { echo "Missing $RTL_DIR/NpcCore.sv" >&2; exit 2; }
@@ -95,7 +95,7 @@ echo "  [EXPECTED_FAIL] comb-loop mutation caught (rc=$rc_b)"
 echo "=== [4] Negative Mutation C: SimTop with DPI SimMemBridge ==="
 SIM_LIST=$(find "$SIM_DIR" -maxdepth 1 -name '*.sv' | sort | tr '\n' ' ')
 set +e
-check_top SimTop "$SIM_LIST /workspace/ysyx-workbench-ref/npc/vsrc/dpi/SimMemBridge.sv" "$OUT/mut_c_simtop.log" > "$OUT/mut_c_out.log" 2>&1
+check_top SimTop "$SIM_LIST ${YSYX_HOME:?}/npc/vsrc/dpi/SimMemBridge.sv" "$OUT/mut_c_simtop.log" > "$OUT/mut_c_out.log" 2>&1
 rc_c=$?
 set -e
 test "$rc_c" -ne 0 || { echo "FAIL: SimTop DPI mutation was NOT caught!" >&2; exit 1; }

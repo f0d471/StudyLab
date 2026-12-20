@@ -15,7 +15,7 @@ WB_DIR="$(cd "$NPC_DIR/.." && pwd)"
 SIM="$NPC_DIR/build/minirv-npc/bin/npc-sim"
 AUDIT="$NPC_DIR/tools/audit-minirv-elf.py"
 CPU_TESTS_DIR="$WB_DIR/am-kernels/tests/cpu-tests"
-EV="/workspace/cache/evidence/e6"
+EV="${EVIDENCE_ROOT:-/workspace/cache/evidence}/e6"
 mkdir -p "$EV"
 rm -f "$EV/results.jsonl"
 
@@ -311,14 +311,15 @@ python3 "$WB_DIR/nemu/tests/pa2/check-isa-suites.py" \
   --audit-extra-arg=--allow-dead-unimp \
   --skip-arch-test-run \
   --out "$EV/riscv-tests-minirv.jsonl" \
-  --ev-dir "$EV/riscv-tests-logs" || true
-python3 - <<'PY'
-import json
+  --ev-dir "$EV/riscv-tests-logs"
+python3 - "$EV/riscv-tests-minirv.jsonl" <<'PY'
+import json, sys
 c = {}
-for l in open("/workspace/cache/evidence/e6/riscv-tests-minirv.jsonl"):
+for l in open(sys.argv[1]):
     r = json.loads(l)
     if r["source"].startswith("riscv-tests/isa/rv32ui"):
         c[r["status"]] = c.get(r["status"], 0) + 1
+assert c == {"PASS": 38, "SKIP": 2}, c
 print("E6_RISCV_TESTS_RV32UI:", c)
 PY
 
@@ -344,7 +345,7 @@ verilator --cc --exe --build -j 2 --trace-fst \
   -LDFLAGS "$NPC_DIR/build/minirv-npc/obj_c/minirv_emu.o $NPC_DIR/build/minirv-npc/obj_c/elf_sym.o -ldl" \
   "$MUT_DIR/sim/SimTop.sv" "$NPC_DIR/vsrc/dpi/SimMemBridge.sv" \
   "$NPC_DIR/csrc/npc/sim_main.cpp" "$NPC_DIR/csrc/npc/mem_device.cpp" \
-  "$NPC_DIR/csrc/npc/difftest_host.cpp" "$NPC_DIR/csrc/npc/trace_sdb.cpp" > "$EV/t5-mut-build.log" 2>&1
+  "$NPC_DIR/csrc/npc/difftest_host.cpp" "$NPC_DIR/csrc/npc/trace_sdb.cpp" "$NPC_DIR/csrc/npc/"{options,sdb,expr}.cpp > "$EV/t5-mut-build.log" 2>&1
 set +e
 "$MUT_DIR/npc-sim-mut" --profile=minirv-npc --img="$CPU_TESTS_DIR/build/add-minirv-npc.bin" \
   --max-cycles=10000 --ref-mode=minirv > "$EV/t5-mut-run.log" 2>&1

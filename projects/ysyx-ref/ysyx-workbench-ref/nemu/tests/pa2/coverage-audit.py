@@ -3,8 +3,8 @@
 Audit RV32IM instruction coverage across three distinct lists (D3-T6):
   1. Architecture baseline: RV32I (40) + M (8) + Zicsr (6) canonical instructions
   2. Static image inventory: instructions present in all 36 cpu-tests ELFs (no-aliases)
-  3. Dynamic execution inventory: instructions actually executed across the 34 runnable
-     cpu-tests (33 positive + wrong) via NEMU itrace logs, plus edge_rv32im.elf.
+  3. Dynamic execution inventory: instructions actually executed across the 36 runnable
+     cpu-tests (35 positive + wrong) via NEMU itrace logs, plus edge_rv32im.elf.
 """
 
 import os
@@ -73,23 +73,22 @@ def main():
             static_counts[op] += 1
             static_files.setdefault(op, set()).add(name)
 
-    # Dynamic execution counts across the 34 runnable cpu-tests (33 good + wrong)
+    # Dynamic execution counts across the 36 runnable cpu-tests (35 good + wrong)
     dyn_counts = Counter()
     dyn_files = {}
     with tempfile.TemporaryDirectory(prefix="pa2-cov-") as td:
         for elf in elfs:
             name = elf.name.replace("-riscv32-nemu.elf", "")
-            if name in ("string", "hello-str"):
-                continue
             bin_path = build_dir / f"{name}-riscv32-nemu.bin"
             log_path = Path(td) / f"{name}.log"
-            subprocess.run(
+            result = subprocess.run(
                 [str(nemu_bin), "-b", f"--log={log_path}", str(bin_path)],
                 cwd=str(nemu_dir),
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 timeout=30,
             )
+            assert result.returncode == int(name == "wrong"), name
             pc_map = elf_maps[name]
             seen_ops = set()
             with open(log_path, "r", errors="replace") as f:
@@ -139,7 +138,7 @@ def main():
     extra_static = sorted(set(static_counts.keys()) - set(ALL_SPEC))
 
     print("=== RV32IM + Zicsr Three-List Coverage Matrix ===")
-    print(f"{'Instruction':<10} {'Group':<10} {'Impl':<5} {'Static(36)':>11} {'StaticImgs':>10} {'Dyn(34)':>12} {'EdgeDyn':>8}")
+    print(f"{'Instruction':<10} {'Group':<10} {'Impl':<5} {'Static(36)':>11} {'StaticImgs':>10} {'Dyn(36)':>12} {'EdgeDyn':>8}")
     print("-" * 74)
     for op in ALL_SPEC:
         if op in RV32I_COMPUTE:
@@ -161,10 +160,10 @@ def main():
     rv32im_exec_ops = RV32I_COMPUTE + ["ebreak"] + RV32M
     print(f"Implemented in inst.c (target 46 RV32IM+ebreak): {sum(1 for op in rv32im_exec_ops if op in impl_ops)}/46")
     print(f"Static in 36 cpu-tests (of 46):                  {sum(1 for op in rv32im_exec_ops if static_counts[op] > 0)}/46")
-    print(f"Dynamic in 34 cpu-tests (of 46):                 {sum(1 for op in rv32im_exec_ops if dyn_counts[op] > 0)}/46")
+    print(f"Dynamic in 36 cpu-tests (of 46):                 {sum(1 for op in rv32im_exec_ops if dyn_counts[op] > 0)}/46")
     print(f"Dynamic in cpu-tests U edge_rv32im (of 46):      {sum(1 for op in rv32im_exec_ops if dyn_counts[op] > 0 or edge_dyn[op] > 0)}/46")
     print(f"Unimplemented RV32I-SYS / Zicsr (deferred):      {[op for op in RV32I_SYSTEM + ZICSR if op not in impl_ops]}")
-    print(f"Static not executed in 34 cpu-tests:             {[op for op in rv32im_exec_ops if static_counts[op] > 0 and dyn_counts[op] == 0]}")
+    print(f"Static not executed in 36 cpu-tests:             {[op for op in rv32im_exec_ops if static_counts[op] > 0 and dyn_counts[op] == 0]}")
     print(f"Never emitted in 36 cpu-tests (covered by edge): {[op for op in rv32im_exec_ops if static_counts[op] == 0]}")
     if extra_static:
         print(f"Non-RV32IM/Zicsr opcodes seen in 36 ELFs:        {extra_static}")

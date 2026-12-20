@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import sys
+import os
 from pathlib import Path
 
 REQUIRED_FIELDS = [
@@ -49,7 +50,7 @@ def cmd_emit(args: argparse.Namespace) -> int:
         "source": args.source,
         "case": args.case,
         "profile": args.profile,
-        "revision": args.revision,
+        "revision": os.getenv("REF_REVISION", args.revision),
         "config": args.config,
         "seed": args.seed,
         "image_sha256": img_sha or "",
@@ -60,6 +61,7 @@ def cmd_emit(args: argparse.Namespace) -> int:
         "reason": args.reason,
         "status": args.status,
         "log_path": args.log_path,
+        "log_sha256": sha256_file(args.log_path) if Path(args.log_path).is_file() else None,
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -72,6 +74,7 @@ def cmd_summary(args: argparse.Namespace) -> int:
     counts = {s: 0 for s in sorted(VALID_STATUSES)}
     total = 0
     bad_rows = []
+    seen = set()
     for p_str in args.files:
         p = Path(p_str)
         if not p.is_file():
@@ -91,11 +94,33 @@ def cmd_summary(args: argparse.Namespace) -> int:
                 if st not in VALID_STATUSES:
                     print(f"ERROR: {p}:{lineno} invalid status {st!r}", file=sys.stderr)
                     return 2
+                key = (rec["stage_task"], rec["profile"], rec["case"])
+                if args.strict:
+                    log = Path(rec["log_path"])
+                    invalid = (key in seen or rec["image_sha256"] == "MISSING"
+                               or not rec["observed"] or not rec["expected"]
+                               or not rec["revision"] or st == "DEFERRED")
+                    if st != "SKIP":
+                        invalid |= (not log.is_file() or not log.stat().st_size
+                                    or sha256_file(log) != rec.get("log_sha256"))
+                    elif not rec["reason"]:
+                        invalid = True
+                    if st == "EXPECTED_FAIL" and rec["exit_code"] == 0:
+                        invalid = True
+                    if invalid:
+                        print(f"ERROR: invalid or stale evidence {p}:{lineno} {key}", file=sys.stderr)
+                        return 1
+                seen.add(key)
                 counts[st] += 1
                 total += 1
                 if st in ("FAIL", "BLOCKED"):
                     bad_rows.append(rec)
     print(f"TOTAL={total} " + " ".join(f"{k}={v}" for k, v in counts.items()))
+    if args.inventory:
+        wanted = {tuple(x) for x in json.loads(Path(args.inventory).read_text())}
+        if seen != wanted:
+            print(f"inventory mismatch missing={wanted-seen} extra={seen-wanted}", file=sys.stderr)
+            return 1
     if total == 0:
         print("ERROR: empty verdict set", file=sys.stderr)
         return 1
@@ -132,6 +157,7 @@ def main() -> int:
 
     sm = sub.add_parser("summary")
     sm.add_argument("files", nargs="+")
+    sm.add_argument("--inventory")
     sm.add_argument("--strict", action="store_true")
     sm.set_defaults(func=cmd_summary)
 

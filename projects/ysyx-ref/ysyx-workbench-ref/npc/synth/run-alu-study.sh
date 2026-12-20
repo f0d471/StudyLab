@@ -4,10 +4,10 @@ set -euo pipefail
 export LC_ALL=C
 test "${STUDYLAB_PROJECT:-}" = "ysyx-ref" || exit 2
 
-NPC_DIR="/workspace/ysyx-workbench-ref/npc"
+NPC_DIR="${YSYX_HOME:?}/npc"
 YSTA="/workspace/cache/d6-deps/yosys-sta"
 LIB="$YSTA/pdk/nangate45/lib/Nangate45_typ.lib"
-OUT="/workspace/cache/evidence/d6/t4-alu"
+OUT="${EVIDENCE_ROOT:-/workspace/cache/evidence}/d6/t4-alu"
 mkdir -p "$OUT"
 
 test -f "$LIB" || { echo "Missing Nangate45 liberty at $LIB" >&2; exit 2; }

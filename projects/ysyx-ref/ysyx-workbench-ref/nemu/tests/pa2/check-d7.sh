@@ -17,7 +17,7 @@ NEMU_BIN="$NEMU_DIR/build/riscv32-nemu-interpreter"
 NEMU_DIFF="$NEMU_DIR/build-diff/riscv32-nemu-interpreter"
 NEMU_SO="$NEMU_DIR/build-so/riscv32-nemu-interpreter-so"
 SPIKE_SO="$NEMU_DIR/tools/spike-diff/build/riscv32-spike-so"
-EV="/workspace/cache/evidence/d7"
+EV="${EVIDENCE_ROOT:-/workspace/cache/evidence}/d7"
 mkdir -p "$EV"
 rm -f "$EV/results.jsonl"
 
@@ -185,7 +185,7 @@ REC_ELF="$WB_DIR/am-kernels/tests/cpu-tests/build/recursion-riscv32-nemu.elf"
 python3 - <<PY > "$EV/ftrace-xcheck.log"
 import json, re
 for opt, logp in [("o0", "$EV/inv-on.log"), ("o2", "$EV/ftrace-o2.log")]:
-    exp = json.load(open(f"/workspace/cache/evidence/d4/expected-events-{opt}.json"))
+    exp = json.load(open(f"${EVIDENCE_ROOT:-/workspace/cache/evidence}/d4/expected-events-{opt}.json"))
     valid_pcs = {int(ev["pc"], 16) for ev in exp["events"]}
     seen_kinds = set()
     matched = 0
@@ -198,6 +198,7 @@ for opt, logp in [("o0", "$EV/inv-on.log"), ("o2", "$EV/ftrace-o2.log")]:
         seen_kinds.add(kind)
         assert pc in valid_pcs, f"{opt}: unexpected ftrace site 0x{pc:08x} ({kind}) not in D4 expected-events"
         matched += 1
+    assert not any("mismatch:" in l for l in open(logp)), logp
     assert matched > 0, f"{opt}: zero ftrace events"
     print(f"FTRACE_{opt.upper()} matched={matched} kinds={sorted(seen_kinds)}")
 rec_calls = sum(1 for l in open("$EV/ftrace-rec.log") if l.startswith("[ftrace]") and ("call [" in l or "call_ind [" in l))
@@ -249,14 +250,6 @@ for bin in "$WB_DIR/am-kernels/tests/cpu-tests/build"/*-riscv32-nemu.bin; do
     else
       CPU_SPK_FAIL=$((CPU_SPK_FAIL + 1))
       record "D7/T8" "spike_cpu[$name]" "FAIL" "HIT BAD TRAP vs Spike" "rc=$rc" "$rc" "$EV/spk-cpu-$name.out" "$bin"
-    fi
-  elif [ "$name" = "unalign" ]; then
-    if [ "$rc" -eq 0 ] && grep -q "HIT GOOD TRAP" "$EV/spk-cpu-$name.out"; then
-      CPU_SPK_PASS=$((CPU_SPK_PASS + 1))
-      record "D7/T8" "spike_cpu[$name]" "PASS" "GOOD TRAP vs Spike" "matched Spike" 0 "$EV/spk-cpu-$name.out" "$bin"
-    else
-      # Spike configures default_misaligned=false, so unaligned trap divergence is expected and documented.
-      record "D7/T8" "spike_cpu[$name]" "SKIP" "Spike traps on misaligned (default_misaligned=false)" "rc=$rc (misaligned divergence documented)" "$rc" "$EV/spk-cpu-$name.out" "$bin"
     fi
   else
     if [ "$rc" -eq 0 ] && grep -q "HIT GOOD TRAP" "$EV/spk-cpu-$name.out" && grep -qE "DIFFTEST: compared=[1-9]" "$EV/spk-cpu-$name.log"; then

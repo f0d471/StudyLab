@@ -52,7 +52,7 @@ def main():
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
-    wb = Path("/workspace/ysyx-workbench-ref")
+    wb = Path(os.environ["YSYX_HOME"])
     ab_dir = wb / "archbench"
     npc_bin = wb / "npc" / "build" / args.arch / "bin" / "npc-sim"
     if not ab_dir.is_dir():
@@ -77,8 +77,13 @@ def main():
         allow = set(args.only.split(","))
         benches = [b for b in benches if b.name in allow]
 
+        if {b.name for b in benches} != allow:
+            ap.error("requested benchmark missing")
+    if not benches:
+        ap.error("empty benchmark selection")
     results = []
     ratios = []
+    import hashlib
     for b in benches:
         env = os.environ.copy()
         env["AM_HOME"] = str(wb / "abstract-machine")
@@ -104,6 +109,8 @@ def main():
             results.append({"bench": b.name, "status": "NO_BIN"})
             print(f"  [NO_BIN] {b.name}")
             continue
+        if len(bins) != 1 or len(elfs) != 1:
+            raise RuntimeError(f"{b.name}: ambiguous or missing ELF/image")
         if args.audit_script and elfs and not args.skip_build:
             ar = subprocess.run(["python3", args.audit_script, str(elfs[0])], capture_output=True, text=True, timeout=60)
             if ar.returncode != 0:
@@ -122,7 +129,7 @@ def main():
             rr = subprocess.run(cmd, capture_output=True, text=True, timeout=args.timeout)
             out = rr.stdout + rr.stderr
             stats = parse_stats(out)
-            status = "PASS" if (rr.returncode == 0 and "HIT GOOD TRAP" in out) else "FAIL"
+            status = "PASS" if (rr.returncode == 0 and stats and "HIT GOOD TRAP" in out) else "FAIL"
             entry = {
                 "bench": b.name,
                 "dataset": args.dataset,
@@ -132,6 +139,8 @@ def main():
                 "rc": rr.returncode,
                 "wall_s": round(time.monotonic() - t0, 3),
                 "stats": stats,
+                "image_sha256": hashlib.sha256(bin_path.read_bytes()).hexdigest(),
+                "command": cmd,
                 "tail": "\n".join(out.strip().splitlines()[-8:]),
             }
             if status == "PASS" and stats and stats["model_s"] > 0:
@@ -148,7 +157,7 @@ def main():
             })
             print(f"  [TIMEOUT] {b.name} ({args.dataset}) after {args.timeout}s")
 
-    geomean = math.exp(sum(math.log(x) for x in ratios) / len(ratios)) if ratios else None
+    geomean = math.exp(sum(math.log(x) for x in ratios) / len(ratios)) if args.dataset == "train" and len(ratios) == len(benches) else None
     payload = {
         "arch": args.arch,
         "dataset": args.dataset,
@@ -162,6 +171,8 @@ def main():
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(payload, indent=2))
     print(f"ARCHBENCH_DONE arch={args.arch} dataset={args.dataset} passed={payload['passed']}/{payload['count']} geomean={geomean}")
+    if payload["passed"] != len(benches):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

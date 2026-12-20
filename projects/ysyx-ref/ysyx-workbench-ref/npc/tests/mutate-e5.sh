@@ -13,7 +13,7 @@ NPC_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 WB_DIR="$(cd "$NPC_DIR/.." && pwd)"
 CORE_SV_SRC="$NPC_DIR/build/e5-minirv/rtl/sim"
 MICRO="$NPC_DIR/build/e5-micro"
-EV="/workspace/cache/evidence/e5"
+EV="${EVIDENCE_ROOT:-/workspace/cache/evidence}/e5"
 mkdir -p "$EV"
 
 test -d "$CORE_SV_SRC" || { echo "Missing $CORE_SV_SRC (run make -C npc check PROFILE=e5-minirv first)" >&2; exit 2; }
@@ -48,7 +48,7 @@ compile_mut() {
     "$work/npc/csrc/npc/sim_main.cpp" \
     "$work/npc/csrc/npc/mem_device.cpp" \
     "$work/npc/csrc/npc/difftest_host.cpp" \
-    "$work/npc/csrc/npc/trace_sdb.cpp" >> "$log" 2>&1
+    "$work/npc/csrc/npc/trace_sdb.cpp" "$work/npc/csrc/npc/"{options,sdb,expr}.cpp >> "$log" 2>&1
 }
 
 OK=0

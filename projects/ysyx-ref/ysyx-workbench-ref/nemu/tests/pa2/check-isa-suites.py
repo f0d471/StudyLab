@@ -113,10 +113,14 @@ def build_and_run_case(
         )
         build_log.write_text(b.stdout + b.stderr)
         if b.returncode != 0 or not bin_path.is_file():
-            # Check source for known architectural incompatibility (e.g., x16..x31 on RV32E)
-            src_txt = src.read_text(errors="replace")
-            if arch in ("riscv32e-npc", "minirv-npc") and re.search(r"\b(x(1[6-9]|2[0-9]|3[01])|s([2-9]|1[01])|t[3-6]|a[67])\b", src_txt):
-                return ("SKIP", b.returncode, "build failed: RV32E high register used", str(build_log), "")
+            # Only explicit assembler diagnostics can justify these exclusions.
+            if arch in ("minirv-npc", "riscv32e-npc") and b.returncode:
+                errors = [l for l in b.stderr.splitlines() if "Error:" in l]
+                excluded = {"rv32ui_fence_i": r"zifencei", "rv32ui_ma_data": r"illegal operands .*\bt3\b"}
+                if name in excluded and errors and all(re.search(excluded[name], l) for l in errors):
+                    return ("SKIP", b.returncode, errors[0], str(build_log), "")
+            if arch == "riscv32-nemu" and name == "rv32ui_fence_i" and "zifencei" in b.stderr:
+                return ("SKIP", b.returncode, "requires Zifencei", str(build_log), "")
             return ("FAIL", b.returncode, f"build failed rc={b.returncode}", str(build_log), "")
 
         # Special-case known privileged/fence.i/misaligned tests after inspecting disassembly
@@ -138,7 +142,7 @@ def build_and_run_case(
                 timeout=60,
             )
             if ar.returncode != 0:
-                return ("SKIP", ar.returncode, f"ISA audit excluded: {ar.stdout.strip() or ar.stderr.strip()}"[:200], str(txt_path), sha256_file(bin_path))
+                return ("FAIL", ar.returncode, f"ISA audit excluded: {ar.stdout.strip() or ar.stderr.strip()}"[:200], str(txt_path), sha256_file(bin_path))
 
         # Run on NEMU or NPC
         if npc_sim:
@@ -201,7 +205,7 @@ def main():
         print("ABORT: STUDYLAB_PROJECT must be ysyx-ref", file=sys.stderr)
         sys.exit(2)
 
-    wb_dir = Path("/workspace/ysyx-workbench-ref")
+    wb_dir = Path(os.environ["YSYX_HOME"])
     ev_dir = Path(args.ev_dir)
     ev_dir.mkdir(parents=True, exist_ok=True)
     out_path = Path(args.out)
@@ -209,8 +213,8 @@ def main():
 
     rt_dir = wb_dir / "riscv-tests"
     at_dir = wb_dir / "riscv-arch-test"
-    rt_sha = subprocess.check_output(["git", "-C", str(rt_dir), "rev-parse", "--short", "HEAD"], text=True).strip()
-    at_sha = subprocess.check_output(["git", "-C", str(at_dir), "rev-parse", "--short", "HEAD"], text=True).strip()
+    rt_sha = os.getenv("RISCV_TESTS_REV") or subprocess.check_output(["git", "-C", str(rt_dir), "rev-parse", "--short", "HEAD"], text=True).strip()
+    at_sha = os.getenv("ARCH_TEST_REV") or subprocess.check_output(["git", "-C", str(at_dir), "rev-parse", "--short", "HEAD"], text=True).strip()
 
     counts = {"PASS": 0, "EXPECTED_FAIL": 0, "SKIP": 0, "FAIL": 0}
     with out_path.open("w") as fh:
@@ -237,10 +241,6 @@ def main():
                         args.timeout, args.ref_so, args.npc_sim, args.audit_script, args.nemu_bin,
                         args.audit_extra_arg,
                     )
-                    # Also handle upstream EXCLUDE_TEST name mapping
-                    if st == "FAIL" and s.stem in ("fence_i", "ma_data"):
-                        st = "SKIP"
-                        obs = f"upstream EXCLUDE_TEST ({s.stem}): {obs}"
                     counts[st] += 1
                     print(f"  [{st:13s}] riscv-tests/{d.name}/{s.stem}: {obs}")
                     emit_record(

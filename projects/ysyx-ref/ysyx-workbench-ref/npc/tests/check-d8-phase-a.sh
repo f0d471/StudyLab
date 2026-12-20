@@ -8,16 +8,16 @@ if [ "${STUDYLAB_PROJECT:-}" != "ysyx-ref" ]; then
   echo "ABORT: STUDYLAB_PROJECT must be ysyx-ref" >&2
   exit 2
 fi
-cd /workspace/ysyx-workbench-ref || exit 2
-test "$(pwd -P)" = "/workspace/ysyx-workbench-ref" || exit 2
+cd ${YSYX_HOME:?} || exit 2
+test "$(pwd -P)" = "${YSYX_HOME:?}" || exit 2
 
-WB_DIR="/workspace/ysyx-workbench-ref"
+WB_DIR="${YSYX_HOME:?}"
 NPC_DIR="$WB_DIR/npc"
 SIM="$NPC_DIR/build/minirv-npc/bin/npc-sim"
 CAP_SO="$WB_DIR/nemu/tools/capstone/repo/libcapstone.so.5"
 NEMU_SO="$WB_DIR/nemu/build-so/riscv32-nemu-interpreter-so"
 CPU_TESTS_DIR="$WB_DIR/am-kernels/tests/cpu-tests"
-EV="/workspace/cache/evidence/d8-phase-a"
+EV="${EVIDENCE_ROOT:-/workspace/cache/evidence}/d8-phase-a"
 mkdir -p "$EV"
 rm -f "$EV/results.jsonl"
 
@@ -154,8 +154,9 @@ for tag in ("base", "trace", "fst", "wp", "sdb"):
     t = (ev / f"v11_{tag}.log").read_text()
     md = re.search(r"DIGEST:\s+commit=(0x[0-9a-f]+)", t)
     mu = re.search(r"uart_hash=(0x[0-9a-f]+)", t)
-    assert md and mu, f"missing digest/uart_hash in {tag}"
-    digests[tag] = (md.group(1), mu.group(1))
+    ram = re.search(r"RAM: hash=(0x[0-9a-f]+)", t)
+    assert md and mu and ram, f"missing digest/uart_hash in {tag}"
+    digests[tag] = (md.group(1), mu.group(1), ram.group(1))
 vals = set(digests.values())
 assert len(vals) == 1, f"V11 invariance violated: {digests}"
 tr = (ev / "v11_trace.log").read_text()
@@ -216,7 +217,7 @@ build_and_run_mut() {
     -LDFLAGS "$NPC_DIR/build/minirv-npc/obj_c/minirv_emu.o $NPC_DIR/build/minirv-npc/obj_c/elf_sym.o -ldl" \
     "$mdir/sim/SimTop.sv" "$NPC_DIR/vsrc/dpi/SimMemBridge.sv" \
     "$mdir/npc/csrc/npc/sim_main.cpp" "$mdir/npc/csrc/npc/mem_device.cpp" \
-    "$mdir/npc/csrc/npc/difftest_host.cpp" "$mdir/npc/csrc/npc/trace_sdb.cpp" > "$EV/t7_${label}_build.log" 2>&1
+    "$mdir/npc/csrc/npc/difftest_host.cpp" "$mdir/npc/csrc/npc/trace_sdb.cpp" "$mdir/npc/csrc/npc/"{options,sdb,expr}.cpp > "$EV/t7_${label}_build.log" 2>&1
   set +e
   "$mdir/npc-sim-mut" --profile=minirv-npc --img="$img" --ref-mode=nemu --ref-so="$NEMU_SO" --max-cycles=10000 > "$EV/t7_${label}_run.log" 2>&1
   local rc=$?

@@ -5,7 +5,7 @@ set -euo pipefail
 export LC_ALL=C
 test "${STUDYLAB_PROJECT:-}" = "ysyx-ref" || exit 2
 
-OUT="${1:-/workspace/cache/evidence/d6/t1}"
+OUT="${1:-${EVIDENCE_ROOT:-/workspace/cache/evidence}/d6/t1}"
 mkdir -p "$OUT"
 
 cat > "$OUT/tb_mixed.sv" <<'EOF'

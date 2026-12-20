@@ -7,10 +7,10 @@ if [ "${STUDYLAB_PROJECT:-}" != "ysyx-ref" ]; then
   echo "ABORT: STUDYLAB_PROJECT must be ysyx-ref" >&2
   exit 2
 fi
-cd /workspace/ysyx-workbench-ref || exit 2
-test "$(pwd -P)" = "/workspace/ysyx-workbench-ref" || exit 2
+cd ${YSYX_HOME:?} || exit 2
+test "$(pwd -P)" = "${YSYX_HOME:?}" || exit 2
 
-WB_DIR="/workspace/ysyx-workbench-ref"
+WB_DIR="${YSYX_HOME:?}"
 NPC_DIR="$WB_DIR/npc"
 SIM="${NPC_SIM_OVERRIDE:-$NPC_DIR/build/riscv32e-npc/bin/npc-sim}"
 NEMU_SO="$WB_DIR/nemu/build-so/riscv32-nemu-interpreter-so"
@@ -19,7 +19,7 @@ SPIKE_SO="$WB_DIR/nemu/tools/spike-diff/build/riscv32-spike-so"
 CAP_SO="$WB_DIR/nemu/tools/capstone/repo/libcapstone.so.5"
 AUDIT="$NPC_DIR/tools/audit-rv32e-elf.py"
 CPU_TESTS_DIR="$WB_DIR/am-kernels/tests/cpu-tests"
-EV="/workspace/cache/evidence/d8"
+EV="${EVIDENCE_ROOT:-/workspace/cache/evidence}/d8"
 mkdir -p "$EV" "$EV/bench"
 rm -f "$EV/results.jsonl"
 
@@ -216,6 +216,7 @@ for opt in O0 O2; do
   python3 "$AUDIT" "$EV/d4_${opt}.elf" > "$EV/d4_${opt}.audit.log" 2>&1
   "$SIM" --profile=riscv32e-npc --img="$EV/d4_${opt}.bin" --elf="$EV/d4_${opt}.elf" --ftrace \
     --ref-mode=nemu --ref-so="$NEMU_SO" --max-cycles=20000 > "$EV/d4_${opt}.run.log" 2>&1
+  grep -q 'ftrace_mismatches=0$' "$EV/d4_${opt}.run.log"
   record "D8/T15" "d4_abi_rv32e_${opt}" "PASS" "GOOD TRAP + ftrace vs NEMU .so" "$(grep -m1 '^TRACE:' "$EV/d4_${opt}.run.log")" 0 "$EV/d4_${opt}.run.log" "$EV/d4_${opt}.bin"
 done
 
@@ -311,10 +312,10 @@ print(f"{tot['PASS']} {tot['SKIP']} {tot['FAIL']}")
 PY
 )"
 read -r ISA_PASS ISA_SKIP ISA_FAIL <<< "$ISA_STATS"
-if [ "$isa_rc" -eq 0 ] && [ "$ISA_FAIL" -eq 0 ] && [ "$ISA_PASS" -ge 70 ]; then
-  record "D8/T15" "external_isa_suites_rv32e" "PASS" "FAIL=0 and PASS>=70" "PASS=$ISA_PASS SKIP=$ISA_SKIP FAIL=$ISA_FAIL" "$isa_rc" "$EV/isa-suites-rv32e.log"
+if [ "$isa_rc" -eq 0 ] && [ "$ISA_FAIL" -eq 0 ] && [ "$ISA_PASS" -eq 75 ] && [ "$ISA_SKIP" -eq 2126 ]; then
+  record "D8/T15" "external_isa_suites_rv32e" "PASS" "75 PASS, 2126 SKIP, 0 FAIL" "PASS=$ISA_PASS SKIP=$ISA_SKIP FAIL=$ISA_FAIL" "$isa_rc" "$EV/isa-suites-rv32e.log"
 else
-  record "D8/T15" "external_isa_suites_rv32e" "FAIL" "FAIL=0 and PASS>=70" "rc=$isa_rc PASS=$ISA_PASS SKIP=$ISA_SKIP FAIL=$ISA_FAIL" "$isa_rc" "$EV/isa-suites-rv32e.log"
+  record "D8/T15" "external_isa_suites_rv32e" "FAIL" "75 PASS, 2126 SKIP, 0 FAIL" "rc=$isa_rc PASS=$ISA_PASS SKIP=$ISA_SKIP FAIL=$ISA_FAIL" "$isa_rc" "$EV/isa-suites-rv32e.log"
 fi
 
 echo "=== D8.B T15.6: Benchmarks (dhrystone, coremark, microbench, archbench 6/6 incl 202.llama2) ==="
