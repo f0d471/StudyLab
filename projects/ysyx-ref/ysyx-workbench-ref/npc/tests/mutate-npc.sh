@@ -155,7 +155,7 @@ PY
     rc=$?
     set -e
     rm -rf "$mdir"
-    if [ "$rc" -ne 124 ] && ! grep -q "FAULT cause=2 .* at pc = 0x80000000" "$EV/v02a_drop_x16.run.log"; then
+    if [ "$rc" -lt 128 ] && [ "$rc" -ne 124 ] && ! grep -q "FAULT cause=2 .* at pc = 0x80000000" "$EV/v02a_drop_x16.run.log" && grep -qE "TIMEOUT|HIT GOOD TRAP|HIT BAD TRAP|FAULT cause=" "$EV/v02a_drop_x16.run.log"; then
       record "V02" "v02a_drop_x16_bit4_check" "EXPECTED_FAIL" "mutant let x16 slip past pc=0x80000000 (clean caught cause=2)" "$rc" "$EV/v02a_drop_x16.run.log"
     else
       record "V02" "v02a_drop_x16_bit4_check" "FAIL" "mutant still stopped with cause=2 at pc=0x80000000 (rc=$rc)" "$rc" "$EV/v02a_drop_x16.run.log"
@@ -278,7 +278,7 @@ PY
     rc=$?
     set -e
     rm -rf "$mdir"
-    if [ "$rc" -ne 124 ] && ! grep -q "FAULT cause=5 " "$EV/v06a_oob.run.log"; then
+    if [ "$rc" -lt 128 ] && [ "$rc" -ne 124 ] && ! grep -q "FAULT cause=5 " "$EV/v06a_oob.run.log" && grep -qE "TIMEOUT|HIT GOOD TRAP|HIT BAD TRAP|FAULT cause=" "$EV/v06a_oob.run.log"; then
       record "V06" "v06a_swallow_oob_load_x0" "EXPECTED_FAIL" "mutant swallowed OOB load to x0 (clean caught cause=5)" "$rc" "$EV/v06a_oob.run.log"
     else
       record "V06" "v06a_swallow_oob_load_x0" "FAIL" "mutant still raised cause=5 (rc=$rc)" "$rc" "$EV/v06a_oob.run.log"
@@ -446,7 +446,7 @@ set +e
 "$SIM" --profile=riscv32e-npc --img="$EDGE_BIN" --ref-mode=nemu --ref-so=/tmp/does-not-exist-ref.so --max-cycles=10 > "$EV/v10b_missing_so.log" 2>&1
 rc_ms=$?
 set -e
-if [ "$rc_ms" -ne 0 ] && [ "$rc_ms" -ne 124 ]; then
+if [ "$rc_ms" -ne 0 ] && [ "$rc_ms" -ne 124 ] && [ "$rc_ms" -lt 128 ] && grep -qiE "dlopen failed|cannot open" "$EV/v10b_missing_so.log"; then
   record "V10" "v10b_missing_ref_so_rejected" "EXPECTED_FAIL" "missing .so rejected rc=$rc_ms" "$rc_ms" "$EV/v10b_missing_so.log"
 else
   record "V10" "v10b_missing_ref_so_rejected" "FAIL" "expected nonzero rc, got $rc_ms" "$rc_ms" "$EV/v10b_missing_so.log"
@@ -481,7 +481,7 @@ PY
     P_ON=$(grep -oE 'uart_polls=[0-9]+' "$EV/v11_mut_on.log" | tail -n 1 || echo "")
     D_OFF=$(grep -oE 'commit=0x[0-9a-f]+' "$EV/v11_mut_off.log" | tail -n 1 || echo "")
     D_ON=$(grep -oE 'commit=0x[0-9a-f]+' "$EV/v11_mut_on.log" | tail -n 1 || echo "")
-    if grep -q "V11_INVARIANCE_OK" /workspace/cache/evidence/d8-phase-a/v11_summary.log && [ "$rc_off" -eq 0 ] && [ -n "$P_OFF" ] && [ -n "$P_ON" ] && [ "$P_OFF" != "$P_ON" ] && [ "$D_OFF" != "$D_ON" ]; then
+    if grep -q "V11_INVARIANCE_OK" /workspace/cache/evidence/d8-phase-a/v11_summary.log && [ "$rc_off" -eq 0 ] && [ "$rc_on" -eq 3 ] && [ -n "$P_OFF" ] && [ -n "$P_ON" ] && [ "$P_OFF" != "$P_ON" ] && [ "$D_OFF" != "$D_ON" ]; then
       record "V11" "v11_invariance_and_side_eff_mut" "EXPECTED_FAIL" "clean 5-way OK; mutated itrace polluted polls ($P_OFF vs $P_ON, rc_on=$rc_on, digest $D_OFF vs $D_ON)" 1 "$EV/v11_mut_on.log"
     else
       record "V11" "v11_invariance_and_side_eff_mut" "FAIL" "clean or mutant check failed ($P_OFF vs $P_ON, rc_off=$rc_off rc_on=$rc_on, $D_OFF vs $D_ON)" 1 "$EV/v11_mut_on.log"
@@ -499,3 +499,12 @@ fi
 echo "=== V01-V12 MUTATION SUMMARY: $OK OK, $BAD BAD ==="
 python3 "$WB_DIR/tools/verdict.py" summary "$EV/results.jsonl" --strict
 test "$BAD" -eq 0
+(
+  cd "$WB_DIR"
+  sha256sum \
+    npc/build/riscv32e-npc/rtl/core/NpcCore.sv \
+    npc/build/riscv32e-npc/rtl/sim/SimTop.sv \
+    npc/vsrc/dpi/SimMemBridge.sv \
+    npc/csrc/npc/*.hpp npc/csrc/npc/*.cpp \
+    npc/tests/mutate-npc.sh
+) > "$EV/input.sha256"

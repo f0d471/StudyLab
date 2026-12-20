@@ -340,6 +340,7 @@ run_rv32e_bench_scaled() {
 run_rv32e_bench_scaled "dhrystone" "dry.c" "s/#define NUMBER_OF_RUNS[[:space:]]+500000/#define NUMBER_OF_RUNS 1000/" "1000runs" 50000000 "Dhrystone"
 run_rv32e_bench_scaled "coremark" "include/core_portme.h" "s/#define ITERATIONS 1000/#define ITERATIONS 2/" "2iter" 50000000 "CoreMark PASS"
 (cd "$WB_DIR/am-kernels/benchmarks/microbench" && make -s ARCH=riscv32e-npc mainargs=test insert-arg > "$EV/bench/build-microbench.log" 2>&1)
+python3 "$AUDIT" "$WB_DIR/am-kernels/benchmarks/microbench/build/microbench-riscv32e-npc.elf" > "$EV/bench/audit-microbench.log" 2>&1
 "$SIM" --profile=riscv32e-npc --img="$WB_DIR/am-kernels/benchmarks/microbench/build/microbench-riscv32e-npc.bin" \
   --uart-always-ready --clock-mode=cycle --freq-hz=100000000 --uart-out="$EV/bench/uart-microbench.txt" \
   --max-cycles=50000000 > "$EV/bench/run-microbench.log" 2>&1

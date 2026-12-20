@@ -79,10 +79,20 @@ echo "  E4, E5, E6, D6 boundaries & PDK audit OK"
 echo "=== [4/5] Clean-binary D8 Phase A, Phase B & V01-V12 mutation matrix ==="
 bash "$NPC_DIR/tests/check-d8-phase-a.sh" > "$AUD_EV/d8-phase-a.log" 2>&1
 NPC_SIM_OVERRIDE="$AUDIT_BUILD/riscv32e-npc/bin/npc-sim" bash "$NPC_DIR/tests/check-d8.sh" > "$AUD_EV/d8-phase-b.log" 2>&1
-# Reuse verified V01-V12 results if already run against identical RTL/csrc hash, else re-run
-if [ -f "$EV/mutations/results.jsonl" ]; then
+# Reuse verified V01-V12 results ONLY when current RTL/csrc/script SHA256 manifest matches
+MUT_SHA_CUR="$AUD_EV/mut_inputs.sha256"
+(
+  cd "$WB_DIR"
+  sha256sum \
+    npc/build/riscv32e-npc/rtl/core/NpcCore.sv \
+    npc/build/riscv32e-npc/rtl/sim/SimTop.sv \
+    npc/vsrc/dpi/SimMemBridge.sv \
+    npc/csrc/npc/*.hpp npc/csrc/npc/*.cpp \
+    npc/tests/mutate-npc.sh
+) > "$MUT_SHA_CUR"
+if [ -f "$EV/mutations/results.jsonl" ] && [ -f "$EV/mutations/input.sha256" ] && cmp -s "$MUT_SHA_CUR" "$EV/mutations/input.sha256"; then
   python3 "$WB_DIR/tools/verdict.py" summary "$EV/mutations/results.jsonl" --strict > "$AUD_EV/v01-v12-summary.log" 2>&1
-  echo "  V01-V12 mutation matrix strict verdict OK"
+  echo "  V01-V12 mutation matrix strict verdict OK (input SHA256 matched)"
 else
   bash "$NPC_DIR/tests/mutate-npc.sh" > "$AUD_EV/v01-v12-summary.log" 2>&1
 fi

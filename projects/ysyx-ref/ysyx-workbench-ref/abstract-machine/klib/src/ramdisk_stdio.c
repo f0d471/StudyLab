@@ -63,10 +63,10 @@ size_t fread(void *ptr, size_t size, size_t nmemb, FILE *fp) {
 
 int fseek(FILE *fp, long offset, int whence) {
   if (fp == NULL || fp->base == NULL) return -1;
-  long target = 0;
-  if (whence == SEEK_SET) target = offset;
-  else if (whence == SEEK_CUR) target = (long)fp->pos + offset;
-  else if (whence == SEEK_END) target = (long)fp->size + offset;
+  int64_t target = 0;
+  if (whence == SEEK_SET) target = (int64_t)offset;
+  else if (whence == SEEK_CUR) target = (int64_t)fp->pos + (int64_t)offset;
+  else if (whence == SEEK_END) target = (int64_t)fp->size + (int64_t)offset;
   else return -1;
   if (target < 0 || (uint64_t)target > (uint64_t)fp->size) return -1;
   fp->pos = (uint32_t)target;

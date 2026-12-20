@@ -109,8 +109,6 @@ bool DiffTestHost::init(const NpcOptions &opts, const MemAndDevices &mem, uint32
 
   ref_init_(0);
 
-  // Copy loaded PMEM image region (up to full mem_size_ in chunks; usually just initial window if large)
-  const size_t copy_len = mem_size_ <= (16u * 1024u * 1024u) ? mem_size_ : (16u * 1024u * 1024u);
   // Copy the entire PMEM so initial BSS/heap zeros match identically too.
   ref_memcpy_(base_addr_, const_cast<uint8_t *>(mem.host_ptr(base_addr_)), mem_size_, kDiffToRef);
   ref_regcpy_(&nemu_ctx_.gpr[0], kDiffToRef);
@@ -141,13 +139,18 @@ bool DiffTestHost::init(const NpcOptions &opts, const MemAndDevices &mem, uint32
     err = oss.str();
     return false;
   }
+  for (int i = 0; i < 64; i++) {
+    if (rb.head_guard[i] != kGuardByte || rb.tail_guard[i] != kGuardByte) {
+      err = "REF regcpy round-trip corrupted guard canary";
+      return false;
+    }
+  }
   for (int i = 0; i < 16; i++) {
     if (rb.gpr[16 + i] != high_sentinels_[i]) {
       err = "REF regcpy round-trip corrupted RV32E high-register sentinel";
       return false;
     }
   }
-  (void)copy_len;
   return true;
 }
 
@@ -239,6 +242,12 @@ bool DiffTestHost::step_and_check(
     // Check that non-destination registers match BEFORE syncing
     ref_regcpy_(&nemu_ctx_.gpr[0], kDiffToDut);
     if (!check_nemu_guards(diag)) return false;
+    for (int i = 0; i < 16; i++) {
+      if (nemu_ctx_.gpr[16 + i] != high_sentinels_[i]) {
+        diag = "RV32E violation: REF high GPR changed across MMIO skip";
+        return false;
+      }
+    }
     for (int i = 0; i < 16; i++) {
       if (snap.rd_write && i == (int)snap.rd_addr) continue;
       if (post_gpr[i] != nemu_ctx_.gpr[i]) {

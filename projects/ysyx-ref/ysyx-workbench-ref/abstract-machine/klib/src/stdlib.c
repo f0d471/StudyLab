@@ -57,6 +57,9 @@ void *malloc(size_t size) {
   if (hbrk == NULL) {
     hbrk = (char *)ROUNDUP(heap.start, 8);
   }
+  if (size > (size_t)-1 - 7u) {
+    return NULL;
+  }
   size = (size_t)ROUNDUP(size, 8);
   char *old = hbrk;
   if ((uintptr_t)old + size < (uintptr_t)old || (uintptr_t)old + size > (uintptr_t)heap.end) {
@@ -71,6 +74,9 @@ void *malloc(size_t size) {
 }
 
 void *calloc(size_t nmemb, size_t size) {
+  if (nmemb != 0 && size > (size_t)-1 / nmemb) {
+    return NULL;
+  }
   size *= nmemb;
   void *ret = malloc(size);
   if (ret != NULL) {
@@ -86,6 +92,7 @@ void *realloc(void *ptr, size_t size) {
     return NULL;
   }
   void *ret = malloc(size);
+  if (ret == NULL) return NULL;
   memcpy(ret, ptr, size);
   free(ptr);
   return ret;
