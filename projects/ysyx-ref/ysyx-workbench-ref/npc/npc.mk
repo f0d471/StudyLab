@@ -129,7 +129,15 @@ npc-sim: $(NPC_SIM_BIN)
 	$(NPC_RUN_CMD)
 
 check: npc-build
+ifeq ($(PROFILE),e5-minirv)
 	@bash tests/check-e5.sh
+else ifeq ($(PROFILE),minirv-npc)
+	@bash tests/check-e6.sh
+else ifeq ($(PROFILE),riscv32e-npc)
+	@bash tests/check-d8-phase-a.sh && bash tests/check-d8.sh
+else
+	@echo "ERROR: unknown PROFILE=$(PROFILE)" >&2; exit 2
+endif
 
 mutate:
 	@bash tests/mutate-npc.sh

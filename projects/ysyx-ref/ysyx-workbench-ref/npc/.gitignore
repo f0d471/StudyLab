@@ -4,6 +4,7 @@
 !Makefile
 !*.mk
 !*.[cSh]
+!*.S
 !*.v
 !*.sv
 !*.cc

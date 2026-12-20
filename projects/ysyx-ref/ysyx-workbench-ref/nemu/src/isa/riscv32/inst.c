@@ -125,6 +125,9 @@ static int decode_exec(Decode *s) {
   INSTPAT("0000001 ????? ????? 110 ????? 01100 11", rem    , R, R(rd) = (src2 == 0 ? src1 : ((sword_t)src1 == INT32_MIN && (sword_t)src2 == -1) ? 0 : (word_t)((sword_t)src1 % (sword_t)src2)));
   INSTPAT("0000001 ????? ????? 111 ????? 01100 11", remu   , R, R(rd) = (src2 == 0 ? src1 : src1 % src2));
 
+  // Base FENCE (fm=0000, funct3=000, rs1=0, rd=0) is an in-order NOP on sequential single-issue core.
+  INSTPAT("0000 ????" " ???? 00000 000 00000 00011 11", fence  , N, (void)0);
+
   // Platform trap & default illegal instruction
   INSTPAT("0000000 00001 00000 000 00000 11100 11", ebreak , N, NEMUTRAP(s->pc, R(10))); // R(10) is $a0
   INSTPAT("??????? ????? ????? ??? ????? ????? ??", inv    , N, INV(s->pc));

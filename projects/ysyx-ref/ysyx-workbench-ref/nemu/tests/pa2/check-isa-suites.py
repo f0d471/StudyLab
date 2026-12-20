@@ -272,9 +272,8 @@ def main():
                 if not src_dir.is_dir():
                     continue
                 files = sorted(src_dir.glob("*.S"))
-                run_here = (sdir.name == base_suite) and (ext_dir.name in ("I", "M"))
-                if args.arch in ("riscv32e-npc", "minirv-npc") and ext_dir.name == "M":
-                    run_here = False
+                target_exts = ("E",) if args.arch in ("riscv32e-npc", "minirv-npc") else ("I", "M")
+                run_here = (sdir.name == base_suite) and (ext_dir.name in target_exts)
                 if args.skip_arch_test_run:
                     run_here = False
                 if not run_here:
