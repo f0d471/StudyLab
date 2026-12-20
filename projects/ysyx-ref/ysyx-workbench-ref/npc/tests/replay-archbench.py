@@ -12,6 +12,7 @@ ev = Path(os.environ["EVIDENCE_ROOT"]) / "d8"
 out = ev / "replay"
 out.mkdir(exist_ok=True)
 ref = root / "nemu/build-so/riscv32-nemu-interpreter-so"
+os.environ["BENCH_HOME"] = str(root / "archbench")
 count = 0
 for report in sorted((ev / "bench").glob("archbench-*.json")):
     data = json.loads(report.read_text())
