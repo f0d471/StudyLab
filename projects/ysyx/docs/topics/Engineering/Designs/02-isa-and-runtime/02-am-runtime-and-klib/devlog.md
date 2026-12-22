@@ -1,91 +1,103 @@
-# D4/D5 AM 运行时与 klib 研发纪实
+# D5 研发纪实 • 追回工作分支，验证运行库
 
-**状态：参考工程初稿** | 2026-12-20 | [设计篇](design.md) | [D4 立项单](../../../Todo/D4-程序的机器级表示.md) | [D5 立项单](../../../Todo/D5-AM与klib.md)
+[设计与运行地址图](design.md) · [D5 任务单](../../../Todo/D5-AM与klib.md) · [参考工程历史验收](../../reference-validation.md)
 
-## 1. 立项元信息与双仓基线
+## 一、仓库与交付边界
 
-| 项 | 值 |
-| --- | --- |
-| 关联阶段 | D4（程序的机器级表示）、D5（AM 与 `klib`），以及 E6/D8 期间补充的 RV32 freestanding 垫片 |
-| 正式工程基线 | `ysyx-workbench` 保持 `master`（D3 定稿 `5bbb463`）零改动 |
-| 参考工程提交 | `69b0a4d`（D4 + D5）、`b1c0c48`（`malloc` 与 `gen-ramdisk.py`）、`426524d`（`freestanding` 垫片与 `ramdisk_stdio.c`） |
-| 交付边界 | 完成 `string.c`、`stdio.c`、`stdlib.c` 最小可用实现、`d4-abi` 与 `klib-tests` 自动验证及 `verdict.py`；不实现浮点格式化与堆内存回收 |
-| 验证工具链 | WSL 隔离沙箱 `-Project ysyx-ref`；宿主 GCC 15.2.0、交叉 `riscv64-unknown-elf-gcc` 14.2.0 |
+2026-12-23 本地定稿。正式工作台从 `5bbb463` 到 `10018bf`，独立 am-kernels 从 `9c433f7` 到 `a8612c9`。前者变更 12 个文件，+493/−31，含恢复测试仓的邮件补丁；后者 2 个文件，+77/−1，不能重复计作两份实现。StudyLab `218ca5c` 保留本专题原有的 D4、D5 和后续 freestanding 垫片参考初稿。D4 样例和 NPC 工程的参考结果没有转为正式成果。
 
-## 2. RTFSC 源码调研与分析
+验收目标由三个可独立失败的问题组成。镜像是否从正确入口运行到预期出口？最终 ELF 究竟调用了谁？当一次运行没有按合同结束，汇总能否拒绝它？课程测试、定向反例和故障注入分别回答不同部分。
 
-1. **`abstract-machine/klib/src/string.c` 与 `stdio.c`（原始骨架）**
-   - 源码分析：初始仓库中几乎所有字符串函数和 `printf`/`sprintf`/`snprintf` 均直接调用 `panic("Not implemented")`，而 `panic()` 内部依赖 `putch()`。
-   - 结论：在 D3 的 NEMU 上运行 `string` 和 `hello-str` 时，程序触发 `panic()` 后写串口 `0xa00003f8` 引起物理内存断言中止，必须补齐真实实现才能闭环 36 组 `cpu-tests`。
-2. **`abstract-machine/klib/src/stdlib.c`（原始骨架）**
-   - 源码分析：原 `malloc()` 直接 `panic("Not implemented")` 或返回 `NULL`，且注释警示在 `native` 启用 `__NATIVE_USE_KLIB__` 时若在 `malloc()` 调用 `panic()` 会造成 `panic -> putchar -> glibc malloc -> panic` 死递归。
-   - 结论：在裸机与非 `native-klib` 分支采用基于 `heap.start`/`heap.end` 的 8 字节对齐线性分配器，在 `native-klib` 分支保留返回 `NULL`。
-3. **`abstract-machine/scripts/isa/riscv.mk` 与 `abstract-machine/scripts/native.mk`**
-   - 源码分析：AM 的构建系统通过 `CFLAGS` 控制 `-ffreestanding` 与头文件搜索路径，`native.mk` 在未定义 `__NATIVE_USE_KLIB__` 时直接回落宿主 glibc。
-   - 结论：通过在同一套 `klib-tests` 源码上切换默认 `native`、`__NATIVE_USE_KLIB__` 与 `riscv32-nemu`，可以建立“真值对照 + 零宿主符号泄漏 + 目标机执行”三态验证闭环。
+## 二、从初始框架追到两个暂缓项
 
-## 3. 架构决策记录（ADR）
+1. `am-kernels/tests/cpu-tests/Makefile:10–28` 扫描 tests 下的 C 文件。原来有 36 份，新增 memtest 后应有 37 份。每个目标内部用 if 捕获子 make 返回值，写入 .result，最后才判断全局结果。这个结构允许收集全部失败，也让末尾一条坏管道足以掩盖所有错误。
+2. `abstract-machine/scripts/isa/riscv.mk:1–7` 决定交叉前缀和 freestanding 条件，`scripts/riscv32-nemu.mk:1–6` 追加 RV32 参数。只改编译器前缀无法保证库归档已更新。验收直接从空目录构建 AM、klib 和客户程序。
+3. `am/src/riscv/nemu/start.S` 设栈并调用 `_trm_init`。`am/src/platform/nemu/trm.c` 把 main 的结果交给 halt。观察 `dummy` 时应先查 ELF 入口和首字，再对照 PC，不能先假定运行的是刚才修改过的程序。
+4. `string` 需要字符串和内存契约，`hello-str` 先格式化再调用 strcmp。若两者都用自写 strcmp 判断输出，错误实现可能互相掩盖。正式宿主夹具用单独的字节循环核对结果，并将完全相同的输入分别编译到 libc 和自写实现。
 
-- **ADR-01：单一 `format_core()` 回调抽象取代多份 `printf`/`sprintf` 副本**
-  - 背景约束：需同时维护 `printf`、`sprintf`、`snprintf`、`vsprintf`、`vsnprintf` 五个入口，且要求严格一致的边界截断与返回计数。
-  - 备选方案：A) 每个函数手写一份循环；B) 统一由 `format_core(emit_fn, ctx, fmt, ap)` 驱动。
-  - 最终决定：选 B。否决 A 的原因在于复制代码极易导致 `snprintf` 返回值或零填充逻辑与 `sprintf` 漂移。
-  - 影响：新增标志位或格式符只需修改一处状态机。
-- **ADR-02：自带 `u64_divmod10()` 而非依赖 64 位 `libgcc` 助手**
-  - 背景约束：`minirv-npc` 与精简链接脚本下未保证总是链接完整 64 位除法库。
-  - 备选方案：A) 直接写 `v64 % 10`；B) 对 32 位走快路径，仅对 64 位十进制使用移位减 10 辅助函数 `u64_divmod10()`。
-  - 最终决定：选 B。否决 A 的原因在于 `minirv` 等极简目标会额外引入未测量的运行时库开销或链接风险。
-  - 影响：`stdio.c` 在所有目标配置上保持零额外符号依赖。
-- **ADR-03：以 `freestanding/` 隔离垫片支撑 `104.malloc` 与 `202.llama2`**
-  - 背景约束：`archbench` 源码直接 `#include <stdio.h>` 并调用 `fopen`/`fread`/`fseek`/`ftell`/`fclose`。
-  - 备选方案：A) 修改上游 `archbench` 源码；B) 在 `klib/include/freestanding/` 提供标准头垫片，并把 `ramdisk_stdio.c` 用平台宏限定在 `minirv-npc` 与 `riscv32e-npc`。
-  - 最终决定：选 B。否决 A 的原因在于污染第三方基准源码且不利于后续版本升级。
-  - 影响：保持 `native` 和 `riscv32-nemu` 构建完全不受影响，同时无侵入打通 `202.llama2`。
+## 三、设计决策
 
-## 4. 分阶段开发与验证时间线
+**ADR-01　保留一套格式解析。** 六个输出入口共享 format，差别在参数表和 emit 目的地。有界输出即使停止写入也要继续解析剩余参数，提前 return 会把应写长度误报为实际写入长度。暂不为后续负载引入 64 位除法和字段宽度状态机。
 
-| 阶段 | 仓库与提交 | 核心改动文件 | 执行检查与实测结果 |
-| --- | --- | --- | --- |
-| D4 | `ysyx-workbench-ref` `69b0a4d` | `tests/d4-abi/{caller.c,callee.c,abi_probe.S,link.ld,gen-expected-ftrace.py,check-d4.sh}` | `check-d4.sh` 通过：`TOTAL=8`（`5 PASS / 3 EXPECTED_FAIL / 0 FAIL`，`O0` `1,586` 条指令、`O2` `799` 条指令） |
-| D5 | `ysyx-workbench-ref` `69b0a4d` | `abstract-machine/klib/src/{string.c,stdio.c,stdlib.c}`、`tests/klib-tests/*`、`tools/verdict.py` | `check-d5.sh` 通过：`43/43`（`42 PASS / 1 EXPECTED_FAIL / 0 FAIL`，`riscv32-nemu` `1,074,227` 条指令，零 GLIBC 符号导入）；`mutate-d5.sh` `6/6 OK`；`pa2-check` `42/0/0` |
-| E6 | `ysyx-workbench-ref` `b1c0c48` | `abstract-machine/klib/src/stdlib.c`、`abstract-machine/tools/gen-ramdisk.py` | 实现 8B 对齐 bump `malloc()` 并补全 `<stddef.h>`，解除 `malloc` 与 ramdisk 编译阻断 |
-| E6/D8 | `ysyx-workbench-ref` `426524d` | `klib/include/freestanding/*.h`、`klib/src/ramdisk_stdio.c`、`scripts/isa/riscv.mk` | 打通 `minirv-npc` 与 `riscv32e-npc` 的 `104.malloc`、`202.llama2`，`archbench test` 达 `6/6 PASS` |
+**ADR-02　分离日常构建与严格判定。** 日常仍用课程 Makefile。外部工具核对固定清单、ELF 与 bin、宿主返回码、停机类型以及 wrong 的 PC。若把所有逻辑都塞进 Makefile，编译失败和预期 BAD 仍容易混在同一个 shell 状态里。
 
-## 5. 完整缺陷与排障尸检档案（Bug Postmortems）
+**ADR-03　保留课程追踪器。** 根 Makefile 标注不修改。NEMU 在 compile、run、gdb 三个调用点共享返回检查。发现异常就停止，不能猜测使用者原先在哪个分支，也不能用 hard reset 清掉暂存区。该检查防止误继续，不能保证外部终止或锁冲突绝不发生。
 
-### 5.1 `104.malloc` 与 `202.llama2` 在 RV32 freestanding 下编译失败
+**ADR-04　保留 am-kernels 独立历史。** 本地提交还没有出现在上游。工作台保存 `tools/am-kernels-d5.patch`，可在固定上游基线上重放。验收用另一个空目录恢复，逐文件比较（排除 .git），内容一致。Git am 重建的提交时间可能不同，判据是文件内容。
 
-- **现象与最小复现**：E6 首次运行 `archbench test` 时，`minirv-npc` 仅通过 `4/6`，`104.malloc` 与 `202.llama2` 均报 `BUILD_FAIL`。
-- **排查过程**：检查编译日志发现两处根因：一是 `stdlib.c` 缺少可用 `malloc()` 分配实现且 `gen-ramdisk.py` 生成的文件缺少 `<stddef.h>`；二是 `-ffreestanding` 下缺少 `fopen`/`fread`/`fseek`/`ftell`/`fclose` 与 `FILE` 类型声明。
-- **底层病理根因**：裸机交叉编译器不提供宿主 C 库 `<stdio.h>`，而 `archbench` 依赖最小只读文件流接口加载嵌入式权重。
-- **修复方案**：在 `b1c0c48` 补齐线性 bump `malloc()` 与 `<stddef.h>`，在 `426524d` 新增 `klib/include/freestanding/` 头文件垫片及平台宏隔离的 `ramdisk_stdio.c`。
-- **防呆规律**：新增 freestanding 垫片必须用平台宏严格隔离，并用 `native` 模式回归确认未污染宿主符号。
+## 四、时间线与可重放证据
 
-### 5.2 `native` `__NATIVE_USE_KLIB__` 与宿主 glibc 符号混用风险
-
-- **现象与最小复现**：若仅依赖 `native` 可执行文件运行通过，即使某个 `klib` 函数未实现或声明不匹配，链接器也可能静默从 glibc 解析同名符号。
-- **修复方案**：在 `check-d5.sh` 中对 `__NATIVE_USE_KLIB__` 产物执行 `nm` 符号审计，确认零 GLIBC 版本化符号导入，再辅以 `mutate-d5.sh` 6 项负向故障注入确认测试套件本身有效。
-- **防呆规律**：自举库测试必须把“运行正确”和“符号确实来自被测库”拆成两条独立判据。
-
-### 5.3 整改复盘 · 谁在提供运行库
-
-首先在宿主 libc 上跑测试输入，随后改由本地 klib 提供被测函数，再交给客户交叉编译链。只跑第一步会漏掉格式化实现，只有最后一步又很难区分编译器、模拟器和库。M6 把 sprintf 长度多报 1，在自举路径以 rc=2 被抓到。六个注入都必须先成功构建，构建失败无法证明断言生效。
-
-外部 ISA 扫描按源目录和扩展预先分类。保留明确的越界指令与不适用原因，编译失败不能反过来定义目标范围。补齐基础 FENCE 后，D5 的实际执行项达到 94。用 2,201 作背景总数时，另外 2,107 项须保留来源与原因。minirv 上翻译过的程序只能证明翻译链与执行的组合结果。
-
-详见[逐文件改动与源码位置](../../reference-changes.md)及[同批次验收记录](../../reference-validation.md)。
-
-## 6. 正式工程 vs 参考工程对照审计与全量验收账本
-
-| 对比维度 | 正式工程 `ysyx-workbench` | 参考工程 `ysyx-workbench-ref` |
+| 时间（本地） | 动作 | 可查证结果 |
 | --- | --- | --- |
-| 当前进度 | D3 定稿（`5bbb463`），尚未进入 D4/D5 | D4、D5 与 freestanding 垫片已全部落地验证 |
-| `string` / `hello-str` 状态 | 按 D3 边界暂留给 D5（`DEFERRED`） | 已在 `riscv32-nemu`、`minirv-npc`、`riscv32e-npc` 三目标全部 `PASS` |
-| 通用判据工具 `verdict.py` | 尚未引入 | 已在 `tools/verdict.py` 固化 15 字段 JSONL 严格模式 |
+| 12 月 20 日 | D3 收尾 | 33 个正常，wrong 预期 BAD，两个字符串程序暂缓 |
+| 12 月 21 日 | 学员推进字符串及 AM 构建 | 21:15:25 起工作分支未恢复，见下节 |
+| 12 月 22 日 | 学员完成格式化和全量运行 | `cache/d5-lesson6/out-full2.txt` 有 36 PASS 和 wrong FAIL，原始日志保持原样 |
+| 12 月 23 日 | 恢复工作区与分阶段提交 | `fdcc240` 追踪保护，`fee7d53` AM/klib，`a8612c9` 独立测试仓 |
+| 同日 | 第二套 ISA 输入触发 FENCE | `5c54018` 加基础编码，`10018bf` 固定测试与恢复材料 |
 
-全量验收账本（均出自 `-Project ysyx-ref` 沙箱实测汇总）：
+下表为 ysyx 沙箱批次。完整 ID 用 `studylab-ysyx-` 加表中编号，时间部分为 UTC。原始记录在 StudyLab/logs/ysyx，详细分项在本机 `projects/ysyx/cache/d5-close/`。本机缓存不随克隆分发，持久化的常规验收入口见工作台 `tools/README.md`。
 
-- `check-d4.sh`：`TOTAL=8, PASS=5, EXPECTED_FAIL=3, FAIL=0, SKIP=0`（`-O0` `1,586` 条、`-O2` `799` 条）。
-- `check-d5.sh`：`TOTAL=43, PASS=42, EXPECTED_FAIL=1, FAIL=0, SKIP=0`（`verdict.py summary --strict` 退出码 `0`）。
-- `mutate-d5.sh`：`6/6 OK`。
-- `pa2-check` 复跑：`42 PASS / 0 FAIL / 0 DEFERRED`。
+| 批次 | 用途 | 结果 |
+| --- | --- | --- |
+| 20261222T160650-1c59dabb | 独立卷上构建试跑 | 全部镜像可生成 |
+| 20261222T161040-87ddc872 | 首轮严格检查 | 重复日志触发拒绝，修正输出通道 |
+| 20261222T161224-c53dd462 | 初次 ISA 扫描 | fence-01 在 0x800001a8 ABORT，保留 first-fence.log |
+| 20261222T161228-25f088fb | 试跑分支恢复 | 37 项判定通过，试验仓有未跟踪文件，普通 switch 拒绝覆盖，改为只恢复隔离仓引用和索引 |
+| 20261222T161400-967faac4 | 新目录重建 ISA 输入 | 47 + 47 项通过，isa.log 含各镜像摘要 |
+| 20261222T161534-d9ac2a27 | 邮件补丁试还原 | Windows 归档 CRLF 与 Git blob LF 不同，统一用 git -c core.autocrlf=false archive |
+| 20261222T161606-cec56cca | 首次变异检查 | 等价写入未被检出，保留 first-mut.log |
+| 20261222T161733-f4c09326 | 最终归档，从空目录重放补丁、编译、执行、变异、恢复 | report.log 末行 ALL PASS，trace-test.log 末行 guard PASS |
+| 20261222T161928-1f1a18b8 | 再建空目录跑课程 make run | daily.log、score.log、negative.log，验证追踪与汇总 |
+
+最终运行从两个仓的 Git 归档展开，独立初始化临时 Git 仓，生成 Kconfig 与 NEMU，再建库和镜像。复用输入为正式配置和 Capstone 头文件、libcapstone.so.5，未复用旧 NEMU 或 AM 目标文件。GCC 15.2.0，riscv64-unknown-elf-gcc 14.2.0，配置与共享库摘要见 report.log。ISA 批次使用同一生产代码，随后工作台提交只增加验收工具、补丁和说明。
+
+## 五、排障记录
+
+### 追踪分支为何会留下来
+
+现场是 `master=5bbb463`、`tracer-ysyx=0664fa3`，HEAD 指向后者。相对 tracer 看到两项 MM，相对 master 却有四个工作文件。以 stdio.c 为例，HEAD 的 blob 为 `f5a84e3`，索引为 `72eca2e`，工作文件为 `9b515e3`。中间一份正好与早期追踪提交 `14441b7` 的内容一致。只取暂存区会丢失后面的格式化实现，只看相对 tracer 的 diff 又会漏掉两个 mk。
+
+| 12 月 21 日 reflog | 现场含义 |
+| --- | --- |
+| 21:15:13 → 21:15:16 | cc532a4 完成 run 追踪，成功回到 master |
+| 21:15:22 → 21:15:25 | 从 master 分离，转向 tracer，写入编译追踪 14441b7 |
+| 21:15:27 → 21:15:31 | 下一次从 tracer 分离，又回到 14441b7 的 tracer，继续产生 4cbb32e。中间没有回到 5bbb463 或 master 的记录 |
+
+根 Makefile 用 flock 串行进入 .git_commit，保存 index，临时切换到 tracer，git add 和 commit 后软切回 WORK_REF，最后恢复 index。返回命令有忽略错误的前缀。只要某次返回没成功，下一次 make 就可能读取 tracer 作为 WORK_BRANCH，后续每次“正常返回”仍然是 tracer。恢复索引并不改变 HEAD，故可同时出现已暂存和未暂存差异。
+
+在一次性仓库只让返回阶段的 `git checkout --detach` 失败。旧入口第二次调用后仍停在 tracer；新入口在已处于 tracer 时拒绝新增提交，正常进入后再注入同一失败，Makefile:37 显示 Error 1 (ignored)，随后 NEMU 外层返回非零。正常对照通过。历史记录没有保存首次失败命令的 stderr，锁竞争、进程中止等具体诱因无法唯一反推。不能把其他时刻的 index.lock 直接算作本次原因。
+
+恢复前备份两个仓的引用、reflog、索引、补丁和改动文件。核对 master 与 tracer 两个提交号，保留工作文件，仅把 HEAD 接回 master 并重建四个路径的索引，逐字节比对相对 master 的差异后才编辑和提交。正式 tracer 仍为 `0664fa3`。日常回归额外预置一项暂存内容，经 75 次追踪，HEAD、分支和 `git write-tree` 均不变，树为 `476d22d39b78a614121635ea6a57936daa439393`。
+
+### 四个容易误过的判据
+
+- 原汇总 `grep -q` 会吞掉管道左侧输出。去掉 -q 后把 wrong 的程序体放进 add，内层 BAD、外层 make 非零。wrong 单独仍需外部工具，不能靠过滤名字判定。
+- 未指定日志路径时，NEMU 的 log_fp 与控制台同为 stdout，一次 GOOD 出现两次。严格入口改用 `-l /dev/null`，另一次覆盖采样单独保留 ITRACE。没有放宽单一终态要求。
+- 直接写 `-2147483648` 先确定正整数字面量的类型，再一元取负，传给 %d 可能与 va_arg(int) 不匹配。改用 limits.h 中的 INT_MIN，缓存原始夹具保留，复验副本同步修正。查找字符用同一数组作期望，避免依赖相同字符串常量被合并。
+- 将 `written+1 < limit` 改成 `written+1 <= limit` 时，临时写入最后一格随后被 NUL 覆盖，最终字节不变。该项不计检出。改为 `written <= limit` 破坏尾哨兵，固定输入才稳定失败。
+
+## 六、双仓差异与正式验收
+
+| 方面 | 正式工程 | 参考工程与判断 |
+| --- | --- | --- |
+| 工具链 | 显式裸机前缀，命令行可覆盖 | 参考优先裸机再探测 Linux 前缀。当前固定环境优先复现 |
+| 复制方向 | uintptr_t 比较平坦地址 | 参考直接比较两个指针，跨对象时不能给出通用 C 保证。未改参考仓 |
+| 格式输出 | emit_fn 与上下文，支持文本、%%、%s、%d | 参考还有宽度、标志、精度、长度修饰和 64 位除法。当前没有对应负载，不提前合入 |
+| 基础 FENCE | fm=0、标准零寄存器字段 | 与参考覆盖范围一致。单核顺序模型不证明多核排序 |
+| 运行环境 | RV32IM NEMU 与宿主夹具 | 参考还支持 minirv、RV32E 和 ramdisk，留给相应里程碑 |
+
+| 任务 | 正证据 | 反例或边界 |
+| --- | --- | --- |
+| T0 | dummy.elf.txt、反汇编、裸镜像逐字节重建 | 替换 add.bin、保留原 ELF 被拒绝 |
+| T1 | dummy GOOD/0、wrong BAD/1，同一 PC 0x80000030 | 七个判据负例，另有真实自跳超时 124、三种非法指令 |
+| T2 | riscv-tests-am `676cbc7` 47 项，riscv-arch-test-am `7553ed6` 47 项 | 256 + 1945 个源条目。只取 rv32ui、rv32um 与 rv32i_m/I、M，排除 fence_i 的自修改代码，另测 0x0000100f 拒绝执行 |
+| T3 | 宿主与自写实现逐字节核对，string 1476 条 | 漏 NUL、错误补零分别检出 |
+| T4 | 长度 0…8，源和目标在八字节窗口内枚举，前后哨兵，memmove 与 memcpy 各 285 组 | 颠倒方向被检出，独立数组另由 memtest 覆盖 |
+| T5 | hello-str 1329 条，修订 klibreal GOOD，容量 0…8，INT_MIN 和返回值 | 破坏 NUL、返回长度、尾界共 3 项检出，宿主未知格式 halt(1) |
+| T6 | libc 与 klib 分开编译，memtest.map 与 jal 指向真实实现 | 六个 klib 故障逐一命中特定检查行，恢复后两套均过 |
+| T7 | 原始 35 GOOD + wrong BAD，新增 memtest GOOD（4281 条），37 项共 86625 条动态指令 | 无 DEFERRED。替换 add 的 ELF 和 bin 后，运行 BAD 也令严格汇总失败 |
+| T8 | SDB 17 正例、10 非法表达式、100 个固定随机输入、监视点池与单步。edge 原 78 项检查、420 条动态指令 | x0、LB、SRA、DIV、MULHSU 分别在末三位 024、3d4、2cc、7b0、68c 报 BAD。JALR 第 262 步后 PC 由 0x80000570 错为 0x80000571，恢复后复验 |
+
+37 份 ELF 和对应轨迹各观察到 42 个有效模式，轨迹缺 lb、slti、ori、mulhsu 和 fence。edge 覆盖原 46，单独 FENCE 程序补齐第 47 个。模式命中只说明至少执行一次，不能替代全输入语义证明。ISA 套件通过按客户程序自身判据与 GOOD TRAP 计，没有宣称官方架构认证。
+
+D5 的工程结论限于上述输入、构建和运行环境。学员的知识检验独立登记，D7 的 trace、独立 REF 与首次分歧诊断仍按其任务单推进。

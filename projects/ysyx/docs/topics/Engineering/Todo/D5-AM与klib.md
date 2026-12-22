@@ -2,6 +2,10 @@
 
 [执行总纲](D3-D8-参考工程执行总纲.md) · [2607 D5](../../../site/ysyx.oscc.cc/docs/2607/d/5.html) · [PA 2.3](../../../site/ysyx.oscc.cc/docs/ics-pa/2.3.html) · [D3 原始清单](D3-RISC-V指令集与NEMU执行.md) · [后续 D7](D7-追踪与差分验证.md)
 
+## 正式工程验收 · 2026-12-23
+
+工作台 `10018bf`，独立 am-kernels `a8612c9`。T0–T8 证据见[运行时设计](../Designs/02-isa-and-runtime/02-am-runtime-and-klib/design.md)和[逐项验收](../Designs/02-isa-and-runtime/02-am-runtime-and-klib/devlog.md)。原 36 项为 35 GOOD 和 wrong BAD，新增 memtest GOOD。两套 ISA 输入各 47 项通过。资产线段落保留规划时点，正式实现状态以本节为准。
+
 ## 范围与设计
 
 以 G0 的 RV32IM NEMU、am-kernels 与 [D4](D4-程序的机器级表示.md) ABI 样例为起点。先读 AM API、架构配置、Makefile、链接脚本、启动汇编、trm 和 klib 头文件。画出 ELF 入口 → 栈初始化 → main(mainargs) → halt → 宿主进程结果。现有实现正确就复用，记录初始化责任属于装载器、镜像还是启动代码。平台负责启动与退出，klib 处理平台无关的数据和格式。只接入本阶段需要的 TRM；完整 NEMU IOE、printf 设备输出与 PA 2.5 另立项。

@@ -18,9 +18,11 @@ RT-Thread 来源与版本集中登记在 [rt-thread-source.json](docs/registry/r
 
 更新至 2026-12-20。
 
-- **参考工程 D3 至 D8 整改**。产品 `35c4533`，验收工具 `7c7ffd4`。三种 NPC 配置、NEMU/Spike、运行库、基准、变异和双配置综合已在独立目录复验。正式工程仍停在 D3。详见[本批次记录](docs/topics/Engineering/Designs/reference-validation.md)与[源码改动](docs/topics/Engineering/Designs/reference-changes.md)。
+- **参考工程 D3 至 D8 整改**。产品 `35c4533`，验收工具 `7c7ffd4`。三种 NPC 配置、NEMU/Spike、运行库、基准、变异和双配置综合已在独立目录复验。当次验收只覆盖参考工程。详见[本批次记录](docs/topics/Engineering/Designs/reference-validation.md)与[源码改动](docs/topics/Engineering/Designs/reference-changes.md)。
 
-- **正式工程 D3 / PA2 阶段 1 收尾**。ysyx-workbench 提交 `1826fda`（RV32IM）与 `5bbb463`（ITRACE、SDB）。33 个普通程序正常退出，wrong 按预期 BAD，string 和 hello-str 留给 [D5](docs/topics/Engineering/Todo/D5-AM与klib.md)。定向程序补齐 46/46。见 [正式设计](docs/topics/Engineering/Designs/02-isa-and-runtime/01-rv32im-execution/design.md) 和 [验证、故障注入与修复记录](docs/topics/Engineering/Designs/02-isa-and-runtime/01-rv32im-execution/devlog.md)。正式工程下一站是 AM 与 klib，教程学习进度独立。
+- **正式工程 D5 已验收（2026-12-23）**。工作台 `10018bf`、am-kernels `a8612c9`。36 GOOD、wrong 精确 BAD，另有两套 ISA 测试共 94 项通过。追踪保护、PA1、D3 边界和故障注入见[正式设计](docs/topics/Engineering/Designs/02-isa-and-runtime/02-am-runtime-and-klib/design.md)与[验收记录](docs/topics/Engineering/Designs/02-isa-and-runtime/02-am-runtime-and-klib/devlog.md)。下一站为 [D7](docs/topics/Engineering/Todo/D7-追踪与差分验证.md)，教程与学员掌握独立记录。
+
+- **正式工程 D3 / PA2 阶段 1 收尾**。ysyx-workbench 提交 `1826fda`（RV32IM）与 `5bbb463`（ITRACE、SDB）。33 个普通程序正常退出，wrong 按预期 BAD，string 和 hello-str 留给 [D5](docs/topics/Engineering/Todo/D5-AM与klib.md)。定向程序补齐 46/46。见 [正式设计](docs/topics/Engineering/Designs/02-isa-and-runtime/01-rv32im-execution/design.md) 和 [验证、故障注入与修复记录](docs/topics/Engineering/Designs/02-isa-and-runtime/01-rv32im-execution/devlog.md)。两项已于 D5 补验。
 
 - **D1、D2、E4 教材与实验复核**（2026-12-18）。[阅读路线](docs/topics/Knowledge/README.md)串起三文件累计器、求和访问轨迹和单槽缓存。三条主线各 7 章，七个学科共 33 篇，配套 [54 组实验记录](docs/topics/Knowledge/labs/验证记录.md)。按篇核对本轮源码和沙箱结果。D1 第 02 章改为 229 项，单次计时只作观察。D2 补充 GDB 单步、寄存器与内存、远程协议、监视点对照。E4 增加按边沿核对收发的实验。下方历次记录保留原版本篇数和结果，正式工程与学习进度沿用原记录。
 
